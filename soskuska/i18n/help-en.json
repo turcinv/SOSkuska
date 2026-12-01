@@ -38,6 +38,7 @@
         {"heading": "What the Dashboard shows"},
         {"bullets": [
           "Total study time, study sessions, your current streak of study days and the number of subjects.",
+          "**What to study today** suggests up to three things with a reason each: the deck with most due cards, the mistakes in your last test and the nearest exam (first when it is three days away or less). Each has a button that opens the right page.",
           "Your **Daily goal** progress, a small checklist (**Review a subject** is ticked by you; **Complete a focus session** ticks itself) and a calendar with exam dates.",
           "Upcoming exams and recent study sessions. The subject search filters only the cards on this page."
         ]},
