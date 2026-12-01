@@ -107,6 +107,7 @@
         ]},
         {"heading": "Výsledky a história"},
         {"text": "Po dokončení uvidíte skóre, správne odpovede a vysvetlenia. **Dokončené testy** ukazuje všetky dokončené testy po 20 na stránku s filtrami podľa predmetu a dátumu; **Zobraziť výsledok** jeden znova otvorí. Výsledky sa nezmenia, ani keď otázky neskôr upravíte alebo zmažete."},
+        {"text": "Výsledok s nesprávnymi alebo nezodpovedanými otázkami ponúka tlačidlo na opakovanie: spustí nový test iba s týmito otázkami, v novom poradí a s rovnakým časovým limitom. Pôvodný výsledok zostane v histórii bez zmeny."},
         {"text": "Pri výsledku vie **Vysvetliť túto otázku** pripraviť otázku pre AI Tutor v jednom zo štyroch študijných režimov: **Vysvetliť odpoveď**, **Vysvetliť jednoducho**, **Dať nápovedu** alebo **Precvičiť ma**."}
       ],
       "related": ["questions", "statistics", "ai-tutor"]

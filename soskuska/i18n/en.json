@@ -845,5 +845,13 @@
   "1 card due in {v0}": "1 card due in {v0}",
   "{v0}: the only question was wrong or unanswered": "{v0}: the only question was wrong or unanswered",
   "Questions: {v0} · cards: {v1} ({v2} due)": "Questions: {v0} · cards: {v1} ({v2} due)",
-  "Your unfinished test is shown first. Finish or discard it, then open the suggestion again.": "Your unfinished test is shown first. Finish or discard it, then open the suggestion again."
+  "Your unfinished test is shown first. Finish or discard it, then open the suggestion again.": "Your unfinished test is shown first. Finish or discard it, then open the suggestion again.",
+  "Retry wrong questions ({v0})": "Retry wrong questions ({v0})",
+  "All questions in this test were answered correctly.": "All questions in this test were answered correctly.",
+  "Finish or discard the unfinished test before retrying.": "Finish or discard the unfinished test before retrying.",
+  "A new test with only these questions. This result stays in history.": "A new test with only these questions. This result stays in history.",
+  "Retry started with {v0} questions from your earlier test. The original result stays in history.": "Retry started with {v0} questions from your earlier test. The original result stays in history.",
+  "Only a completed test can be retried.": "Only a completed test can be retried.",
+  "This test has no wrong or unanswered questions to retry.": "This test has no wrong or unanswered questions to retry.",
+  "The test was started but could not be opened. Open Practice Tests again to continue it.": "The test was started but could not be opened. Open Practice Tests again to continue it."
 }

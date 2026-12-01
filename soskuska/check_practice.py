@@ -183,6 +183,28 @@ def run_check(path, resume=False):
         assert canvas.yview() == before, (before, canvas.yview())
         assert app.question_bank.prompt_entry.get("1.0", "end-1c") == "Unfinished authoring draft"
         assert app.store.practice_attempt(aid)["status"] == "completed"
+        # Retry the wrong and unanswered questions of a result; the original stays unchanged.
+        app.question_bank.hide_question_form()
+        source_id = app.store.start_practice(subject, 3)
+        source_question = app.store.practice_items(source_id)[0]
+        app.store.save_practice_answer(source_id, 0, (source_question["correct_option"] + 1) % 4)  # Wrong.
+        app.store.complete_practice(source_id)
+        source_items = app.store.practice_items(source_id)
+        app.navigate("Practice Tests")
+        page.view_result(source_id)
+        assert page.retry_button.cget("state") == "normal" and "(3)" in page.retry_button.cget("text")
+        page.retry_button.invoke()
+        retry_id = page.active_id
+        assert retry_id not in (None, source_id) and page.run.grid_info() and len(page.items) == 3
+        assert "Retry started" in page.status.cget("text")
+        assert app.store.practice_items(source_id) == source_items
+        # While the retry is unfinished, the result offers no second retry.
+        page.view_result(source_id)
+        assert "unfinished" in page.retry_note.cget("text")
+        page.retry_button.invoke()  # Storage refuses while the retry is unfinished.
+        assert app.store.active_practice()["id"] == retry_id and "current test" in page.status.cget("text")
+        app.store.discard_practice(retry_id)
+        page.load()
         # Leave an untimed attempt for a fresh process to resume.
         app.navigate("Practice Tests")
         page.show_config()
@@ -202,7 +224,7 @@ def run_check(path, resume=False):
         page.finish_button.invoke()
         page.confirm_button.invoke()
         assert app.store.active_practice() is None
-        assert len(app.store.practice_history()) == 4
+        assert len(app.store.practice_history()) == 5  # Includes the retried source test.
         assert app.store.practice_history()[0]["correct"] == 1
         assert app.store.seconds() == 0  # Practice results do not invent focus-session time.
         app.close()
@@ -240,7 +262,7 @@ if __name__ == "__main__":
             reopened = Store(path)
             try:
                 assert reopened.active_practice()["answered"] == 1
-                assert len(reopened.practice_history()) == 3
+                assert len(reopened.practice_history()) == 4  # Includes the retried source test.
             finally:
                 reopened.close()
             subprocess.run([sys.executable, "-u", str(Path(__file__).resolve()), "--resume", str(path)], check=True, timeout=25)
