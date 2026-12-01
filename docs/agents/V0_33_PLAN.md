@@ -31,14 +31,14 @@ Step 1 also commits this plan as `docs/agents/V0_33_PLAN.md`, following the exis
 | 3 Compact focus room, one main action | Merged | #91 |
 | 4 What to study today | Merged | #92 |
 | 5 Retry wrong questions | Merged | #93 |
-| 6 Concise Tutor prompts | PR open, evaluation recorded | #94 |
-| 7 Note-generation quality | PR open (stacked on #94 until it merges) | see below |
+| 6 Concise Tutor prompts | PR open, evaluation recorded; GUI job failed twice on a slow runner, fixed by splitting the studio layout check (commit d0c9319), CI re-running | #94 |
+| 7 Note-generation quality | PR open, based on `feature/tutor-concise`; CI runs only after it targets `main` | #95 |
 | 8 PDF import | **Next. Not started.** | — |
 | 9 End-to-end check, manual Windows pass, release | Not started | — |
 
 How to continue:
 
-1. Check CI on the open PRs (`gh pr checks <n> --repo turcinv/SOSkuska`). Merge #94 first, then rebase the Step 7 branch `feature/note-quality` onto `main` (`git rebase --onto origin/main feature/tutor-concise feature/note-quality`), push, and merge it once CI is green. The user authorised merging each step's PR when CI is green and review findings are fixed; release and tagging still need explicit approval.
+1. Check CI on #94 (`gh pr checks 94 --repo turcinv/SOSkuska`) and merge it when green. Then rebase Step 7 (`git rebase --onto origin/main feature/tutor-concise feature/note-quality`), force-push `feature/note-quality`, retarget #95 (`gh pr edit 95 --repo turcinv/SOSkuska --base main`) and merge it once its CI is green. The user authorised merging each step's PR when CI is green and review findings are fixed; release and tagging still need explicit approval.
 2. Start Step 8 from current `main` (`feature/pdf-notes`). Adding `pypdf` means a pinned dependency in `soskuska/requirements.txt`, the PyInstaller spec, and a new worker in `worker_command.WORKERS` / `worker_entry`. The container build needs network for pip.
 3. Step 9: `check_study_flow.py` (PDF → notes → generate → save → test → result → retry → Dashboard suggestion), a final `tools/evaluate_ai.py` run compared with `tools/compare_ai_eval.py` against `eval-3-v0.33-baseline.json`, the user's manual Windows pass, then the release-label PR for v0.33.0. Update the "27/28 GUI scripts" and "403 unit tests at v0.32.0" counts in DEVELOPMENT/CONTAINER_TESTS/WORKFLOW at release.
 
@@ -46,7 +46,7 @@ Notes for the next session:
 
 - Reviews ran as independent same-family subagents at medium effort. The codex-backend "Sol" spawn described in WORKFLOW.md is not available in the desktop app, so no cross-model review has been done for v0.33 yet.
 - The app's Auto-fix monitor worked for #89–#91 but turning it on for later PRs was refused by the permission check; check CI explicitly instead.
-- `check_studio_layout.py` now needs close to its 60-second process bound on a loaded hosted runner: on #94 it finished 7 of 8 language/scale passes (startup about 1.3 s CPU there, 0.68 s in the container) before the bound, while the same job passed on #91–#93. The failed job was re-run, not loosened. If it recurs, split the eight passes across processes rather than raising the bound (see WORKFLOW.md on startup budgets).
+- `check_studio_layout.py` now needs close to its 60-second process bound on a loaded hosted runner: on #94 it finished 7 of 8 language/scale passes (startup about 1.3 s CPU there, 0.68 s in the container) before the bound, while the same job passed on #91–#93. The re-run failed the same way, so `tools/run_checks.py` now runs the check as two processes of two languages each (about 14 s each in the container); the 60 s guard is unchanged.
 - GUI checks run in the container only (`DOCKER_HOST=unix:///Users/turcinv/.docker/run/docker.sock`, `/Applications/Docker.app/Contents/Resources/bin/docker`); one native window opened by mistake on 1 December.
 - Each step's decisions and safeguards are in the "v0.33" sections of `docs/agents/RUNTIME.md`, `STUDY.md`, `AI_SETTINGS.md` and `MCP.md`.
 
