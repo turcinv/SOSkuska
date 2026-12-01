@@ -6,6 +6,7 @@
 
 - Opravy: zrušenie mazania otázky alebo témy zachová otvorený editor aj rozpísaný text; zobrazenie balíčka, jeho tlačidlo na štúdium splatných kartičiek a zoznam balíčkov ukazujú rovnaké počty kartičiek a splatných kartičiek bez obmedzenia (jedno štúdium stále prejde najviac 100 kartičiek); vyhľadávanie všade ignoruje diakritiku a veľkosť písmen, takže „cesky“ nájde „Český“ (predmety, otázky, kartičky a server MCP, ako to už robil Pomocník); test dokončený v inom okne teraz zobrazí svoj uložený výsledok namiesto chyby. Schéma zostáva 10.
 - Jednotné rozloženie stránok: každá stránka začína rovnakou kartou hlavičky (nadpis, stavový riadok, akcie) a formuláre používajú spoločné polia, ohraničené textové polia, rozbaľovacie ponuky a červené potvrdzovacie tlačidlá na mazanie a obnovenie. Farby, správanie a uložené údaje sa nemenia.
+- Prehľad: kompaktnejší blok sústredenia (menšie hodiny a obrázok, výber predmetu a Start Studying v jednom riadku v širších oknách, položky kontrolného zoznamu vedľa seba), takže predmety sú vyššie. Každá obrazovka zvýrazňuje iba svoju hlavnú akciu, napríklad Start Studying na Prehľade, Resume test pri nedokončenom teste a Study due pri balíčkoch so splatnými kartičkami; ostatné tlačidlá majú obrysový štýl. Súhrnná dlaždica Predmety je teraz preložená.
 
 ## 0.32.0 — 2026-11-27
 

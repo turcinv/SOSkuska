@@ -208,6 +208,6 @@ class SubjectPage(ctk.CTkFrame):
                                    ("Study", lambda sid=subject["id"]: self.app.start_focus(sid)),
                                    ("Edit", lambda sid=subject["id"]: self.show_form(sid)),
                                    ("Delete", lambda sid=subject["id"]: self.ask_delete(sid))]):
-                self.app.button(actions, tr(self.app,text), callback, width=100, primary=text == "Questions").grid(row=index//2,column=index%2,sticky="ew",padx=(0,8),pady=(0,8))
+                self.app.button(actions, tr(self.app,text), callback, width=100).grid(row=index//2,column=index%2,sticky="ew",padx=(0,8),pady=(0,8))
             wrap_labels(card, self.app)
         self.layout_cards()

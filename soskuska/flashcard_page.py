@@ -166,7 +166,9 @@ class FlashcardPage(ctk.CTkFrame):
         self.clear("decks")
         self.queue = []
         self.current_card = None
-        self.new_deck_button = self.app.button(self.body, tr(self.app, '+ New deck'), self.deck_form, primary=True, width=140)
+        # Studying due cards is the main action; + New deck leads only while there is nothing to study.
+        self.new_deck_button = self.app.button(self.body, tr(self.app, '+ New deck'), self.deck_form,
+                                               primary=not any(d["due_count"] for d in decks), width=140)
         self.new_deck_button.grid(row=0, column=0, sticky="w", pady=(0, 16))
         if not decks:
             empty = self.app.frame(self.body, card=True)
@@ -182,7 +184,7 @@ class FlashcardPage(ctk.CTkFrame):
             actions = self.app.frame(card)
             actions.grid(row=2, column=0, sticky="w", padx=18, pady=(0, 16))
             self.app.button(actions, tr(self.app, 'Open deck'), lambda did=deck["id"]: self.open_deck(did), width=120).pack(side="left", padx=(0, 8))
-            button = self.app.button(actions, tr(self.app, 'Study due'), lambda did=deck["id"]: self.start_review(did), primary=True, width=120)
+            button = self.app.button(actions, tr(self.app, 'Study due'), lambda did=deck["id"]: self.start_review(did), primary=bool(deck["due_count"]), width=120)
             button.pack(side="left")
             button.configure(state="normal" if deck["due_count"] else "disabled")
 

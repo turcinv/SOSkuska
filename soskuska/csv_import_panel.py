@@ -31,7 +31,7 @@ class CsvImportPanel(ctk.CTkFrame):
         self.status=app.label(body,tr(self.app, 'Choose a UTF-8 comma-separated CSV. Maximum 2 MiB / 500 {v0}. Nothing is saved until Import all is confirmed.', v0=tr(self.app,self.noun)),12,'secondary',wraplength=600)
         self.status.grid(row=1,column=0,sticky='ew',pady=(0,10))
         actions=app.frame(body);actions.grid(row=2,column=0,sticky='ew',pady=(0,10))
-        self.choose_button=app.button(actions,tr(self.app, 'Choose CSV…'),self.choose,primary=True,width=125)
+        self.choose_button=app.button(actions,tr(self.app, 'Choose CSV…'),self.choose,width=125)
         self.template_button=app.button(actions,tr(self.app, 'Save CSV template'),self.save_template,width=155)
         self.cancel_button=app.button(actions,tr(self.app, 'Close import'),self.cancel,width=115)
         responsive_actions(actions,app,(self.choose_button,self.template_button,self.cancel_button))

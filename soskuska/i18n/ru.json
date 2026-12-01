@@ -823,5 +823,6 @@
   "{v0} matching cards": "Подходящих карточек: {v0}",
   "{v0} cards due. Each study session reviews up to 100 of them.": "Карточек к повторению: {v0}. За один сеанс повторяется не более 100.",
   "This test was finished in another window. Its saved result is shown.": "Этот тест был завершён в другом окне. Показан его сохранённый результат.",
-  "This test was finished in another window, but its result could not be loaded. Open Practice Tests again to view it.": "Этот тест был завершён в другом окне, но его результат не удалось загрузить. Снова откройте «Пробные тесты», чтобы увидеть его."
+  "This test was finished in another window, but its result could not be loaded. Open Practice Tests again to view it.": "Этот тест был завершён в другом окне, но его результат не удалось загрузить. Снова откройте «Пробные тесты», чтобы увидеть его.",
+  "Subjects": "Предметы"
 }

@@ -67,6 +67,7 @@ Behaviour stays the same and the cat palette in `theme.py` is unchanged.
 - **Dashboard:**
   - Make the focus room compact. The `FocusClock` shrinks from 248 to about 160 px and the room's padding and height drop.
   - Subjects follow straight after the summary tiles, and the focus room sits below them or beside them as a strip.
+  - *As built:* the order stays tiles → focus room → subjects, because `check_dashboard.py` keeps the focus controls (Finish) near the top during a session. The room was compacted instead (clock 168 px, smaller scene, picker and Start on one row, checklist side by side); subjects move up by about 140 px at 1440 × 900.
   - The 1024 × 700 Finish-visibility checks (`check_studio_layout.py:141`, `check_dashboard.py:184`) must stay green.
 - **Main action per screen:** each screen gets one primary button.
 

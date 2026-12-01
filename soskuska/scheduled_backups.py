@@ -33,7 +33,7 @@ class ScheduledBackups(ctk.CTkFrame):
         self.choose_button=app.button(body,tr(app,'Choose backup folder…'),self.choose,width=190)
         self.choose_button.grid(row=4,column=0,sticky='w',pady=(0,10))
         actions=app.frame(body);actions.grid(row=5,column=0,sticky='ew')
-        self.save_button=app.button(actions,tr(app,'Save backup schedule'),self.save,width=185,primary=True)
+        self.save_button=app.button(actions,tr(app,'Save backup schedule'),self.save,width=185)
         self.reload_button=app.button(actions,tr(app,'Reload'),self.reload,width=100)
         self.retry_button=app.button(actions,tr(app,'Retry backup'),self.retry,width=120)
         responsive_actions(actions,app,(self.save_button,self.reload_button,self.retry_button))

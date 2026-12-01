@@ -89,6 +89,16 @@ def search_entry(app, parent, variable=None, **kwargs):
                         text_color=C['text'], font=app.font(13), **kwargs)
 
 
+def set_emphasis(app, button, primary):
+    """Switch a Dashboard.button between the filled main-action and outlined styles."""
+    button.configure(font=app.font(14, primary),
+                     fg_color=C['primary'] if primary else C['raised'],
+                     hover_color=C['primary_hover'] if primary else C['secondary_hover'],
+                     text_color=C['on_primary'] if primary else C['text'],
+                     text_color_disabled=C['disabled_on_primary'] if primary else C['secondary'],
+                     border_width=0 if primary else 1)
+
+
 def danger_button(app, parent, text, command, **kwargs):
     """Final confirmation of a destructive action (delete, restore)."""
     button = app.button(parent, text, command, **kwargs)

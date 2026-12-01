@@ -284,22 +284,22 @@ class Dashboard(ctk.CTk):
         self.study_panel.grid_columnconfigure(0,weight=1)
         # Banner: copy on the left, illustrated window scene fading in on the right.
         self.focus_hero=ctk.CTkFrame(self.study_panel,fg_color='transparent')
-        self.focus_hero.grid(row=0,column=0,columnspan=2,sticky='ew',padx=(24,10),pady=(8,0))
+        self.focus_hero.grid(row=0,column=0,columnspan=2,sticky='ew',padx=(24,10),pady=(4,0))
         self.focus_hero.grid_columnconfigure(0,weight=1)
         hero_copy=self.frame(self.focus_hero)
-        hero_copy.grid(row=0,column=0,sticky='ew',pady=(12,0))
+        hero_copy.grid(row=0,column=0,sticky='ew',pady=(10,0))
         hero_copy.grid_columnconfigure(0,weight=1)
         self.label(hero_copy,tr(self,'FOCUS ROOM'),10,'focus_secondary',bold=True).grid(row=0,column=0,sticky='w',pady=(0,6))
-        self.hero_title=self.label(hero_copy,tr(self,'Continue studying'),25,'focus_text',bold=True,wraplength=360)
+        self.hero_title=self.label(hero_copy,tr(self,'Continue studying'),21,'focus_text',bold=True,wraplength=360)
         self.hero_title.grid(row=1,column=0,sticky='ew')
         self.hero_subject=self.label(hero_copy,'',12,'focus_secondary',wraplength=360)
         self.hero_subject.grid(row=2,column=0,sticky='ew',pady=(6,0))
-        self.scene_image=study_scene('focus_bg')
+        self.scene_image=study_scene('focus_bg',size=(264,110))  # Compact room, same artwork.
         self.focus_scene=ctk.CTkLabel(self.focus_hero,text='',image=self.scene_image,fg_color='transparent',text_color=C['focus_text'])
         self.focus_scene.grid(row=0,column=1,sticky='e')
         self.scene_visible=True
         self.focus_controller=self.frame(self.study_panel)
-        self.focus_controller.grid(row=1,column=0,sticky='new',padx=24,pady=(12,24))
+        self.focus_controller.grid(row=1,column=0,sticky='new',padx=24,pady=(8,20))
         focus=self.focus_controller
         focus.grid_columnconfigure(0,weight=1)
         self.label(focus,tr(self,'Choose a subject'),11,'focus_secondary').grid(row=2,column=0,sticky='w',pady=(0,6))
@@ -349,15 +349,17 @@ class Dashboard(ctk.CTk):
         self.goal_bar=ctk.CTkProgressBar(focus,height=5,fg_color=C['focus_track'],progress_color=C['focus_accent'])
         self.goal_bar.grid(row=8,column=0,sticky='ew',pady=(0,14))
         self.task_vars={}
-        for row,(key,text,default) in enumerate([('review_subject','Review a subject',False),('focus','Complete a focus session',False)],9):
+        self.checklist=self.frame(focus)
+        self.checklist.grid(row=9,column=0,sticky='w')
+        for column,(key,text,default) in enumerate([('review_subject','Review a subject',False),('focus','Complete a focus session',False)]):
             var=ctk.BooleanVar(value=self.store.task(key,default));self.task_vars[key]=var
-            check=ctk.CTkCheckBox(focus,text=tr(self,text),variable=var,font=self.font(11),
+            check=ctk.CTkCheckBox(self.checklist,text=tr(self,text),variable=var,font=self.font(11),
                 text_color=C['focus_text'],checkmark_color=C['on_primary'],fg_color=C['primary'],
                 hover_color=C['primary_hover'],border_color=C['border'],checkbox_width=16,checkbox_height=16,
                 command=lambda k=key,v=var:self.save_task(k,v.get()))
-            check.grid(row=row,column=0,sticky='w',pady=(0,9))
-        self.focus_clock=FocusClock(self.study_panel,self)
-        self.focus_clock.grid(row=1,column=1,sticky='n',padx=(0,24),pady=(30,16))
+            check.grid(row=0,column=column,sticky='w',padx=(0,18),pady=(0,4))
+        self.focus_clock=FocusClock(self.study_panel,self,size=168)
+        self.focus_clock.grid(row=1,column=1,sticky='n',padx=(0,24),pady=(8,16))
         self.timer_label=self.focus_clock.time_label
         self.focus_clock.set(self.focus_target,self.focus_target,tr(self,'Focus session'))
         self.focus_layout=None
@@ -444,10 +446,14 @@ class Dashboard(ctk.CTk):
         horizontal=main_width>=650
         if horizontal!=self.focus_layout:
             self.focus_layout=horizontal
-            self.study_panel.grid_columnconfigure(1,minsize=272 if horizontal else 0)
-            self.focus_controller.grid(row=1,column=0,columnspan=1,sticky='new',padx=24,pady=(12,24))
+            self.study_panel.grid_columnconfigure(1,minsize=self.scroll.native_pixels(196) if horizontal else 0)
+            self.focus_controller.grid(row=1,column=0,columnspan=1,sticky='new',padx=24,pady=(8,20))
             self.focus_clock.grid(row=1 if horizontal else 2,column=1 if horizontal else 0,
-                sticky='n',padx=(0,24) if horizontal else 24,pady=(30,16) if horizontal else (0,20))
+                sticky='n',padx=(0,24) if horizontal else 24,pady=(8,16) if horizontal else (0,16))
+            # Picker and the main action share a row when the controls are wide enough.
+            self.study_actions.grid_columnconfigure(1,weight=0)
+            self.subject_picker.grid(row=0,column=0,sticky='ew',padx=(0,10) if horizontal else 0,pady=0 if horizontal else (0,10))
+            self.start_button.grid(row=0 if horizontal else 1,column=1 if horizontal else 0,sticky='ew')
         compact_header=main_width<650
         if compact_header:
             self.subject_heading.grid(row=0,column=0,rowspan=1,sticky='w')
@@ -686,7 +692,7 @@ class Dashboard(ctk.CTk):
                 v0=subject['session_count'],v1=subject['study_seconds']//60),12,'secondary').grid(row=2,column=0,columnspan=2,sticky='w',padx=18,pady=(3,14))
             actions=self.frame(card)
             actions.grid(row=3,column=0,columnspan=2,sticky='ew',padx=18,pady=(0,18))
-            self.button(actions,tr(self,'Study'),lambda sid=subject['id']:self.start_focus(sid),primary=True,width=85).pack(side='left',padx=(0,8))
+            self.button(actions,tr(self,'Study'),lambda sid=subject['id']:self.start_focus(sid),width=85).pack(side='left',padx=(0,8))
             self.button(actions,tr(self,'Questions'),lambda sid=subject['id']:self.open_question_bank(sid),width=95).pack(side='left')
             self.subject_cards.append((subject['name'],card))
         if visible and not query:
