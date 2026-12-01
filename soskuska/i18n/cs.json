@@ -845,5 +845,13 @@
   "1 card due in {v0}": "Splatná kartička v balíčku {v0}: 1",
   "{v0}: the only question was wrong or unanswered": "{v0}: jediná otázka byla chybně nebo bez odpovědi",
   "Questions: {v0} · cards: {v1} ({v2} due)": "Otázky: {v0} · kartičky: {v1} (splatné: {v2})",
-  "Your unfinished test is shown first. Finish or discard it, then open the suggestion again.": "Nejdřív se zobrazí nedokončený test. Dokončete ho nebo zahoďte a pak návrh otevřete znovu."
+  "Your unfinished test is shown first. Finish or discard it, then open the suggestion again.": "Nejdřív se zobrazí nedokončený test. Dokončete ho nebo zahoďte a pak návrh otevřete znovu.",
+  "Retry wrong questions ({v0})": "Zopakovat chybné otázky ({v0})",
+  "All questions in this test were answered correctly.": "Všechny otázky v tomto testu byly zodpovězeny správně.",
+  "Finish or discard the unfinished test before retrying.": "Před opakováním dokončete nebo zahoďte nedokončený test.",
+  "A new test with only these questions. This result stays in history.": "Nový test jen s těmito otázkami. Tento výsledek zůstane v historii.",
+  "Retry started with {v0} questions from your earlier test. The original result stays in history.": "Opakování začalo. Počet otázek z dřívějšího testu: {v0}. Původní výsledek zůstává v historii.",
+  "Only a completed test can be retried.": "Zopakovat lze jen dokončený test.",
+  "This test has no wrong or unanswered questions to retry.": "Tento test nemá žádné chybné ani nezodpovězené otázky k opakování.",
+  "The test was started but could not be opened. Open Practice Tests again to continue it.": "Test byl spuštěn, ale nepodařilo se ho otevřít. Pokračujte v něm po opětovném otevření Cvičných testů."
 }

@@ -8,6 +8,7 @@
 - Consistent page layout: every page now opens with the same header card (title, status line, actions), and forms use shared fields, bordered text boxes, drop-downs and red confirmation buttons for deletions and restore. Colours, behaviour and saved data are unchanged.
 - Dashboard: a more compact focus room (smaller clock and scene, subject picker and Start Studying on one row in wider windows, checklist items side by side), so your subjects appear higher. Each screen highlights only its main action, for example Start Studying on the Dashboard, Resume test while a test is unfinished, and Study due on decks with due cards; other buttons use the outlined style. The Subjects summary tile is now translated.
 - What to study today: the Dashboard suggests up to three things, each with its reason and an Open button: the deck with most due flashcards, the mistakes in your last test and preparation for your nearest exam (first when it is three days away or less). It only reads your saved data. [In-app Help](docs/IN_APP_HELP.md) describes it.
+- Retry wrong questions: a test result with wrong or unanswered questions can start a new test with only those questions (shuffled, same time limit, saved snapshots, so it also works after the original questions were edited or deleted). The original result stays unchanged in history. [Practice history](docs/PRACTICE_HISTORY.md).
 
 ## 0.32.0 — 2026-11-27
 

@@ -107,6 +107,7 @@
         ]},
         {"heading": "Results and history"},
         {"text": "After finishing, you see your score, the correct answers and explanations. **Completed tests** lists all finished tests, 20 per page, with filters by subject and date; **View result** reopens one. Results never change when you later edit or delete questions."},
+        {"text": "A result with wrong or unanswered questions offers a retry button: it starts a new test with only those questions, in a new order and with the same time limit. The original result stays in history unchanged."},
         {"text": "On a result, **Explain this question** can prepare a question for the AI Tutor in one of four study modes: **Explain answer**, **Explain simply**, **Give me a hint** or **Quiz me**."}
       ],
       "related": ["questions", "statistics", "ai-tutor"]

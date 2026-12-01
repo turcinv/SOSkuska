@@ -366,9 +366,19 @@ class PracticePage(ctk.CTkFrame):
             minutes = None if self.limit.get() == "Untimed" else int(self.limit.get().split()[0])
             aid = self.app.store.start_practice(self.subject_ids.get(self.subject.get()), int(self.count.get()),
                      self.topic_ids.get(self.topic.get(), "all"), self.filter_difficulty(), minutes)
-            self.load_attempt(self.app.store.practice_attempt(aid))
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
+            return
+        self.open_started(aid)
+
+    def open_started(self, attempt_id):
+        """Show a test that was just saved. A failed read never repeats the write:
+        the test is committed, so fall back to the normal load path."""
+        try:
+            self.load_attempt(self.app.store.practice_attempt(attempt_id))
+        except (ValueError, sqlite3.Error):
+            if not self.load() or self.active_id != attempt_id:
+                self.status.configure(text=tr(self.app, 'The test was started but could not be opened. Open Practice Tests again to continue it.'))
 
     def prepare_for(self, subject_id):
         """Select a subject in the setup (from the Dashboard's exam suggestion)."""
@@ -600,6 +610,21 @@ class PracticePage(ctk.CTkFrame):
         except (ValueError, sqlite3.Error) as exc:
             self.status.configure(text=tr(self.app,tr(self.app, str(exc)) if isinstance(exc, ValueError) else tr(self.app, 'Could not finish or load the result. Saved answers are kept; retrying automatically.')))
 
+    def retry_wrong(self, attempt_id):
+        """Start a test from this result's wrong and unanswered questions."""
+        if not self.result_visible(attempt_id):
+            return
+        try:
+            retry_id = self.app.store.start_practice_retry(attempt_id)
+        except (ValueError, sqlite3.Error) as exc:
+            self.error(exc)
+            return
+        self.open_started(retry_id)
+        if self.active_id != retry_id:
+            return
+        self.status.configure(text=tr(self.app, 'Retry started with {v0} questions from your earlier test. The original result stays in history.',
+                                      v0=len(self.items)))
+
     def view_result(self, attempt_id):
         try:
             self.render_result(attempt_id)
@@ -615,6 +640,7 @@ class PracticePage(ctk.CTkFrame):
             raise MissingPracticeError("This test no longer exists.")
         if attempt["status"] != "completed":
             raise ValueError("This test has not been completed.")
+        active = self.app.store.active_practice()
         self.cancel_explanation()
         self.result_id = attempt_id
         for child in self.results.winfo_children():
@@ -626,6 +652,21 @@ class PracticePage(ctk.CTkFrame):
         score = round(100 * attempt["correct"] / attempt["question_count"], 1)
         self.app.label(summary, tr(self.app, '{v0} · {v1}/{v2} correct · {v3}%', v0=attempt['subject_name'], v1=attempt['correct'], v2=attempt['question_count'], v3=score), 24, bold=True, wraplength=650).grid(row=0, column=0, sticky="ew", padx=18, pady=(16, 6))
         self.app.label(summary, tr(self.app, 'Completed {v0} · {v1} answered · {v2} unanswered', v0=self.local_time(attempt['completed_at']), v1=attempt['answered'], v2=attempt['question_count'] - attempt['answered']), 13, "secondary", wraplength=650).grid(row=1, column=0, sticky="ew", padx=18, pady=(0, 16))
+        missed = sum(item["selected_option"] != item["correct_option"] for item in items)
+        retry_row = self.app.frame(summary)
+        retry_row.grid(row=2, column=0, sticky="ew", padx=18, pady=(0, 16))
+        retry_row.grid_columnconfigure(1, weight=1)
+        self.retry_button = self.app.button(retry_row, tr(self.app, 'Retry wrong questions ({v0})', v0=missed),
+            lambda aid=attempt_id: self.retry_wrong(aid), primary=bool(missed) and active is None, width=220)
+        # Enabled whenever something was missed: another window may finish its test meanwhile,
+        # and storage refuses (with a message) while a test is still unfinished.
+        self.retry_button.grid(row=0, column=0, sticky="w", padx=(0, 12))
+        note = ('All questions in this test were answered correctly.' if not missed
+                else 'Finish or discard the unfinished test before retrying.' if active is not None
+                else 'A new test with only these questions. This result stays in history.')
+        self.retry_note = self.app.label(retry_row, tr(self.app, note), 12, "secondary", wraplength=400)
+        self.retry_note.grid(row=0, column=1, sticky="ew")
+        self.retry_button.configure(state="normal" if missed else "disabled")
         summary.bind('<Configure>', lambda event: [label.configure(
             wraplength=max(200, self.app.scroll.logical_pixels(event.width)-36))
             for label in summary.winfo_children() if isinstance(label, ctk.CTkLabel)], add='+')

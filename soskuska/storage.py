@@ -611,6 +611,43 @@ class Store(FocusStoreMixin):
                     *(question[key] for key in ["prompt", "option_a", "option_b", "option_c", "option_d", "correct_option", "explanation", "difficulty", "topic_name"])))
         return attempt_id
 
+    def start_practice_retry(self, attempt_id):
+        """Start a new test from a completed test's wrong and unanswered items.
+
+        The snapshots are copied (also when the original question or subject was
+        deleted), shuffled and unanswered; the source result is not changed. The
+        time limit is the source's. Returns the new attempt id.
+        """
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            source = self.practice_attempt(attempt_id)
+            if source is None:
+                raise MissingPracticeError("This test no longer exists.")
+            if source["status"] != "completed":
+                raise ValueError("Only a completed test can be retried.")
+            if self.active_practice() is not None:
+                raise ValueError("Finish or discard the current test before starting another.")
+            items = [dict(row) for row in self.db.execute("""SELECT * FROM practice_items WHERE attempt_id=?
+                AND (selected_option IS NULL OR selected_option<>correct_option) ORDER BY position""", (attempt_id,))]
+            if not items:
+                raise ValueError("This test has no wrong or unanswered questions to retry.")
+            random.shuffle(items)
+            minutes = source["time_limit_minutes"]
+            practice_settings(len(items), minutes, None)
+            now = utc_now()
+            deadline = (now + timedelta(minutes=minutes)).isoformat() if minutes is not None else None
+            cursor = self.db.execute("""INSERT INTO practice_attempts(
+                subject_id,subject_name,topic_name,difficulty,question_count,time_limit_minutes,started_at,deadline_at)
+                VALUES (?,?,?,?,?,?,?,?)""", (source["subject_id"], source["subject_name"], f"Retry of test {attempt_id}",
+                None, len(items), minutes, now.isoformat(), deadline))
+            retry_id = cursor.lastrowid
+            for position, item in enumerate(items):
+                self.db.execute("""INSERT INTO practice_items(
+                    attempt_id,position,question_id,prompt,option_a,option_b,option_c,option_d,correct_option,explanation,difficulty,topic_name)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""", (retry_id, position, item["question_id"],
+                    *(item[key] for key in ["prompt", "option_a", "option_b", "option_c", "option_d", "correct_option", "explanation", "difficulty", "topic_name"])))
+        return retry_id
+
     def practice_attempt(self, attempt_id):
         row = self.db.execute("""SELECT a.*,
             (SELECT COUNT(*) FROM practice_items WHERE attempt_id=a.id AND selected_option IS NOT NULL) AS answered,
