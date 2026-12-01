@@ -8,6 +8,7 @@ import time
 from datetime import date
 from tkinter import filedialog
 import customtkinter as ctk
+import ui_kit
 from automatic_backup import load_config,save_config,due
 from localization import tr
 from panel_layout import wrap_labels, responsive_actions
@@ -27,7 +28,7 @@ class ScheduledBackups(ctk.CTkFrame):
         self.info.grid(row=1,column=0,sticky='ew',pady=(0,10))
         self.enabled=ctk.BooleanVar(value=False)
         ctk.CTkCheckBox(body,text=tr(app,'Enable daily backups'),variable=self.enabled,font=app.font(),text_color=C['text']).grid(row=2,column=0,sticky='w',pady=(0,10))
-        self.directory=ctk.CTkEntry(body,height=38,font=app.font())
+        self.directory=ui_kit.entry(app,body)
         self.directory.grid(row=3,column=0,sticky='ew',pady=(0,10))
         self.choose_button=app.button(body,tr(app,'Choose backup folder…'),self.choose,width=190)
         self.choose_button.grid(row=4,column=0,sticky='w',pady=(0,10))

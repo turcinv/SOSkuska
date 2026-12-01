@@ -13,13 +13,13 @@ import customtkinter as ctk
 
 from csv_import import ImportValidationError
 from localization import tr
-from localization_widgets import LocalizedOptionMenu
 from note_generation import (COUNTS, DEFAULT_COUNT, MAX_REPLY, OPTIONS, TOTAL_TIMEOUT,
                              generation_messages, item_message, parse_generated, response_schema)
 from ollama_client import OllamaClient, OllamaError, endpoint_url
 from panel_layout import wrap_labels, responsive_actions
 from theme import COLORS as C
 from tutor import TutorTask
+import ui_kit
 
 
 def generation_client(endpoint):
@@ -68,22 +68,20 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.server_label = app.label(body, '', 12, 'secondary')
         self.server_label.grid(row=2, column=0, sticky='ew', pady=(0, 10))
         app.label(body, tr(app, 'Notes (up to 12,000 characters)'), 12, 'secondary').grid(row=3, column=0, sticky='w', pady=(0, 4))
-        self.notes = ctk.CTkTextbox(body, height=150, font=app.font(), wrap='word', border_width=1, border_color=C['border'])
+        self.notes = ui_kit.textbox(app, body, 150)
         self.notes.grid(row=4, column=0, sticky='ew', pady=(0, 10))
         count_row = app.frame(body); count_row.grid(row=5, column=0, sticky='w', pady=(0, 10))
         app.label(count_row, tr(app, 'Number of items'), 12, 'secondary').pack(side='left', padx=(0, 10))
         self.count = ctk.StringVar(master=self, value=str(DEFAULT_COUNT))
-        self.count_menu = LocalizedOptionMenu(count_row, owner=app, translate_values=False, variable=self.count,
-            values=[str(n) for n in COUNTS], width=90, height=34, dynamic_resizing=False, font=app.font(13),
-            fg_color=C['raised'], button_color=C['border'], button_hover_color=C['selected'], text_color=C['text'])
+        self.count_menu = ui_kit.option_menu(app, count_row, self.count, [str(n) for n in COUNTS],
+            translate_values=False, width=90)
         self.count_menu.pack(side='left')
         actions = app.frame(body); actions.grid(row=6, column=0, sticky='ew', pady=(0, 10))
         self.generate_button = app.button(actions, tr(app, 'Generate'), self.generate, primary=True, width=120)
         self.stop_button = app.button(actions, tr(app, 'Stop'), self.stop, width=90)
         self.close_button = app.button(actions, tr(app, 'Close'), self.close, width=90)
         responsive_actions(actions, app, (self.generate_button, self.stop_button, self.close_button))
-        self.errors = ctk.CTkTextbox(body, height=80, font=app.font(12), wrap='word', state='disabled',
-                                     border_width=1, border_color=C['border'])
+        self.errors = ui_kit.textbox(app, body, 80, state='disabled')
         self.errors.grid(row=7, column=0, sticky='ew', pady=(0, 10)); self.errors.grid_remove()
         self.results = app.frame(body); self.results.grid(row=8, column=0, sticky='ew')
         self.results.grid_columnconfigure(0, weight=1)

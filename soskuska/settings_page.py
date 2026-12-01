@@ -1,8 +1,7 @@
 """Persistent preferences with explicit Save, stale-write checks and kept drafts."""
-from theme import COLORS as C
-from localization_widgets import LocalizedOptionMenu
 from localization import tr
 from panel_layout import wrap_labels, responsive_actions
+import ui_kit
 import sqlite3
 
 import customtkinter as ctk
@@ -20,44 +19,38 @@ class SettingsPage(ctk.CTkFrame):
         self.baseline = None
         self.pending_reload = False
         self.grid_columnconfigure(0, weight=1)
-        header=app.frame(self,card=True)
-        header.grid(row=0,column=0,sticky='ew',pady=(0,16));header.grid_columnconfigure(0,weight=1)
-        app.label(header,tr(app,'Settings'),28,bold=True).grid(row=0,column=0,sticky='w',padx=18,pady=(16,6))
-        self.status=app.label(header,tr(app,'Preferences stay on this device. Save to apply and remember them.'),13,'secondary')
-        self.status.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,16));wrap_labels(header,app)
+        self.status=ui_kit.page_header(app,self,tr(app,'Settings'),
+            tr(app,'Preferences stay on this device. Save to apply and remember them.')).status
         self.preferences_grid=app.frame(self)
         self.preferences_grid.grid(row=1,column=0,sticky='ew')
-        study=app.frame(self.preferences_grid,card=True);study.grid_columnconfigure(0,weight=1)
-        app.label(study,tr(app,'Study'),18,bold=True).grid(row=0,column=0,sticky='w',padx=18,pady=(16,12))
+        study=ui_kit.section_card(app,self.preferences_grid,tr(app,'Study'))
         self.entries={}
         for index,(key,title) in enumerate([('focus_minutes','Focus duration (1–180 minutes; next session)'),('daily_goal_minutes','Daily focus goal (1–1,440 minutes)')]):
             app.label(study,tr(app,title),12,'secondary').grid(row=1+index*2,column=0,sticky='ew',padx=18,pady=(0,4))
-            entry=ctk.CTkEntry(study,height=38,font=app.font(),placeholder_text_color=C['secondary'])
+            entry=ui_kit.entry(app,study)
             entry.grid(row=2+index*2,column=0,sticky='ew',padx=18,pady=(0,16));self.entries[key]=entry
-        interface=app.frame(self.preferences_grid,card=True);interface.grid_columnconfigure(0,weight=1)
-        app.label(interface,tr(app,'Interface'),18,bold=True).grid(row=0,column=0,sticky='w',padx=18,pady=(16,12))
+        interface=ui_kit.section_card(app,self.preferences_grid,tr(app,'Interface'))
         app.label(interface,tr(app,'Interface language (applies after restart)'),12,'secondary').grid(row=1,column=0,sticky='ew',padx=18,pady=(0,4))
         self.ui_language=ctk.StringVar(value=app.preferences.get('ui_language','English'))
-        self.ui_language_menu=LocalizedOptionMenu(interface,owner=app,variable=self.ui_language,translate_values='language_names',values=list(UI_LANGUAGES),dynamic_resizing=False,height=38,font=app.font())
+        self.ui_language_menu=ui_kit.option_menu(app,interface,self.ui_language,list(UI_LANGUAGES),translate_values='language_names')
         self.ui_language_menu.grid(row=2,column=0,sticky='ew',padx=18,pady=(0,12))
         app.label(interface,tr(app,'Appearance (applies on Save)'),12,'secondary').grid(row=3,column=0,sticky='ew',padx=18,pady=(0,4))
         self.appearance_mode=ctk.StringVar(value=app.preferences.get('appearance_mode','Dark'))
-        self.appearance_menu=LocalizedOptionMenu(interface,owner=app,variable=self.appearance_mode,values=list(APPEARANCE_MODES),dynamic_resizing=False,height=38,font=app.font())
+        self.appearance_menu=ui_kit.option_menu(app,interface,self.appearance_mode,list(APPEARANCE_MODES))
         self.appearance_menu.grid(row=4,column=0,sticky='ew',padx=18,pady=(0,12))
         app.label(interface,tr(app,'System follows Windows/macOS appearance; on Linux it uses Light.'),12,'secondary').grid(row=5,column=0,sticky='ew',padx=18,pady=(0,16))
         self.preference_cards=(study,interface);self.preference_columns=None
         for card in self.preference_cards:
             wrap_labels(card,app,source=self.preferences_grid,columns=lambda width:2 if width>=950 else 1)
         self.preferences_grid.bind('<Configure>',self.layout_preferences,add='+')
-        ai=app.frame(self,card=True);ai.grid(row=2,column=0,sticky='ew',pady=(0,16));ai.grid_columnconfigure(0,weight=1)
-        app.label(ai,tr(app,'AI Tutor'),18,bold=True).grid(row=0,column=0,sticky='w',padx=18,pady=(16,12))
+        ai=ui_kit.section_card(app,self,tr(app,'AI Tutor'));ai.grid(row=2,column=0,sticky='ew',pady=(0,16))
         for index,(key,title) in enumerate([('ollama_endpoint','Ollama server URL'),('ollama_model','Preferred model name (optional; checked when you connect)')]):
             app.label(ai,tr(app,title),12,'secondary').grid(row=1+index*2,column=0,sticky='ew',padx=18,pady=(0,4))
-            entry=ctk.CTkEntry(ai,height=38,font=app.font(),placeholder_text_color=C['secondary'])
+            entry=ui_kit.entry(app,ai)
             entry.grid(row=2+index*2,column=0,sticky='ew',padx=18,pady=(0,12));self.entries[key]=entry
         app.label(ai,tr(app,'AI answer language'),12,'secondary').grid(row=5,column=0,sticky='ew',padx=18,pady=(0,4))
         self.language=ctk.StringVar(value='Automatic')
-        self.language_menu=LocalizedOptionMenu(ai,owner=app,variable=self.language,values=list(LANGUAGES),dynamic_resizing=False,height=38,font=app.font())
+        self.language_menu=ui_kit.option_menu(app,ai,self.language,list(LANGUAGES))
         self.language_menu.grid(row=6,column=0,sticky='ew',padx=18,pady=(0,12))
         app.label(ai,tr(app,'Saving never connects to Ollama. AI conversations are saved locally and included in backups. Active focus sessions keep their original duration. Use New chat before switching an existing chat to a different server.'),12,'secondary').grid(row=7,column=0,sticky='ew',padx=18,pady=(0,16));wrap_labels(ai,app)
         footer=app.frame(self,card=True);footer.grid(row=3,column=0,sticky='ew',pady=(0,16));footer.grid_columnconfigure(0,weight=1)

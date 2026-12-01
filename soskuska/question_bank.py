@@ -1,6 +1,5 @@
 """Subject-scoped topics and multiple-choice authoring."""
 from theme import COLORS as C
-from localization_widgets import LocalizedOptionMenu
 from localization import tr
 import sqlite3
 from text_search import matches
@@ -9,6 +8,8 @@ import customtkinter as ctk
 from content import DIFFICULTIES
 from csv_import_panel import CsvImportPanel
 from ai_generation_panel import NoteGenerationPanel
+from panel_layout import wrap_labels
+import ui_kit
 
 
 class QuestionBankPage(ctk.CTkFrame):
@@ -28,15 +29,10 @@ class QuestionBankPage(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=1)
 
         app.button(self, tr(self.app, '← My Subjects'), lambda: app.navigate("My Subjects"), width=140).grid(row=0, column=0, sticky="w", pady=(0, 16))
-        header = app.frame(self, card=True)
-        header.grid(row=1,column=0,rowspan=3,sticky="ew",pady=(0,16))
-        header.grid_columnconfigure(0,weight=1)
-        self.heading = app.label(header, tr(self.app, 'Question bank'), 26, bold=True, wraplength=650)
-        self.heading.grid(row=0, column=0, sticky="ew",padx=18,pady=(16,4))
-        self.count_label = app.label(header, "", 13, "secondary")
-        self.count_label.grid(row=1,column=0,sticky="ew",padx=18,pady=(0,12))
-        actions = app.frame(header)
-        actions.grid(row=2,column=0,sticky="w",padx=18,pady=(0,16))
+        header = ui_kit.page_header(app, self, tr(self.app, 'Question bank'), row=1)
+        self.heading = header.title
+        self.count_label = header.status
+        actions = ui_kit.header_actions(app, header)
         self.add_question_button = app.button(actions, tr(self.app, '+ New question'), self.show_question_form, primary=True, width=150)
         self.add_question_button.pack(side="left", padx=(0, 8))
         self.add_topic_button = app.button(actions, tr(self.app, '+ New topic'), self.show_topic_form, width=125)
@@ -51,7 +47,7 @@ class QuestionBankPage(ctk.CTkFrame):
         self.topic_form.grid_columnconfigure(0, weight=1)
         self.topic_form_title = app.label(self.topic_form, tr(self.app, 'New topic'), 16, bold=True)
         self.topic_form_title.grid(row=0, column=0, sticky="w", padx=18, pady=(14, 8))
-        self.topic_entry = ctk.CTkEntry(self.topic_form, height=38, font=app.font(), placeholder_text=tr(self.app, 'Topic name (1–120 characters)'), placeholder_text_color=C["secondary"])
+        self.topic_entry = ui_kit.entry(app, self.topic_form, placeholder=tr(self.app, 'Topic name (1–120 characters)'))
         self.topic_entry.grid(row=1, column=0, sticky="ew", padx=18)
         self.topic_error = app.label(self.topic_form, "", 12, "secondary", wraplength=600)
         self.topic_error.grid(row=2, column=0, sticky="ew", padx=18, pady=6)
@@ -68,7 +64,7 @@ class QuestionBankPage(ctk.CTkFrame):
         self.question_form_title = app.label(self.question_form, tr(self.app, 'New question'), 18, bold=True)
         self.question_form_title.grid(row=0, column=0, sticky="w", padx=18, pady=(16, 10))
         app.label(self.question_form, tr(self.app, 'Question (required, up to 2,000 characters)'), 12, "secondary").grid(row=1, column=0, sticky="w", padx=18)
-        self.prompt_entry = ctk.CTkTextbox(self.question_form, height=70, font=app.font(), wrap="word", border_width=1, border_color=C["border"])
+        self.prompt_entry = ui_kit.textbox(app, self.question_form, 70)
         self.prompt_entry.grid(row=2, column=0, sticky="ew", padx=18, pady=(4, 12))
         self.answer_fields = []
         self.option_entries = []
@@ -79,9 +75,9 @@ class QuestionBankPage(ctk.CTkFrame):
             field.grid_columnconfigure(0,weight=1)
             self.answer_fields.append(field)
             app.label(field,tr(self.app,'Answer {v0} (required, up to 500 characters)',v0=letter),12,"secondary",wraplength=300,justify="left").grid(row=0,column=0,sticky="ew",pady=(0,4))
-            entry = ctk.CTkEntry(field, height=38, font=app.font(), placeholder_text_color=C["secondary"])
+            entry = ui_kit.entry(app, field)
             entry.grid(row=1,column=0,sticky="ew")
-            self.wrap_labels(field)
+            wrap_labels(field, app)
             self.option_entries.append(entry)
         selectors = app.frame(self.question_form)
         selectors.grid(row=11, column=0, sticky="ew", padx=18, pady=(2, 12))
@@ -100,7 +96,7 @@ class QuestionBankPage(ctk.CTkFrame):
             if col == 2:
                 self.question_topic_menu = menu
         app.label(self.question_form, tr(self.app, 'Explanation (optional, up to 2,000 characters)'), 12, "secondary").grid(row=12, column=0, sticky="w", padx=18)
-        self.explanation_entry = ctk.CTkTextbox(self.question_form, height=65, font=app.font(), wrap="word", border_width=1, border_color=C["border"])
+        self.explanation_entry = ui_kit.textbox(app, self.question_form, 65)
         self.explanation_entry.grid(row=13, column=0, sticky="ew", padx=18, pady=(4, 8))
         self.question_error = app.label(self.question_form, "", 12, "secondary", wraplength=600)
         self.question_error.grid(row=14, column=0, sticky="ew", padx=18)
@@ -118,8 +114,7 @@ class QuestionBankPage(ctk.CTkFrame):
         self.delete_text.grid(row=0, column=0, sticky="ew", padx=18, pady=14)
         actions = app.frame(self.delete_panel)
         actions.grid(row=1, column=0, sticky="w", padx=18, pady=(0, 14))
-        self.delete_button = app.button(actions, tr(self.app, 'Confirm deletion'), self.confirm_delete, width=150)
-        self.delete_button.configure(fg_color=C["danger"], hover_color=C["danger_hover"], text_color=C["on_primary"])
+        self.delete_button = ui_kit.danger_button(app, actions, tr(self.app, 'Confirm deletion'), self.confirm_delete, width=150)
         self.delete_button.pack(side="left", padx=(0, 8))
         app.button(actions, tr(self.app, 'Cancel'), self.cancel_delete, width=80).pack(side="left")
         self.delete_panel.grid_remove()
@@ -142,7 +137,7 @@ class QuestionBankPage(ctk.CTkFrame):
         self.delete_topic_button.pack(side="left")
         self.query = ctk.StringVar()
         app.label(filters,tr(app,"Search question text…"),12,"secondary").grid(row=3,column=0,columnspan=2,sticky="w",padx=18)
-        self.search = ctk.CTkEntry(filters, height=38, textvariable=self.query, font=app.font(), placeholder_text=tr(self.app, 'Search question text…'), placeholder_text_color=C["secondary"])
+        self.search = ui_kit.search_entry(app, filters, self.query)
         self.search.grid(row=4,column=0,columnspan=2,sticky="ew",padx=18,pady=(4,16))
         self.status = app.label(self, "", 12, "secondary", wraplength=650)
         self.status.grid(row=11, column=0, sticky="ew", pady=(0, 12))
@@ -161,8 +156,8 @@ class QuestionBankPage(ctk.CTkFrame):
         self.importer.grid(row=4,column=0,sticky='ew',pady=(0,16));self.importer.grid_remove()
         self._generator=None  # Built on first use to keep startup light.
         self.query.trace_add("write", lambda *_: self.render_questions())
-        for panel in (header,self.topic_form,self.question_form,self.delete_panel):
-            self.wrap_labels(panel)
+        for panel in (self.topic_form,self.question_form,self.delete_panel):
+            wrap_labels(panel, app)
         self.answers_panel.bind("<Configure>", self.layout_answers)
 
     @property
@@ -175,16 +170,6 @@ class QuestionBankPage(ctk.CTkFrame):
     def close_generator(self, *, notify=False):
         return self._generator.close(notify=notify) if self._generator is not None else False
 
-    def wrap_labels(self, parent):
-        labels = [w for w in parent.winfo_children() if isinstance(w,ctk.CTkLabel)]
-        for label in labels:
-            label.configure(justify="left",wraplength=500)
-        def resize(event):
-            width=max(200,self.app.scroll.logical_pixels(event.width)-36)
-            for label in labels:
-                label.configure(wraplength=width)
-        parent.bind("<Configure>",resize,add="+")
-
     def layout_answers(self, event):
         columns=2 if self.app.scroll.logical_pixels(event.width)>=850 else 1
         for col in range(2):
@@ -194,9 +179,7 @@ class QuestionBankPage(ctk.CTkFrame):
             field.grid(row=i//columns,column=i%columns,sticky="ew",padx=(0,12) if columns==2 and i%2==0 else 0,pady=(0,12))
 
     def menu(self, parent, variable, values, command=None):
-        return LocalizedOptionMenu(parent,owner=self.app, variable=variable, values=values, command=command,
-                                height=36, dynamic_resizing=False, font=self.app.font(13), fg_color=C["raised"],
-                                button_color=C["border"], button_hover_color=C["selected"])
+        return ui_kit.option_menu(self.app, parent, variable, values, command=command)
 
     def load_subject(self, subject_id):
         if self.importer.saving:return
@@ -458,7 +441,7 @@ class QuestionBankPage(ctk.CTkFrame):
             empty.grid(row=0,column=0,sticky="ew")
             empty.grid_columnconfigure(0,weight=1)
             self.app.label(empty,tr(self.app,message),14,"secondary").grid(row=0,column=0,sticky="ew",padx=18,pady=20)
-            self.wrap_labels(empty)
+            wrap_labels(empty, self.app)
             return
         for row, question in enumerate(visible[self.question_page*50:(self.question_page+1)*50]):
             card = self.app.frame(self.cards, card=True)
@@ -474,8 +457,8 @@ class QuestionBankPage(ctk.CTkFrame):
             answer_panel.grid_columnconfigure(0,weight=1)
             answer = self.app.label(answer_panel, tr(self.app, 'Correct answer: {v0} · {v1}', v0='ABCD'[question['correct_option']], v1=question[field]), 13, "secondary", wraplength=600)
             answer.grid(row=0,column=0,sticky="ew",padx=12,pady=12)
-            self.wrap_labels(answer_panel)
-            self.wrap_labels(card)
+            wrap_labels(answer_panel, self.app)
+            wrap_labels(card, self.app)
             actions = self.app.frame(card)
             actions.grid(row=3, column=0, sticky="w", padx=18, pady=(0, 16))
             self.app.button(actions, tr(self.app, 'Edit'), lambda qid=question["id"]: self.show_question_form(qid), width=85).pack(side="left", padx=(0, 8))

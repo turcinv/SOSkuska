@@ -141,6 +141,8 @@ class SettingsUiTests(unittest.TestCase):
         language = Entry('Automatic')
 
         with (patch('settings_page.wrap_labels'),
+              patch('ui_kit.wrap_labels'),
+              patch('ui_kit.LocalizedOptionMenu'),
               patch('settings_page.responsive_actions'),
               patch('settings_page.BackupPanel'),
               patch('settings_page.ScheduledBackups'),
@@ -149,7 +151,6 @@ class SettingsUiTests(unittest.TestCase):
               patch.object(SettingsPage, 'bind'),
               patch.object(ctk, 'CTkEntry', side_effect=lambda *args, **kwargs: Entry()),
               patch.object(ctk, 'CTkOptionMenu'),
-              patch('settings_page.LocalizedOptionMenu'),
               patch.object(ctk, 'StringVar', side_effect=[Entry('English'),Entry('Dark'),language])):
             page = SettingsPage(None, app)
 

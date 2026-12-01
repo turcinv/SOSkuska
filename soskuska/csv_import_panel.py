@@ -13,6 +13,7 @@ from pathlib import Path
 from tkinter import filedialog
 
 import customtkinter as ctk
+import ui_kit
 
 
 class CsvImportPanel(ctk.CTkFrame):
@@ -34,10 +35,10 @@ class CsvImportPanel(ctk.CTkFrame):
         self.template_button=app.button(actions,tr(self.app, 'Save CSV template'),self.save_template,width=155)
         self.cancel_button=app.button(actions,tr(self.app, 'Close import'),self.cancel,width=115)
         responsive_actions(actions,app,(self.choose_button,self.template_button,self.cancel_button))
-        self.errors=ctk.CTkTextbox(body,height=95,font=app.font(),wrap='word',state='disabled',border_width=1,border_color=C['border'])
+        self.errors=ui_kit.textbox(app,body,95,state='disabled')
         self.errors.grid(row=3,column=0,sticky='ew',pady=(0,10));self.errors.grid_remove()
         self.record_label=app.label(body,'',13,'secondary');self.record_label.grid(row=4,column=0,sticky='ew')
-        self.details=ctk.CTkTextbox(body,height=215,font=app.font(),wrap='word',state='disabled',border_width=1,border_color=C['border'])
+        self.details=ui_kit.textbox(app,body,215,state='disabled')
         self.details.grid(row=5,column=0,sticky='ew',pady=(4,10))
         pages=app.frame(body);pages.grid(row=6,column=0,sticky='w',pady=(0,10))
         self.previous_button=app.button(pages,tr(self.app, 'Previous'),lambda:self.move(-1),width=100);self.previous_button.pack(side='left',padx=(0,8))

@@ -14,6 +14,7 @@ from datetime import datetime
 from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
+import ui_kit
 
 
 
@@ -48,8 +49,7 @@ class BackupPanel(ctk.CTkFrame):
         self.warning.grid(row=0,column=0,sticky='ew',padx=12,pady=12)
         self.confirmation.grid_columnconfigure(0,weight=1)
         confirm_actions=app.frame(self.confirmation);confirm_actions.grid(row=1,column=0,sticky='w',padx=12,pady=(0,12))
-        self.confirm_button=app.button(confirm_actions,tr(app,'Confirm restore and close'),self.confirm,width=210)
-        self.confirm_button.configure(fg_color=C['danger'],hover_color=C['danger_hover'],text_color=C['on_primary'])
+        self.confirm_button=ui_kit.danger_button(app,confirm_actions,tr(app,'Confirm restore and close'),self.confirm,width=210)
         self.confirm_button.pack(side='left',padx=(0,8))
         self.cancel_button=app.button(confirm_actions,tr(app,'Cancel'),self.cancel_pending,width=90);self.cancel_button.pack(side='left')
         wrap_labels(self.confirmation,app,inset=24)

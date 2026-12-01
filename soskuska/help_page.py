@@ -6,6 +6,7 @@ import customtkinter as ctk
 from help_content import PAGE_TOPICS, display, load_topics, search
 from localization import tr
 from theme import COLORS as C
+import ui_kit
 
 SIDE_MIN_WIDTH = 900   # Logical width at which topics sit beside the article.
 TOPIC_COLUMN = 296     # Logical width of the side topic list.
@@ -24,24 +25,20 @@ class HelpPage(ctk.CTkFrame):
         self.side = None
         self.wrap = 560
         self.grid_columnconfigure(0, weight=1)
-        header = app.frame(self, card=True)
-        header.grid(row=0, column=0, sticky='ew', pady=(0, 16))
-        header.grid_columnconfigure(0, weight=1)
-        app.label(header, tr(app, 'Help'), 28, bold=True).grid(row=0, column=0, sticky='w', padx=18, pady=(16, 6))
+        self.intro = tr(app, 'Short guides to every part of SOSkúška. Help works offline and never changes your data.')
+        page = ui_kit.page_header(app, self, tr(app, 'Help'), self.intro)
+        header = page.card
+        self.status = page.status
+        self.status.grid_configure(columnspan=2, pady=(0, 12))
         # Returns to the page Help was opened from (reloaded through normal navigation).
         self.back_button = app.button(header, '', app.back_from_help)
         self.back_button.grid(row=0, column=1, sticky='e', padx=18, pady=(16, 6))
         self.back_button.grid_remove()
-        self.intro = tr(app, 'Short guides to every part of SOSkúška. Help works offline and never changes your data.')
-        self.status = app.label(header, self.intro, 13, 'secondary', wraplength=600, justify='left')
-        self.status.grid(row=1, column=0, columnspan=2, sticky='ew', padx=18, pady=(0, 12))
         self.query = ctk.StringVar()
         # CTkEntry hides placeholder text when a textvariable is set, so label the field (as on the Dashboard).
         self.search_label = app.label(header, tr(app, 'Search help…'), 11, 'secondary')
         self.search_label.grid(row=2, column=0, columnspan=2, sticky='w', padx=18, pady=(0, 4))
-        self.search = ctk.CTkEntry(header, height=38, corner_radius=18,
-                                   textvariable=self.query, fg_color=C['card'], border_width=1, border_color=C['outline'],
-                                   text_color=C['text'], font=app.font(13))
+        self.search = ui_kit.search_entry(app, header, self.query)
         self.search.grid(row=3, column=0, columnspan=2, sticky='ew', padx=18, pady=(0, 16))
         self.matches = app.label(header, '', 11, 'secondary', wraplength=600, justify='left')
         self.matches.grid(row=4, column=0, columnspan=2, sticky='ew', padx=18, pady=(0, 14))
@@ -87,9 +84,9 @@ class HelpPage(ctk.CTkFrame):
         article = width - (TOPIC_COLUMN + 16 if side else 0)
         # Derive wrapping from this page's stable width, never from a child's rounded width.
         wrap = max(200, article - 36 - MARKER)
-        for label in (self.status, self.matches):
-            if label.cget('wraplength') != max(200, width - 36):
-                label.configure(wraplength=max(200, width - 36))
+        # The header card wraps its own title and status line.
+        if self.matches.cget('wraplength') != max(200, width - 36):
+            self.matches.configure(wraplength=max(200, width - 36))
         if side != self.side:
             self.side = side
             self.layout()

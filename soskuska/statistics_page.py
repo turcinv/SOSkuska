@@ -1,11 +1,11 @@
 """Statistics screen for saved focus, test results and self-assessed reviews."""
 from theme import COLORS as C
-from localization_widgets import LocalizedOptionMenu
 from localization import tr, duration_text
 import sqlite3
 
 import customtkinter as ctk
 from study_statistics import PERIODS, RATINGS, duration
+import ui_kit
 
 
 class StatisticsPage(ctk.CTkFrame):
@@ -16,26 +16,18 @@ class StatisticsPage(ctk.CTkFrame):
         self.summary_cards = []
         self.summary_columns = None
         self.grid_columnconfigure(0, weight=1)
-        header = app.frame(self, card=True)
-        header.grid(row=0,column=0,sticky="ew",pady=(0,18))
-        header.grid_columnconfigure(0,weight=1)
-        app.label(header,tr(app,'Statistics'),28,bold=True).grid(row=0,column=0,sticky="w",padx=18,pady=(16,6))
-        self.status=app.label(header,tr(app,'Saved activity only. Choose a period or refresh the report.'),13,'secondary',wraplength=600,justify='left')
-        self.status.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,12))
-        toolbar=app.frame(header)
-        toolbar.grid(row=2,column=0,sticky='ew',padx=18,pady=(0,16))
-        toolbar.grid_columnconfigure(0,weight=1)
+        header = ui_kit.page_header(app, self, tr(app,'Statistics'),
+                                    tr(app,'Saved activity only. Choose a period or refresh the report.'))
+        self.status = header.status
+        toolbar = ui_kit.header_actions(app, header)
+        toolbar.grid_configure(sticky='ew')  # Refresh stays at the card's right edge.
+        toolbar.grid_columnconfigure(0, weight=1)
         self.period=ctk.StringVar(value='Last 7 days')
-        self.period_picker=LocalizedOptionMenu(toolbar,owner=app,variable=self.period,values=list(PERIODS),
-            command=lambda _:self.load(),dynamic_resizing=False,font=app.font(),height=38,width=190)
+        self.period_picker=ui_kit.option_menu(app,toolbar,self.period,list(PERIODS),
+            command=lambda _:self.load(),width=190)
         self.period_picker.grid(row=0,column=0,sticky='w',padx=(0,12))
         self.refresh_button=app.button(toolbar,tr(app,'Refresh'),self.load,width=95)
         self.refresh_button.grid(row=0,column=1)
-        def wrap_status(event):
-            width=max(220,app.scroll.logical_pixels(event.width)-36)
-            if self.status.cget('wraplength')!=width:
-                self.status.configure(wraplength=width)
-        header.bind('<Configure>',wrap_status,add='+')
         self.body = app.frame(self)
         self.body.grid(row=3, column=0, sticky="ew")
         self.body.grid_columnconfigure(0, weight=1)

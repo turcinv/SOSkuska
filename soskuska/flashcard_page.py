@@ -1,6 +1,5 @@
 """Flashcard authoring and saved self-assessment reviews."""
 from theme import COLORS as C
-from localization_widgets import LocalizedOptionMenu
 from localization import tr, duration_text
 import sqlite3
 from functools import wraps
@@ -12,6 +11,7 @@ from repetition import RATINGS, next_review
 from csv_import_panel import CsvImportPanel
 from ai_generation_panel import NoteGenerationPanel
 from panel_layout import wrap_labels
+import ui_kit
 
 
 def safe(method):
@@ -60,11 +60,10 @@ class FlashcardPage(ctk.CTkFrame):
         self.review_deck_name = ""
         self.query = ctk.StringVar()
         self.grid_columnconfigure(0, weight=1)
-        app.label(self, tr(self.app, 'Flashcards'), 28, bold=True).grid(row=0, column=0, sticky="w")
-        self.status = app.label(self, tr(self.app, 'Create cards, reveal the answer, then rate how well you recalled it.'), 13, "secondary", wraplength=650)
-        self.status.grid(row=1, column=0, sticky="ew", pady=(6, 14))
-        toolbar = app.frame(self)
-        toolbar.grid(row=2, column=0, sticky="w", pady=(0, 18))
+        header = ui_kit.page_header(app, self, tr(self.app, 'Flashcards'),
+                                    tr(self.app, 'Create cards, reveal the answer, then rate how well you recalled it.'))
+        self.status = header.status
+        toolbar = ui_kit.header_actions(app, header)
         app.button(toolbar, tr(self.app, 'All decks'), self.show_decks, width=110).pack(side="left", padx=(0, 8))
         app.button(toolbar, tr(self.app, 'Review history'), self.show_history, width=140).pack(side="left", padx=(0, 8))
         app.button(toolbar, tr(self.app, 'Refresh'), self.refresh, width=90).pack(side="left")
@@ -241,7 +240,7 @@ class FlashcardPage(ctk.CTkFrame):
         search = self.app.frame(self.body)
         search.grid(row=2, column=0, sticky="ew", pady=(0, 14))
         search.grid_columnconfigure(0, weight=1)
-        self.search = ctk.CTkEntry(search, height=38, placeholder_text=tr(self.app, 'Search front or back…'), font=self.app.font(), placeholder_text_color=C["secondary"])
+        self.search = ui_kit.search_entry(self.app, search, placeholder_text=tr(self.app, 'Search front or back…'), placeholder_text_color=C["secondary"])
         self.app.label(search, tr(self.app, 'Search front or back…'), 11, 'secondary').grid(row=0, column=0, sticky='w', pady=(0,4))
         self.search.grid(row=1, column=0, sticky="ew", padx=(0, 8))
         self.search.insert(0, search_draft)
@@ -287,7 +286,7 @@ class FlashcardPage(ctk.CTkFrame):
         self.deck_refresh_pending = None
         self.app.label(self.body, tr(self.app, 'Edit deck') if deck else tr(self.app, 'New deck'), 22, bold=True).grid(row=0, column=0, sticky="w", pady=(0, 16))
         self.app.label(self.body, tr(self.app, 'Name (1–120 characters; unique across decks)'), 13, "secondary").grid(row=1, column=0, sticky="w")
-        self.name_entry = ctk.CTkEntry(self.body, height=38, font=self.app.font(), placeholder_text_color=C["secondary"])
+        self.name_entry = ui_kit.entry(self.app, self.body)
         self.name_entry.grid(row=2, column=0, sticky="ew", pady=(4, 14))
         self.name_entry.insert(0, deck["name"] if deck else "")
         self.subject_choice_id = next(iter(self.subject_ids.values()), None)
@@ -295,10 +294,10 @@ class FlashcardPage(ctk.CTkFrame):
         self.subject = ctk.StringVar(value=next(iter(self.subject_ids), "Add a subject first"))
         if not deck:
             self.app.label(self.body, tr(self.app, 'Subject'), 13, "secondary").grid(row=3, column=0, sticky="w")
-            self.subject_menu = LocalizedOptionMenu(self.body,owner=self.app,translate_values=True, variable=self.subject, values=list(self.subject_ids) or ["Add a subject first"], command=self.select_deck_subject, dynamic_resizing=False, height=38)
+            self.subject_menu = ui_kit.option_menu(self.app, self.body, self.subject, list(self.subject_ids) or ["Add a subject first"], command=self.select_deck_subject, translate_values=True)
             self.subject_menu.grid(row=4, column=0, sticky="ew", pady=(4, 14))
         self.app.label(self.body, tr(self.app, 'Description (optional, up to 1,000 characters)'), 13, "secondary").grid(row=5, column=0, sticky="w")
-        self.description = ctk.CTkTextbox(self.body, height=90, font=self.app.font(), wrap="word")
+        self.description = ui_kit.textbox(self.app, self.body, 90)
         self.description.grid(row=6, column=0, sticky="ew", pady=(4, 14))
         self.description.insert("1.0", deck["description"] if deck else "")
         footer = self.app.frame(self.body)
@@ -375,11 +374,11 @@ class FlashcardPage(ctk.CTkFrame):
         self.clear("card_form")
         self.app.label(self.body, tr(self.app, 'Edit card') if card else tr(self.app, 'New card'), 22, bold=True).grid(row=0, column=0, sticky="w", pady=(0, 14))
         self.app.label(self.body, tr(self.app, 'Front (1–2,000 characters)'), 13, "secondary").grid(row=1, column=0, sticky="w")
-        self.front_entry = ctk.CTkTextbox(self.body, height=120, font=self.app.font(), wrap="word")
+        self.front_entry = ui_kit.textbox(self.app, self.body, 120)
         self.front_entry.grid(row=2, column=0, sticky="ew", pady=(4, 14))
         self.front_entry.insert("1.0", card["front"] if card else "")
         self.app.label(self.body, tr(self.app, 'Back (1–4,000 characters)'), 13, "secondary").grid(row=3, column=0, sticky="w")
-        self.back_entry = ctk.CTkTextbox(self.body, height=150, font=self.app.font(), wrap="word")
+        self.back_entry = ui_kit.textbox(self.app, self.body, 150)
         self.back_entry.grid(row=4, column=0, sticky="ew", pady=(4, 14))
         self.back_entry.insert("1.0", card["back"] if card else "")
         self.app.label(self.body, tr(self.app, "Editing restarts this card's schedule. Past review records are kept."), 13, "secondary", wraplength=650).grid(row=5, column=0, sticky="ew", pady=(0, 14))
@@ -428,7 +427,7 @@ class FlashcardPage(ctk.CTkFrame):
         self.app.label(self.body, tr(self.app,text), 16, wraplength=650).grid(row=0, column=0, sticky="ew", pady=(0, 18))
         actions = self.app.frame(self.body)
         actions.grid(row=1, column=0, sticky="w")
-        self.confirm_button = self.app.button(actions, tr(self.app, 'Confirm deletion'), self.confirm_delete, width=160)
+        self.confirm_button = ui_kit.danger_button(self.app, actions, tr(self.app, 'Confirm deletion'), self.confirm_delete, width=160)
         self.confirm_button.pack(side="left", padx=(0, 8))
         self.app.button(actions, tr(self.app, 'Cancel'), lambda: self.show_deck(self.deck_id) if self.deck_id is not None else self.show_decks(), width=85).pack(side="left")
 
