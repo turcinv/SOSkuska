@@ -36,6 +36,28 @@ class FlashcardTests(unittest.TestCase):
         finally:
             other.close()
 
+    def test_deck_and_deck_list_report_the_same_uncapped_counts(self):
+        with patch("storage.utc_now", return_value=NOW):
+            for i in range(150):
+                self.store.create_flashcard(self.did, f"Front {i}", f"Back {i}")
+            later = self.store.create_flashcard(self.did, "Later", "Not due")
+        self.store.db.execute("UPDATE flashcards SET due_at=? WHERE id=?",
+                              ((NOW + timedelta(days=3)).isoformat(), later))
+        with patch("storage.utc_now", return_value=NOW):
+            listed = self.store.decks()[0]
+            deck = self.store.deck(self.did)
+            batch = self.store.due_flashcards(self.did)
+        self.assertEqual((listed["card_count"], listed["due_count"]), (151, 150))
+        self.assertEqual((deck["card_count"], deck["due_count"]), (151, 150))
+        self.assertEqual(len(batch), 100)
+
+    def test_python_due_check_agrees_with_the_sql_comparison(self):
+        """One definition of "due" for rating and for the due queries (boundary instants)."""
+        from study_time import is_due
+        self.assertTrue(is_due("2026-11-16T13:00:00+01:00", NOW))
+        self.assertFalse(is_due("2026-11-16T13:00:00.000001+01:00", NOW))
+        self.assertTrue(is_due("2026-11-16T11:59:59.999999+00:00", NOW))
+
     def test_unicode_fields_and_due_counts_survive_reopening(self):
         cid = self.add_card("  Otázka\nпо-русски  ", "  Odpověď\nОтвет  ")
         reopened = Store(self.path)

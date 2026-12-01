@@ -3,11 +3,10 @@ from theme import COLORS as C
 from localization_widgets import LocalizedOptionMenu
 from localization import tr, duration_text
 import sqlite3
-from datetime import datetime
 from functools import wraps
 
 import customtkinter as ctk
-from study_time import display_time
+from study_time import display_time, is_due
 from practice import utc_now
 from repetition import RATINGS, next_review
 from csv_import_panel import CsvImportPanel
@@ -207,7 +206,7 @@ class FlashcardPage(ctk.CTkFrame):
                 self.show_decks()
             raise ValueError("This deck no longer exists.")
         cards = self.app.store.flashcards(deck_id, self.query.get())
-        due = self.app.store.due_flashcards(deck_id)
+        due = deck["due_count"]  # Uncapped, like the deck list; review batches stay at 100.
         self.deck_id = deck_id
         self.clear("deck", preserve_import=preserve_import)
         self.deck_snapshot = dict(deck)
@@ -227,7 +226,7 @@ class FlashcardPage(ctk.CTkFrame):
         self.new_card_button = self.app.button(actions, tr(self.app, '+ New card'), self.card_form,
                                                 primary=not due, width=125)
         self.new_card_button.grid(row=0, column=0, padx=(0, 8), pady=(0, 8), sticky="w")
-        self.study_button = self.app.button(actions, tr(self.app, 'Study due ({v0})', v0=len(due)),
+        self.study_button = self.app.button(actions, tr(self.app, 'Study due ({v0})', v0=due),
             lambda: self.start_review(deck_id), primary=bool(due), width=155)
         self.study_button.grid(row=0, column=1, padx=(0, 8), pady=(0, 8), sticky="w")
         self.study_button.configure(state="normal" if due else "disabled")
@@ -247,7 +246,11 @@ class FlashcardPage(ctk.CTkFrame):
         self.search.grid(row=1, column=0, sticky="ew", padx=(0, 8))
         self.search.insert(0, search_draft)
         self.app.button(search, tr(self.app, 'Search'), self.search_cards, width=90).grid(row=1, column=1)
-        self.app.label(self.body, tr(self.app, '{v0} matching cards · showing up to 100. Narrow the search for more.', v0=len(cards)), 13, "secondary", wraplength=650).grid(row=3, column=0, sticky="ew", pady=(0, 12))
+        summary = tr(self.app, '{v0} matching cards · showing up to 100. Narrow the search for more.', v0=len(cards)) if len(cards) > 100 else tr(self.app, '{v0} matching cards', v0=len(cards))
+        if due > 100:
+            summary += '\n' + tr(self.app, '{v0} cards due. Each study session reviews up to 100 of them.', v0=due)
+        self.count_summary = self.app.label(self.body, summary, 13, "secondary", wraplength=650)
+        self.count_summary.grid(row=3, column=0, sticky="ew", pady=(0, 12))
         if not cards:
             empty = self.app.frame(self.body, card=True)
             empty.grid(row=4,column=0,sticky='ew')
@@ -464,7 +467,7 @@ class FlashcardPage(ctk.CTkFrame):
         card = None
         while self.queue:
             candidate = self.app.store.flashcard(self.queue[0])
-            if candidate and candidate["deck_id"] == self.deck_id and datetime.fromisoformat(candidate["due_at"]) <= utc_now():
+            if candidate and candidate["deck_id"] == self.deck_id and is_due(candidate["due_at"], utc_now()):
                 card = candidate
                 break
             self.queue.pop(0)

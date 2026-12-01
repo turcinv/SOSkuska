@@ -2,6 +2,7 @@
 from theme import COLORS as C
 from localization import tr
 import sqlite3
+from text_search import matches
 
 import customtkinter as ctk
 
@@ -193,8 +194,7 @@ class SubjectPage(ctk.CTkFrame):
             child.destroy()
         self.subject_cards = []
         subjects = self.app.store.subjects()
-        query = self.query.get().strip().casefold()
-        visible = [s for s in subjects if query in s["name"].casefold()]
+        visible = [s for s in subjects if matches(self.query.get(), s["name"])]
         for col in range(2):
             self.cards.grid_columnconfigure(col, weight=1 if col < self.card_columns else 0, uniform="subject" if col < self.card_columns else "")
         if not visible:

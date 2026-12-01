@@ -193,7 +193,7 @@ Karty ukazujú počet relácií a uložený čas predmetu, nie vymyslený pokrok
 
 1440 × 900 / 1024 × 700. **v0.19.0, redizajn, krok 2:** Today’s Study združuje výber predmetu, Start Studying, časovač/obnovu/opakovanie zápisu, denný pokrok a zoznam úloh. Nasledujú predmety a označené hľadanie; súhrn metrík je pod stĺpcami. Hranica viditeľnej plochy je 1100 logických CTk pixelov bez posuvníka: skúšky/posledné sedenia sú vedľa v širokom režime a pod obsahom v kompaktnom; Dashboard má dva/jeden stĺpec predmetov. Sidebar zostáva 230 logických pixelov, zbalený 72. My Subjects teraz používa vlastnú hranicu 950 logických pixelov stránky. Dlhé názvy sa zalamujú; prázdny priestor ponúka vytvorenie prvého predmetu. Medze sa overujú pri počiatočnej mierke 100/150 % vo všetkých štyroch jazykoch; natívne/živé DPI kontroly sú oddelené.
 
-Obrazovky majú nezávislé vyhľadávanie cez `casefold()`. Ctrl+K / Cmd+K zameria hľadanie aktívnej obrazovky; Escape vymaže dotaz. Formuláre pre nový/upravený predmet aj potvrdenie vymazania sú inline. Podpora `TouchpadScroll`, kolieska a staršieho Linux/X11 zostáva v adaptéri využívajúcom súkromné členy CustomTkinteru; pri aktualizácii ho znovu overiť.
+Obrazovky majú nezávislé vyhľadávanie cez `text_search.fold`, ktoré ignoruje veľkosť písmen, šírku znakov aj diakritiku (`cesky` nájde *Český*); jedinečné kľúče názvov ďalej používajú NFKC/casefold. Ctrl+K / Cmd+K zameria hľadanie aktívnej obrazovky; Escape vymaže dotaz. Formuláre pre nový/upravený predmet aj potvrdenie vymazania sú inline. Podpora `TouchpadScroll`, kolieska a staršieho Linux/X11 zostáva v adaptéri využívajúcom súkromné členy CustomTkinteru; pri aktualizácii ho znovu overiť.
 
 ## Overenie a zostávajúce obmedzenia
 

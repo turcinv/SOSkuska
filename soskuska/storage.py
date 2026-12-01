@@ -6,13 +6,14 @@ import random
 import sqlite3
 import sys
 import unicodedata
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from content import question_fields, topic_fields
-from practice import MissingPracticeError, PracticeChangedError, expired, practice_settings, utc_now
+from practice import MissingPracticeError, PracticeChangedError, PracticeCompletedError, expired, practice_settings, utc_now
 from repetition import card_fields, deck_fields, next_review
 from study_statistics import statistics_report
-from study_time import register_sql_functions, utc_key
+from study_time import is_due, register_sql_functions, utc_key
+from text_search import matches
 from preferences import DEFAULTS, preference_fields
 from database_lock import DatabaseLease
 from csv_import import ImportValidationError, validate_rows, signature
@@ -672,6 +673,8 @@ class Store(FocusStoreMixin):
 
     def _editable_practice(self, attempt_id):
         attempt = self.practice_attempt(attempt_id)
+        if attempt is not None and attempt["status"] == "completed":
+            raise PracticeCompletedError(attempt_id)
         if attempt is None or attempt["status"] != "in_progress":
             raise ValueError("This test is no longer in progress.")
         if expired(attempt["deadline_at"], utc_now()):
@@ -732,6 +735,8 @@ class Store(FocusStoreMixin):
             attempt = self.practice_attempt(attempt_id)
             if attempt is None:
                 raise MissingPracticeError("This test no longer exists.")
+            if attempt["status"] == "completed":
+                raise PracticeCompletedError(attempt_id)
             if attempt["status"] != "in_progress":
                 raise ValueError("Only an in-progress test can be discarded.")
             # Check the clock after waiting for any competing writer. Expired
@@ -752,8 +757,12 @@ class Store(FocusStoreMixin):
             FROM decks d LEFT JOIN subjects s ON s.id=d.subject_id ORDER BY d.name_key,d.id""", (utc_key(utc_now().isoformat()),))]
 
     def deck(self, deck_id):
-        row = self.db.execute("""SELECT d.*,s.name AS current_subject_name FROM decks d
-            LEFT JOIN subjects s ON s.id=d.subject_id WHERE d.id=?""", (deck_id,)).fetchone()
+        # Same uncapped totals as decks(), so every screen shows one count.
+        row = self.db.execute("""SELECT d.*,s.name AS current_subject_name,
+            (SELECT COUNT(*) FROM flashcards WHERE deck_id=d.id) AS card_count,
+            (SELECT COUNT(*) FROM flashcards WHERE deck_id=d.id AND study_utc_key(due_at)<=?) AS due_count
+            FROM decks d LEFT JOIN subjects s ON s.id=d.subject_id WHERE d.id=?""",
+            (utc_key(utc_now().isoformat()), deck_id)).fetchone()
         return dict(row) if row else None
 
     def create_deck(self, subject_id, name, description=""):
@@ -809,9 +818,8 @@ class Store(FocusStoreMixin):
         return True
 
     def flashcards(self, deck_id, query=""):
-        key = unicodedata.normalize("NFKC", query.strip()).casefold()
         rows = self.db.execute("SELECT * FROM flashcards WHERE deck_id=? ORDER BY id", (deck_id,))
-        return [dict(row) for row in rows if not key or key in unicodedata.normalize("NFKC", row["front"] + "\n" + row["back"]).casefold()]
+        return [dict(row) for row in rows if matches(query, row["front"], row["back"])]
 
     def flashcard(self, card_id):
         row = self.db.execute("SELECT * FROM flashcards WHERE id=?", (card_id,)).fetchone()
@@ -896,7 +904,7 @@ class Store(FocusStoreMixin):
             if type(expected_revision) is not int or card["revision"] != expected_revision:
                 raise ValueError("This card changed. Reveal its current answer before rating it.")
             now = utc_now()
-            if datetime.fromisoformat(card["due_at"]) > now:
+            if not is_due(card["due_at"], now):
                 raise ValueError("This card is not due yet.")
             due, interval, _label = next_review(card["interval_days"], rating, now)
             deck = self.deck(card["deck_id"])

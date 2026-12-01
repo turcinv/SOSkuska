@@ -3,7 +3,7 @@ from theme import COLORS as C
 from localization_widgets import LocalizedOptionMenu
 from localization import tr
 import sqlite3
-import unicodedata
+from text_search import matches
 
 import customtkinter as ctk
 from content import DIFFICULTIES
@@ -381,15 +381,18 @@ class QuestionBankPage(ctk.CTkFrame):
             self.refresh()
             self.status.configure(text=tr(self.app, 'This topic no longer exists in this subject.' if kind == 'topic' else 'This question no longer exists in this subject.'))
             return False
-        self.hide_question_form()
-        self.hide_topic_form()
+        # Open editors stay as they are: cancelling must return to the same draft
+        # and the same original snapshot (they used to be cleared here).
         self.pending_delete = (kind, record_id, dict(record))
         message = tr(self.app, 'Delete topic “{v0}”? Its questions will be kept without a topic.', v0=record["name"]) if kind == "topic" else tr(self.app, 'Delete question “{v0}” permanently? This cannot be undone.', v0=record["prompt"][:200])
         if changed:
             message = tr(self.app, 'This record changed. Review the updated warning before deleting it.') + '\n\n' + message
         self.delete_text.configure(text=message)
         self.delete_panel.grid()
-        self.app.scroll._parent_canvas.yview_moveto(0)
+        if self.question_form.grid_info() or self.topic_form.grid_info():
+            self.app.scroll.scroll_to_widget(self.delete_panel)
+        else:
+            self.app.scroll._parent_canvas.yview_moveto(0)
         return True
 
     def cancel_delete(self):
@@ -415,6 +418,15 @@ class QuestionBankPage(ctk.CTkFrame):
             self.status.configure(text=tr(self.app,tr(self.app, str(exc)) if isinstance(exc, ValueError) else tr(self.app, 'Could not delete the record. Please try again.')))
             return
         self.cancel_delete()
+        # Close only an editor whose own record was deleted; any other draft stays.
+        if kind == "question" and self.editing_question_id == record_id:
+            self.hide_question_form()
+        if kind == "topic" and self.editing_topic_id == record_id:
+            self.hide_topic_form()
+        if kind == "topic" and self.question_snapshot and self.question_snapshot["topic_id"] == record_id:
+            # This window's deletion set the edited question's topic to NULL (ON DELETE
+            # SET NULL); mirror it so Save does not report a change from another window.
+            self.question_snapshot = {**self.question_snapshot, "topic_id": None}
         self.refresh()
         self.app.refresh_data()
         self.status.configure(text=tr(self.app,tr(self.app, 'Topic deleted; its questions were kept.') if kind == 'topic' else tr(self.app, 'Question deleted.')))
@@ -428,10 +440,9 @@ class QuestionBankPage(ctk.CTkFrame):
         for widget in self.cards.winfo_children():
             widget.destroy()
         questions = self.app.store.questions(self.subject_id) if self.subject_id is not None else []
-        key = unicodedata.normalize("NFKC", self.query.get().strip()).casefold()
         topic = self.filter_topics.get(self.topic_filter.get(), "all")
         difficulty = self.difficulty_filter.get()
-        visible = [q for q in questions if key in unicodedata.normalize("NFKC", q["prompt"]).casefold()
+        visible = [q for q in questions if matches(self.query.get(), q["prompt"])
                    and (topic == "all" or q["topic_id"] == topic)
                    and (difficulty == "All difficulties" or q["difficulty"] == difficulty)]
         topics = self.app.store.topics(self.subject_id) if self.subject_id is not None else []

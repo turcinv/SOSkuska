@@ -8,7 +8,7 @@ import customtkinter as ctk
 from content import DIFFICULTIES
 from question_explanation import MODES, read_prompt
 from study_time import display_time
-from practice import MissingPracticeError, PracticeChangedError, expired, seconds_left, utc_now
+from practice import MissingPracticeError, PracticeChangedError, PracticeCompletedError, expired, seconds_left, utc_now
 
 
 class PracticePage(ctk.CTkFrame):
@@ -215,6 +215,8 @@ class PracticePage(ctk.CTkFrame):
             attempt = self.app.store.active_practice()
             if attempt:
                 self.load_attempt(attempt)
+            elif self.active_id is not None and self.show_completed_elsewhere(self.active_id):
+                pass
             else:
                 self.active_id = None
                 self.finishing = False
@@ -443,6 +445,12 @@ class PracticePage(ctk.CTkFrame):
         value = self.choice.get()
         try:
             self.app.store.save_practice_answer(self.active_id, item["position"], None if value == -1 else value)
+        except PracticeCompletedError as exc:
+            # The click was not saved; show the saved selection before switching screens.
+            self.choice.set(item["selected_option"] if item["selected_option"] is not None else -1)
+            self.refresh_answer_selection()
+            self.completed_elsewhere(exc)
+            return
         except (ValueError, sqlite3.Error) as exc:
             self.choice.set(item["selected_option"] if item["selected_option"] is not None else -1)
             self.refresh_answer_selection()
@@ -460,6 +468,9 @@ class PracticePage(ctk.CTkFrame):
         position = self.attempt["current_index"] + offset
         try:
             self.app.store.set_practice_position(self.active_id, position)
+        except PracticeCompletedError as exc:
+            self.completed_elsewhere(exc)
+            return
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
             return
@@ -501,8 +512,31 @@ class PracticePage(ctk.CTkFrame):
                 self.recover_missing_attempt()
             except PracticeChangedError as exc:
                 self.reload_changed_attempt(exc)
+            except PracticeCompletedError as exc:
+                self.completed_elsewhere(exc)
             except (ValueError, sqlite3.Error) as exc:
                 self.error(exc)
+
+    def completed_elsewhere(self, exc):
+        """Another window submitted this test: show its saved result instead of an error."""
+        try:
+            if not self.show_completed_elsewhere(exc.attempt_id):
+                self.load()  # Restored or removed meanwhile: show whatever is current.
+        except (ValueError, sqlite3.Error):
+            self.cancel_action()
+            self.set_controls(False)
+            self.status.configure(text=tr(self.app, 'This test was finished in another window, but its result could not be loaded. Open Practice Tests again to view it.'))
+
+    def show_completed_elsewhere(self, attempt_id):
+        """Render a result another window saved; False if the attempt is not completed."""
+        attempt = self.app.store.practice_attempt(attempt_id)
+        if attempt is None or attempt["status"] != "completed":
+            return False
+        self.finishing = False
+        self.finish_expected = None
+        self.render_result(attempt_id)
+        self.status.configure(text=tr(self.app, 'This test was finished in another window. Its saved result is shown.'))
+        return True
 
     def reload_changed_attempt(self, exc):
         """Keep the test, show its current answers and require a new confirmation."""

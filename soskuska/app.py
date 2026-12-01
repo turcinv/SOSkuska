@@ -38,6 +38,7 @@ from appearance import apply_appearance
 from studio_widgets import (FocusClock, MonthAgenda, MONTHS, nav_icon, paw_icon, stat_icon,
                             cat_avatar, study_scene, sidebar_decor)
 from panel_layout import wrap_labels
+from text_search import matches
 from branding import sidebar_logo, install_window_icon
 from ai_generation_panel import generation_busy, refresh_generator_destinations, shutdown_generators
 
@@ -663,9 +664,9 @@ class Dashboard(ctk.CTk):
         if self.add_subject_card is not None:
             self.add_subject_card.destroy()
             self.add_subject_card = None
-        query = self.query.get().strip().casefold()
+        query = self.query.get().strip()
         subjects = self.store.subjects()
-        visible = [s for s in subjects if query in s["name"].casefold()]
+        visible = [s for s in subjects if matches(query, s["name"])]
         self.empty.grid_remove()
         for i,subject in enumerate(visible):
             card=ctk.CTkFrame(self.subject_grid,fg_color=C['card'],corner_radius=18)

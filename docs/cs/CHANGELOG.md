@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- Opravy: zrušení mazání otázky nebo tématu zachová otevřený editor i rozepsaný text; zobrazení balíčku, jeho tlačítko pro studium splatných kartiček a seznam balíčků ukazují stejné počty kartiček a splatných kartiček bez omezení (jedno studium stále projde nejvýše 100 kartiček); hledání všude ignoruje diakritiku a velikost písmen, takže „cesky“ najde „Český“ (předměty, otázky, kartičky a server MCP, jako už to dělala Nápověda); test dokončený v jiném okně nyní zobrazí svůj uložený výsledek místo chyby. Schéma zůstává 10.
+
 ## 0.32.0 — 2026-11-27
 
 - Nápověda v aplikaci: tlačítko **?** vedle Nastavení na postranním panelu a F1 (na Macu Cmd+?) otevřou offline návody ke všem stránkám v angličtině, češtině, slovenštině nebo ruštině. Nápověda se otevře na tématu právě používané stránky, má hledání bez ohledu na diakritiku (Ctrl/Cmd+K, Esc) a odkaz na popisovanou stránku. Vytváří se při prvním použití, čte jen přibalené soubory a nikdy nezapisuje data. [Návod](IN_APP_HELP.md). Schéma zůstává 10.

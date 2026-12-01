@@ -819,5 +819,9 @@
   "← Back to {v0}": "← Back to {v0}",
   "Opening Help closed the CSV import preview and the chosen backup. Nothing was imported or restored; choose the files again when you go back.": "Opening Help closed the CSV import preview and the chosen backup. Nothing was imported or restored; choose the files again when you go back.",
   "Opening Help closed the CSV import preview. Nothing was imported; choose the file again when you go back.": "Opening Help closed the CSV import preview. Nothing was imported; choose the file again when you go back.",
-  "Opening Help cancelled the chosen backup. Nothing was restored; choose it again in Settings.": "Opening Help cancelled the chosen backup. Nothing was restored; choose it again in Settings."
+  "Opening Help cancelled the chosen backup. Nothing was restored; choose it again in Settings.": "Opening Help cancelled the chosen backup. Nothing was restored; choose it again in Settings.",
+  "{v0} matching cards": "{v0} matching cards",
+  "{v0} cards due. Each study session reviews up to 100 of them.": "{v0} cards due. Each study session reviews up to 100 of them.",
+  "This test was finished in another window. Its saved result is shown.": "This test was finished in another window. Its saved result is shown.",
+  "This test was finished in another window, but its result could not be loaded. Open Practice Tests again to view it.": "This test was finished in another window, but its result could not be loaded. Open Practice Tests again to view it."
 }

@@ -167,6 +167,10 @@ def check(path,reopen=False):
         assert len(app.store.flashcards(did))==503
         assert panel.preview is None and panel.import_button.cget('state')=='disabled'
         assert len(app.store.due_flashcards(did))==100
+        due=app.store.deck(did)['due_count'];assert due>100
+        assert due==next(d['due_count'] for d in app.store.decks() if d['id']==did)
+        assert f'({due})' in bank.study_button.cget('text'),bank.study_button.cget('text')
+        assert f'{due} cards due' in bank.count_summary.cget('text'),bank.count_summary.cget('text')
         bank.start_review(did);assert bank.current_card is not None
         app.close()
 

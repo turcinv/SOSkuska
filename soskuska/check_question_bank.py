@@ -99,9 +99,46 @@ def check_editor():
     page.ask_delete("question", question["id"])
     page.cancel_delete()
     assert app.store.question(question["id"])
+    # Cancelling a deletion keeps an open draft and its edit identity.
+    page.show_question_form(question["id"])
+    page.prompt_entry.delete("1.0", "end")
+    page.prompt_entry.insert("1.0", "Kept draft after cancel")
+    page.ask_delete("question", question["id"])
+    assert page.question_form.grid_info() and page.delete_panel.grid_info()
+    page.cancel_delete()
+    assert page.question_form.grid_info()
+    assert page.editing_question_id == question["id"] and page.question_snapshot is not None
+    assert page.prompt_entry.get("1.0", "end-1c") == "Kept draft after cancel"
+    page.save_question_button.invoke()
+    assert app.store.question(question["id"])["prompt"] == "Kept draft after cancel"
+    page.show_topic_form()
+    page.topic_entry.insert(0, "Topic draft")
+    page.ask_delete("question", question["id"])
+    page.cancel_delete()
+    assert page.topic_form.grid_info() and page.topic_entry.get() == "Topic draft"
+    page.hide_topic_form()
+    # Deleting the edited question's topic in this window keeps the draft saveable.
+    temp_topic = app.store.create_topic(subject, "Temporary topic")
+    current = app.store.question(question["id"])
+    app.store.update_question(question["id"], current["prompt"], [current[k] for k in ("option_a", "option_b", "option_c", "option_d")],
+                              current["correct_option"], current["difficulty"], temp_topic, current["explanation"])
+    page.refresh()
+    page.show_question_form(question["id"])
+    page.prompt_entry.delete("1.0", "end")
+    page.prompt_entry.insert("1.0", "Saved after topic deletion")
+    page.ask_delete("topic", temp_topic)
+    page.delete_button.invoke()
+    assert app.store.topic(temp_topic) is None and page.question_form.grid_info()
+    page.question_topic.set("No topic")
+    page.save_question_button.invoke()
+    saved = app.store.question(question["id"])
+    assert (saved["prompt"], saved["topic_id"]) == ("Saved after topic deletion", None), page.question_error.cget("text")
+    # Deleting the question being edited closes that editor.
+    page.show_question_form(question["id"])
     page.ask_delete("question", question["id"])
     page.delete_button.invoke()
     assert app.store.question(question["id"]) is None
+    assert not page.question_form.grid_info() and page.editing_question_id is None
     app.open_question_bank(other)
     assert "1 of 1 questions" in page.count_label.cget("text")
     app.open_question_bank(subject)
