@@ -208,11 +208,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--language', choices=LANGUAGE_CODES)
     parser.add_argument('--scale', type=float, choices=(1.0, 1.5), default=1.0)
+    # tools/run_checks.py runs two languages per process: eight fresh-process probes
+    # in one process reached its 60 s hang guard on slower hosted runners (#94).
+    parser.add_argument('--languages', nargs='+', choices=LANGUAGE_CODES, default=list(LANGUAGE_CODES))
     args = parser.parse_args()
     if args.language:
         check(args.language, args.scale)
         return
-    for language in LANGUAGE_CODES:
+    for language in args.languages:
         for scale in (1.0, 1.5):
             # Hang guard only: wall time also grows with hosted-runner load.
             subprocess.run(
@@ -220,7 +223,7 @@ def main():
                 check=True,
                 timeout=PROBE_TIMEOUT,
             )
-    print('PASS: Dashboard at 100/150% in four languages, compact search, exam marks and rollover, '
+    print(f'PASS: Dashboard at 100/150% in {", ".join(args.languages)}, compact search, exam marks and rollover, '
           'focus clock, preference changes and guarded retry reveal', flush=True)
 
 
