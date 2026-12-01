@@ -853,5 +853,9 @@
   "Retry started with {v0} questions from your earlier test. The original result stays in history.": "Retry started with {v0} questions from your earlier test. The original result stays in history.",
   "Only a completed test can be retried.": "Only a completed test can be retried.",
   "This test has no wrong or unanswered questions to retry.": "This test has no wrong or unanswered questions to retry.",
-  "The test was started but could not be opened. Open Practice Tests again to continue it.": "The test was started but could not be opened. Open Practice Tests again to continue it."
+  "The test was started but could not be opened. Open Practice Tests again to continue it.": "The test was started but could not be opened. Open Practice Tests again to continue it.",
+  "Same question as item {v0}.": "Same question as item {v0}.",
+  "⚠ Numbers not found in your notes: {v0}. Check them before saving.": "⚠ Numbers not found in your notes: {v0}. Check them before saving.",
+  "⚠ This asks two things at once. Untick it, or save it and split it later in the deck or question bank.": "⚠ This asks two things at once. Untick it, or save it and split it later in the deck or question bank.",
+  "⚠ The answer is long; one item should test one short fact. Untick it, or save it and shorten it later.": "⚠ The answer is long; one item should test one short fact. Untick it, or save it and shorten it later."
 }

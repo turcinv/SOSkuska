@@ -21,9 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests'))
 from ollama_fixture import FakeOllama
 
 CARDS = {'items': [{'front': 'What is FIFO?', 'back': 'First in, first out.'},
-                   {'front': 'What is LIFO?', 'back': 'Last in, first out.'},
+                   {'front': 'What is LIFO?', 'back': 'Last in, first out, 3 times.'},
                    {'front': '', 'back': 'invalid'},
-                   {'front': 'What do cats like?', 'back': 'Cats sleep in sunny windows dreaming about mice.'}]}
+                   {'front': 'What do cats like?', 'back': 'Cats sleep 9 hours in sunny windows dreaming about mice.'}]}
 QUESTIONS = {'items': [{'question': 'Which structure is FIFO?', 'correct_answer': 'Queue', 'wrong_answers': ['Stack', 'Tree', 'Graph'],
                         'difficulty': 'Easy', 'explanation': 'Oldest first.', 'topic': 'Structures'}]}
 NOTES = 'Queues are FIFO: first in, first out, so the queue serves the oldest item. Stacks are LIFO: last in, first out.'
@@ -101,9 +101,13 @@ def check(path, language):
         assert NOTES in payload['messages'][1]['content']
         assert gen.preview and len(gen.preview['rows']) == 3 and len(gen.choices) == 3
         # The unsupported card is flagged and starts unticked; supported ones are ticked.
-        assert [var.get() for var in gen.choices] == [True, True, False], [var.get() for var in gen.choices]
+        # Any warning unticks: item 2 has only an invented number, item 4 also weak support.
+        assert [var.get() for var in gen.choices] == [True, False, False], [var.get() for var in gen.choices]
+        assert gen.preview['rows'][1]['warnings'] == ['missing_numbers']
         warning = app.translator.text('⚠ The answer was not clearly found in your notes, so this draft is unticked. Check it before saving.')
-        assert any(isinstance(w, ctk.CTkLabel) and w.cget('text') == warning
+        numbers = app.translator.text('⚠ Numbers not found in your notes: {v0}. Check them before saving.', v0='9')
+        # Every warning of the draft is listed: weak support and the invented number.
+        assert any(isinstance(w, ctk.CTkLabel) and w.cget('text') == warning + '\n' + numbers
                    for frame in gen.results.winfo_children() for w in frame.winfo_children())
         assert gen.errors.get('1.0', 'end-1c').strip()  # The invalid third item is reported.
         app.navigate('Flashcards'); app.update_idletasks()

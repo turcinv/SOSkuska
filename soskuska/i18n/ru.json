@@ -853,5 +853,9 @@
   "Retry started with {v0} questions from your earlier test. The original result stays in history.": "Повтор начат: вопросов из прошлого теста — {v0}. Исходный результат остаётся в истории.",
   "Only a completed test can be retried.": "Повторить можно только завершённый тест.",
   "This test has no wrong or unanswered questions to retry.": "В этом тесте нет ошибочных или неотвеченных вопросов для повтора.",
-  "The test was started but could not be opened. Open Practice Tests again to continue it.": "Тест начат, но его не удалось открыть. Снова откройте «Пробные тесты», чтобы продолжить."
+  "The test was started but could not be opened. Open Practice Tests again to continue it.": "Тест начат, но его не удалось открыть. Снова откройте «Пробные тесты», чтобы продолжить.",
+  "Same question as item {v0}.": "Тот же вопрос, что и в пункте {v0}.",
+  "⚠ Numbers not found in your notes: {v0}. Check them before saving.": "⚠ Числа, которых нет в ваших заметках: {v0}. Проверьте их перед сохранением.",
+  "⚠ This asks two things at once. Untick it, or save it and split it later in the deck or question bank.": "⚠ Здесь спрашивается сразу о двух вещах. Снимите галочку или сохраните и позже разделите в колоде или банке вопросов.",
+  "⚠ The answer is long; one item should test one short fact. Untick it, or save it and shorten it later.": "⚠ Ответ длинный; пункт должен проверять один короткий факт. Снимите галочку или сохраните и позже сократите."
 }

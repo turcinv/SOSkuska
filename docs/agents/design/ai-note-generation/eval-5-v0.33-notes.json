@@ -1,0 +1,1195 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "endpoint": "http://127.0.0.1:11434",
+  "started": "2026-12-01T22:02:05+00:00",
+  "host": "Darwin arm64 · Python 3.12.13",
+  "generation": [
+    {
+      "kind": "cards",
+      "notes_language": "en",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\"items\": [\n  {\n    \"back\": \"Glycolysis splits one glucose molecule into two pyruvate molecules.\",\n    \"front\": \"What happens in glycolysis?\"\n  },\n  {\n    \"back\": \"Glycolysis produces a net gain of 2 ATP.\",\n    \"front\": \"How many ATP is produced in glycolysis?\"\n  },\n  {\n    \"back\": \"The Krebs cycle takes place in the mitochondrial matrix and releases carbon dioxide.\",\n    \"front\": \"Where does the Krebs cycle occur and what does it release?\"\n  },\n  {\n    \"back\": \"Oxidative phosphorylation on the inner mitochondrial membrane produces about 26 to 28 ATP molecules.\",\n    \"front\": \"How many ATP molecules are produced in oxidative phosphorylation?\"\n  },\n  {\n    \"back\": \"Fermentation regenerates NAD+ but yields only 2 ATP from glycolysis.\",\n    \"front\": \"What does fermentation yield in terms of ATP?\"\n  }\n]}",
+      "seconds": 7.2,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        0.89,
+        0.8,
+        0.71,
+        0.9,
+        0.7
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [
+          "two_questions"
+        ],
+        [],
+        []
+      ],
+      "languages": [
+        "en",
+        "en",
+        "en",
+        "en",
+        "en"
+      ],
+      "items": [
+        {
+          "topic": "",
+          "fields": [
+            "What happens in glycolysis?",
+            "Glycolysis splits one glucose molecule into two pyruvate molecules."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "How many ATP is produced in glycolysis?",
+            "Glycolysis produces a net gain of 2 ATP."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Where does the Krebs cycle occur and what does it release?",
+            "The Krebs cycle takes place in the mitochondrial matrix and releases carbon dioxide."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "How many ATP molecules are produced in oxidative phosphorylation?",
+            "Oxidative phosphorylation on the inner mitochondrial membrane produces about 26 to 28 ATP molecules."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "What does fermentation yield in terms of ATP?",
+            "Fermentation regenerates NAD+ but yields only 2 ATP from glycolysis."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "questions",
+      "notes_language": "en",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\n  \"items\": [\n    {\n      \"correct_answer\": \"cytoplasm\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Glycolysis occurs in the cytoplasm according to the notes.\",\n      \"question\": \"Where does glycolysis take place in a cell?\",\n      \"wrong_answers\": [\n        \"mitochondrial matrix\",\n        \"nucleus\",\n        \"endoplasmic reticulum\"\n      ],\n      \"topic\": \"Cellular Respiration\"\n    },\n    {\n      \"correct_answer\": \"2 ATP\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Glycolysis produces a net gain of 2 ATP molecules as stated in the notes.\",\n      \"question\": \"How many ATP molecules are produced during glycolysis?\",\n      \"wrong_answers\": [\n        \"4 ATP\",\n        \"6 ATP\",\n        \"8 ATP\"\n      ],\n      \"topic\": \"Cellular Respiration\"\n    },\n    {\n      \"correct_answer\": \"mitochondrial matrix\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"The Krebs cycle takes place in the mitochondrial matrix as specified in the notes.\",\n      \"question\": \"Where does the Krebs cycle occur in a cell?\",\n      \"wrong_answers\": [\n        \"cytoplasm\",\n        \"inner mitochondrial membrane\",\n        \"outer mitochondrial membrane\"\n      ],\n      \"topic\": \"Cellular Respiration\"\n    },\n    {\n      \"correct_answer\": \"26 to 28\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Oxidative phosphorylation produces about 26 to 28 ATP molecules as stated in the notes.\",\n      \"question\": \"How many ATP molecules are produced during oxidative phosphorylation?\",\n      \"wrong_answers\": [\n        \"2 to 4\",\n        \"10 to 12\",\n        \"30 to 32\"\n      ],\n      \"topic\": \"Cellular Respiration\"\n    },\n    {\n      \"correct_answer\": \"water\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Oxygen is the final electron acceptor and forms water in cellular respiration as stated in the notes.\",\n      \"question\": \"What is formed when oxygen is used in cellular respiration?\",\n      \"wrong_answers\": [\n        \"carbon dioxide\",\n        \"glucose\",\n        \"nitrogen\"\n      ],\n      \"topic\": \"Cellular Respiration\"\n    }\n  ]\n}",
+      "seconds": 13.4,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        0.44,
+        0.5,
+        0.59,
+        0.55,
+        0.58
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "en",
+        "en",
+        "en",
+        "en",
+        "en"
+      ],
+      "correct_positions": [
+        "C",
+        "B",
+        "A",
+        "D",
+        "B"
+      ],
+      "correct_in_notes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "items": [
+        {
+          "topic": "Cellular Respiration",
+          "fields": [
+            "Where does glycolysis take place in a cell?",
+            "mitochondrial matrix",
+            "nucleus",
+            "cytoplasm",
+            "endoplasmic reticulum",
+            2,
+            "Easy",
+            "Glycolysis occurs in the cytoplasm according to the notes."
+          ]
+        },
+        {
+          "topic": "Cellular Respiration",
+          "fields": [
+            "How many ATP molecules are produced during glycolysis?",
+            "4 ATP",
+            "2 ATP",
+            "6 ATP",
+            "8 ATP",
+            1,
+            "Easy",
+            "Glycolysis produces a net gain of 2 ATP molecules as stated in the notes."
+          ]
+        },
+        {
+          "topic": "Cellular Respiration",
+          "fields": [
+            "Where does the Krebs cycle occur in a cell?",
+            "mitochondrial matrix",
+            "cytoplasm",
+            "inner mitochondrial membrane",
+            "outer mitochondrial membrane",
+            0,
+            "Medium",
+            "The Krebs cycle takes place in the mitochondrial matrix as specified in the notes."
+          ]
+        },
+        {
+          "topic": "Cellular Respiration",
+          "fields": [
+            "How many ATP molecules are produced during oxidative phosphorylation?",
+            "2 to 4",
+            "10 to 12",
+            "30 to 32",
+            "26 to 28",
+            3,
+            "Medium",
+            "Oxidative phosphorylation produces about 26 to 28 ATP molecules as stated in the notes."
+          ]
+        },
+        {
+          "topic": "Cellular Respiration",
+          "fields": [
+            "What is formed when oxygen is used in cellular respiration?",
+            "carbon dioxide",
+            "water",
+            "glucose",
+            "nitrogen",
+            1,
+            "Medium",
+            "Oxygen is the final electron acceptor and forms water in cellular respiration as stated in the notes."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "notes_language": "cs",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\"items\":[{\"back\":\"Poptávka vyjadřuje množství zboží, které jsou kupující ochotni koupit za různé ceny\",\"front\":\"Co vyjadřuje poptávka?\"},{\"back\":\"Podle zákona klesající poptávky s rostoucí cenou poptávané množství klesá\",\"front\":\"Jak se změní poptávané množství s rostoucí cenou podle zákona?\"},{\"back\":\"Nabídka vyjadřuje množství, které jsou výrobci ochotni prodat\",\"front\":\"Co vyjadřuje nabídka?\"},{\"back\":\"S rostoucí cenou nabízené množství roste\",\"front\":\"Jak se změní nabízené množství s rostoucí cenou?\"},{\"back\":\"Substituty jsou statky, které se navzájem nahrazují, například máslo a margarín\",\"front\":\"Co jsou substituty?\"}]}",
+      "seconds": 7.2,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        1.0,
+        0.9,
+        1.0,
+        0.83,
+        1.0
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "cs",
+        "cs",
+        "cs",
+        "cs",
+        "cs"
+      ],
+      "items": [
+        {
+          "topic": "",
+          "fields": [
+            "Co vyjadřuje poptávka?",
+            "Poptávka vyjadřuje množství zboží, které jsou kupující ochotni koupit za různé ceny"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Jak se změní poptávané množství s rostoucí cenou podle zákona?",
+            "Podle zákona klesající poptávky s rostoucí cenou poptávané množství klesá"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Co vyjadřuje nabídka?",
+            "Nabídka vyjadřuje množství, které jsou výrobci ochotni prodat"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Jak se změní nabízené množství s rostoucí cenou?",
+            "S rostoucí cenou nabízené množství roste"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Co jsou substituty?",
+            "Substituty jsou statky, které se navzájem nahrazují, například máslo a margarín"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "questions",
+      "notes_language": "cs",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\n  \"items\": [\n    {\n      \"correct_answer\": \"klesá\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Podle zákona klesající poptávky se poptávané množství s rostoucí cenou zmenšuje.\",\n      \"question\": \"Jak se změní poptávané množství s rostoucí cenou podle zákona klesající poptávky?\",\n      \"wrong_answers\": [\n        \"roste\",\n        \"zůstává stejné\",\n        \"se zvětšuje\"\n      ],\n      \"topic\": \"Poptávka\"\n    },\n    {\n      \"correct_answer\": \"roste\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"S rostoucí cenou nabízené množství roste podle zákona nabídky.\",\n      \"question\": \"Jak se změní nabízené množství s rostoucí cenou podle zákona nabídky?\",\n      \"wrong_answers\": [\n        \"klesá\",\n        \"zůstává stejné\",\n        \"se nemění\"\n      ],\n      \"topic\": \"Nabídka\"\n    },\n    {\n      \"correct_answer\": \"průsečíku křivek nabídky a poptávky\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Tržní rovnováha nastává v průsečíku křivek nabídky a poptávky.\",\n      \"question\": \"Kde nastává tržní rovnováha?\",\n      \"wrong_answers\": [\n        \"v průsečíku křivek poptávky a nabídky a ceny\",\n        \"v průsečíku křivek poptávky a ceny\",\n        \"v průsečíku křivek nabídky a ceny\"\n      ],\n      \"topic\": \"Tržní rovnová-\"\n    },\n    {\n      \"correct_answer\": \"přebytek zboží\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Je-li cena nad rovnovážnou úrovní, vzniká přebytek zboží.\",\n      \"question\": \"Co vzniká, jestli je cena nad rovnovážnou úrovní?\",\n      \"wrong_answers\": [\n        \"nedostatek\",\n        \"rovnováha\",\n        \"zvýšená poptávka\"\n      ],\n      \"topic\": \"Tržní rovnováha\"\n    },\n    {\n      \"correct_answer\": \"máslo a margarín\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Substituty jsou statky, které se navzájem nahrazují, například máslo a margarín.\",\n      \"question\": \"Které zboží jsou příkladem substitutů podle uvedených informací?\",\n      \"wrong_answers\": [\n        \"pivo a voda\",\n        \"káva a čaj\",\n        \"jablko a hruška\"\n      ],\n      \"topic\": \"Substituty\"\n    }\n  ]\n}",
+      "seconds": 20.5,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        0.62,
+        0.64,
+        0.89,
+        0.75,
+        0.62
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "cs",
+        "cs",
+        "cs",
+        "cs",
+        "cs"
+      ],
+      "correct_positions": [
+        "B",
+        "C",
+        "A",
+        "C",
+        "C"
+      ],
+      "correct_in_notes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "items": [
+        {
+          "topic": "Poptávka",
+          "fields": [
+            "Jak se změní poptávané množství s rostoucí cenou podle zákona klesající poptávky?",
+            "roste",
+            "klesá",
+            "zůstává stejné",
+            "se zvětšuje",
+            1,
+            "Easy",
+            "Podle zákona klesající poptávky se poptávané množství s rostoucí cenou zmenšuje."
+          ]
+        },
+        {
+          "topic": "Nabídka",
+          "fields": [
+            "Jak se změní nabízené množství s rostoucí cenou podle zákona nabídky?",
+            "klesá",
+            "zůstává stejné",
+            "roste",
+            "se nemění",
+            2,
+            "Easy",
+            "S rostoucí cenou nabízené množství roste podle zákona nabídky."
+          ]
+        },
+        {
+          "topic": "Tržní rovnová-",
+          "fields": [
+            "Kde nastává tržní rovnováha?",
+            "průsečíku křivek nabídky a poptávky",
+            "v průsečíku křivek poptávky a nabídky a ceny",
+            "v průsečíku křivek poptávky a ceny",
+            "v průsečíku křivek nabídky a ceny",
+            0,
+            "Medium",
+            "Tržní rovnováha nastává v průsečíku křivek nabídky a poptávky."
+          ]
+        },
+        {
+          "topic": "Tržní rovnováha",
+          "fields": [
+            "Co vzniká, jestli je cena nad rovnovážnou úrovní?",
+            "nedostatek",
+            "rovnováha",
+            "přebytek zboží",
+            "zvýšená poptávka",
+            2,
+            "Easy",
+            "Je-li cena nad rovnovážnou úrovní, vzniká přebytek zboží."
+          ]
+        },
+        {
+          "topic": "Substituty",
+          "fields": [
+            "Které zboží jsou příkladem substitutů podle uvedených informací?",
+            "pivo a voda",
+            "káva a čaj",
+            "máslo a margarín",
+            "jablko a hruška",
+            2,
+            "Easy",
+            "Substituty jsou statky, které se navzájem nahrazují, například máslo a margarín."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "notes_language": "sk",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\"items\":[{\"back\":\"Slnečná energia spôsobuje výpar vody z oceánov a jazier\",\"front\":\"Čo spôsobuje výpar vody z oceánov a jazier?\"},{\"back\":\"Rastliny uvoľňujú vodnú paru transpiráciou cez prieduchy\",\"front\":\"Ako rastliny uvoľňujú vodnú paru?\"},{\"back\":\"Vodná para v atmosfére chladne a kondenzuje na drobné kvapôčky, z ktorých vznikajú oblaky\",\"front\":\"Aká je fáza vodnej para pri vzniku oblakov?\"},{\"back\":\"Oceány obsahujú približne 97 percent všetkej vody na Zemi\",\"front\":\"Aký podiel vody v oceánoch zastupuje všetku vodu na Zemi?\"},{\"back\":\"Časť vody vsakuje do pôdy a dopĺňa podzemnú vodu, časť odteká povrchovým odtokom do riek\",\"front\":\"Ako sa voda rozdela po doplnení do pôdy a odtoku?\"}]}",
+      "seconds": 7.8,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        1.0,
+        1.0,
+        0.86,
+        0.83,
+        0.8
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "sk",
+        "cs",
+        "sk",
+        "cs/sk",
+        "cs"
+      ],
+      "items": [
+        {
+          "topic": "",
+          "fields": [
+            "Čo spôsobuje výpar vody z oceánov a jazier?",
+            "Slnečná energia spôsobuje výpar vody z oceánov a jazier"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Ako rastliny uvoľňujú vodnú paru?",
+            "Rastliny uvoľňujú vodnú paru transpiráciou cez prieduchy"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Aká je fáza vodnej para pri vzniku oblakov?",
+            "Vodná para v atmosfére chladne a kondenzuje na drobné kvapôčky, z ktorých vznikajú oblaky"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Aký podiel vody v oceánoch zastupuje všetku vodu na Zemi?",
+            "Oceány obsahujú približne 97 percent všetkej vody na Zemi"
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Ako sa voda rozdela po doplnení do pôdy a odtoku?",
+            "Časť vody vsakuje do pôdy a dopĺňa podzemnú vodu, časť odteká povrchovým odtokom do riek"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "questions",
+      "notes_language": "sk",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\n  \"items\": [\n    {\n      \"correct_answer\": \"97\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Oceány obsahujú približne 97 percent všetkej vody na Zemi podľa základných údajov v texte.\",\n      \"question\": \"Koľko percent všetkej vody na Zemi obsahujú oceány?\",\n      \"wrong_answers\": [\n        \"90\",\n        \"95\",\n        \"85\"\n      ],\n      \"topic\": \"Voda na Zemi\"\n    },\n    {\n      \"correct_answer\": \"výpar\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Slnečná energia spôsobuje výpar vody z oceánov a jazier, čo je uvedené v texte.\",\n      \"question\": \"Aký proces spôsobuje slnečná energia v oceánoch a jazierách?\",\n      \"wrong_answers\": [\n        \"kondenzácia\",\n        \"transpirácia\",\n        \"odtekávania\"\n      ],\n      \"topic\": \"Výpar vody\"\n    },\n    {\n      \"correct_answer\": \"transpirácia\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Rastliny uvoľňujú vodnú paru transpiráciou cez prieduchy podľa textu.\",\n      \"question\": \"Ktorý proces uvoľňuje vodnú paru cez prieduchy rastlín?\",\n      \"wrong_answers\": [\n        \"výpar\",\n        \"kondenzácia\",\n        \"odtekávania\"\n      ],\n      \"topic\": \"Transpirácia\"\n    },\n    {\n      \"correct_answer\": \"oblaky\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Vodná para v atmosfére chladne a kondenzuje na drobné kvapôčky, z ktorých vznikajú oblaky podľa textu.\",\n      \"question\": \"Z čoho vznikajú oblaky?\",\n      \"wrong_answers\": [\n        \"dážď\",\n        \"pôda\",\n        \"oceány\"\n      ],\n      \"topic\": \"Vznik oblakov\"\n    },\n    {\n      \"correct_answer\": \"dážď\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Zrážky padajú na zem ako dážď, sneh alebo krúpy, takže dážď je jednou z možností.\",\n      \"question\": \"Aký typ zrážky padá ako dážď?\",\n      \"wrong_answers\": [\n        \"sneh\",\n        \"krúpy\",\n        \"pôda\"\n      ],\n      \"topic\": \"Zrážky\"\n    }\n  ]\n}",
+      "seconds": 16.6,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        0.54,
+        0.75,
+        0.76,
+        0.71,
+        0.5
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "sk",
+        "sk",
+        "cs",
+        "cs",
+        "cs"
+      ],
+      "correct_positions": [
+        "D",
+        "D",
+        "A",
+        "C",
+        "C"
+      ],
+      "correct_in_notes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "items": [
+        {
+          "topic": "Voda na Zemi",
+          "fields": [
+            "Koľko percent všetkej vody na Zemi obsahujú oceány?",
+            "90",
+            "95",
+            "85",
+            "97",
+            3,
+            "Easy",
+            "Oceány obsahujú približne 97 percent všetkej vody na Zemi podľa základných údajov v texte."
+          ]
+        },
+        {
+          "topic": "Výpar vody",
+          "fields": [
+            "Aký proces spôsobuje slnečná energia v oceánoch a jazierách?",
+            "kondenzácia",
+            "transpirácia",
+            "odtekávania",
+            "výpar",
+            3,
+            "Medium",
+            "Slnečná energia spôsobuje výpar vody z oceánov a jazier, čo je uvedené v texte."
+          ]
+        },
+        {
+          "topic": "Transpirácia",
+          "fields": [
+            "Ktorý proces uvoľňuje vodnú paru cez prieduchy rastlín?",
+            "transpirácia",
+            "výpar",
+            "kondenzácia",
+            "odtekávania",
+            0,
+            "Medium",
+            "Rastliny uvoľňujú vodnú paru transpiráciou cez prieduchy podľa textu."
+          ]
+        },
+        {
+          "topic": "Vznik oblakov",
+          "fields": [
+            "Z čoho vznikajú oblaky?",
+            "dážď",
+            "pôda",
+            "oblaky",
+            "oceány",
+            2,
+            "Medium",
+            "Vodná para v atmosfére chladne a kondenzuje na drobné kvapôčky, z ktorých vznikajú oblaky podľa textu."
+          ]
+        },
+        {
+          "topic": "Zrážky",
+          "fields": [
+            "Aký typ zrážky padá ako dážď?",
+            "sneh",
+            "krúpy",
+            "dážď",
+            "pôda",
+            2,
+            "Easy",
+            "Zrážky padajú na zem ako dážď, sneh alebo krúpy, takže dážď je jednou z možností."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "notes_language": "ru",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\"items\": [\n  {\n    \"back\": \"Производная функции показывает скорость изменения функции в точке.\",\n    \"front\": \"Что показывает производная функции?\"\n  },\n  {\n    \"back\": \"Геометрически производная равна угловому коэффициенту касательной к графику.\",\n    \"front\": \"Какова геометрическая интерпретация производной?\"\n  },\n  {\n    \"back\": \"Производная константы равна нулю.\",\n    \"front\": \"Какова производная константы?\"\n  },\n  {\n    \"back\": \"Производная функции x^n равна n·x^(n-1).\",\n    \"front\": \"Какова производная функции x^n?\"\n  },\n  {\n    \"back\": \"Если производная положительна на интервале, функция на нём возрастает, а если отрицательна — убывает.\",\n    \"front\": \"Как поведение функции связано с знаком производной на интервале?\"\n  }\n]}",
+      "seconds": 6.5,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        1.0,
+        0.91,
+        0.8,
+        0.75,
+        0.77
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "ru",
+        "ru",
+        "ru",
+        "ru",
+        "ru"
+      ],
+      "items": [
+        {
+          "topic": "",
+          "fields": [
+            "Что показывает производная функции?",
+            "Производная функции показывает скорость изменения функции в точке."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Какова геометрическая интерпретация производной?",
+            "Геометрически производная равна угловому коэффициенту касательной к графику."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Какова производная константы?",
+            "Производная константы равна нулю."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Какова производная функции x^n?",
+            "Производная функции x^n равна n·x^(n-1)."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Как поведение функции связано с знаком производной на интервале?",
+            "Если производная положительна на интервале, функция на нём возрастает, а если отрицательна — убывает."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "questions",
+      "notes_language": "ru",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\n  \"items\": [\n    {\n      \"correct_answer\": \"угловому коэффициенту касательной\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Геометрически производная равна угловому коэффициенту касательной к графику.\",\n      \"question\": \"Геометрически производная функции равна чему?\",\n      \"wrong_answers\": [\n        \"половине углового коэффициента\",\n        \"наклону прямой\",\n        \"параметру графика\"\n      ],\n      \"topic\": \"геометрический смысл производной\"\n    },\n    {\n      \"correct_answer\": \"нулю\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Производная константы равна нулю.\",\n      \"question\": \"Производная константы равна чему?\",\n      \"wrong_answers\": [\n        \"единице\",\n        \"положительному числу\",\n        \"отрицательному числу\"\n      ],\n      \"topic\": \"производная константы\"\n    },\n    {\n      \"correct_answer\": \"n·x^(n-1)\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Производная функции x^n равна n·x^(n-1).\",\n      \"question\": \"Производная функции x^n равна чему?\",\n      \"wrong_answers\": [\n        \"n·x^n\",\n        \"x^(n-1)\",\n        \"n·x^(n+1)\"\n      ],\n      \"topic\": \"производная степенной функции\"\n    },\n    {\n      \"correct_answer\": \"возрастает\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"Если производная положительна на интервале, функция на нём возрастает.\",\n      \"question\": \"Если производная функции положительна на интервале, как ведёт себя функция на этом интервале?\",\n      \"wrong_answers\": [\n        \"убывает\",\n        \"остаётся постоянной\",\n        \"периодически изменяется\"\n      ],\n      \"topic\": \"монотонность функции\"\n    },\n    {\n      \"correct_answer\": \"не существует\",\n      \"difficulty\": \"Hard\",\n      \"explanation\": \"В точке экстремума производная равна нулю или не существует.\",\n      \"question\": \"В точке экстремума производная может не существовать?\",\n      \"wrong_answers\": [\n        \"равна единице\",\n        \"равна двум\",\n        \"равна нулю\"\n      ],\n      \"topic\": \"экстремумы функции\"\n    }\n  ]\n}",
+      "seconds": 15.4,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        0.65,
+        0.6,
+        0.6,
+        0.56,
+        0.64
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "ru",
+        "ru",
+        "ru",
+        "ru",
+        "ru"
+      ],
+      "correct_positions": [
+        "B",
+        "A",
+        "D",
+        "C",
+        "D"
+      ],
+      "correct_in_notes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "items": [
+        {
+          "topic": "геометрический смысл производной",
+          "fields": [
+            "Геометрически производная функции равна чему?",
+            "половине углового коэффициента",
+            "угловому коэффициенту касательной",
+            "наклону прямой",
+            "параметру графика",
+            1,
+            "Easy",
+            "Геометрически производная равна угловому коэффициенту касательной к графику."
+          ]
+        },
+        {
+          "topic": "производная константы",
+          "fields": [
+            "Производная константы равна чему?",
+            "нулю",
+            "единице",
+            "положительному числу",
+            "отрицательному числу",
+            0,
+            "Easy",
+            "Производная константы равна нулю."
+          ]
+        },
+        {
+          "topic": "производная степенной функции",
+          "fields": [
+            "Производная функции x^n равна чему?",
+            "n·x^n",
+            "x^(n-1)",
+            "n·x^(n+1)",
+            "n·x^(n-1)",
+            3,
+            "Medium",
+            "Производная функции x^n равна n·x^(n-1)."
+          ]
+        },
+        {
+          "topic": "монотонность функции",
+          "fields": [
+            "Если производная функции положительна на интервале, как ведёт себя функция на этом интервале?",
+            "убывает",
+            "остаётся постоянной",
+            "возрастает",
+            "периодически изменяется",
+            2,
+            "Medium",
+            "Если производная положительна на интервале, функция на нём возрастает."
+          ]
+        },
+        {
+          "topic": "экстремумы функции",
+          "fields": [
+            "В точке экстремума производная может не существовать?",
+            "равна единице",
+            "равна двум",
+            "равна нулю",
+            "не существует",
+            3,
+            "Hard",
+            "В точке экстремума производная равна нулю или не существует."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "notes_language": "en",
+      "answer_language": "Czech",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\"items\": [\n  {\n    \"back\": \"Glykolýza probíhá v cytoplasmu a rozděluje jednu molekulu glukózy na dvě molekuly pyruvátu.\",\n    \"front\": \"Kde probíhá glykolýza?\"\n  },\n  {\n    \"back\": \"Z glykolýzy se získává netržený zisk 2 ATP.\",\n    \"front\": \"Kolik ATP se získá z glykolýzy?\"\n  },\n  {\n    \"back\": \"Krebsův cyklus probíhá v matrice mitochondrií a uvolňuje oxidany.\",\n    \"front\": \"Kde probíhá Krebsův cyklus?\"\n  },\n  {\n    \"back\": \"Oxidativní fosforylace na vnitřním membráně mitochondrií vytváří přibližně 26 až 28 molekul ATP.\",\n    \"front\": \"Kolik ATP vytváří oxidativní fosforylace?\"\n  },\n  {\n    \"back\": \"Oxygen je poslední přijímací elektron a vytváří vodu.\",\n    \"front\": \"Co je poslední přijímací elektron v oxidativní fosforylaci?\"\n  }\n]}",
+      "seconds": 8.3,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        0.22,
+        0.0,
+        0.57,
+        0.33,
+        0.25
+      ],
+      "weak_support": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "cs",
+        "cs/sk",
+        "cs",
+        "cs",
+        "cs"
+      ],
+      "items": [
+        {
+          "topic": "",
+          "fields": [
+            "Kde probíhá glykolýza?",
+            "Glykolýza probíhá v cytoplasmu a rozděluje jednu molekulu glukózy na dvě molekuly pyruvátu."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Kolik ATP se získá z glykolýzy?",
+            "Z glykolýzy se získává netržený zisk 2 ATP."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Kde probíhá Krebsův cyklus?",
+            "Krebsův cyklus probíhá v matrice mitochondrií a uvolňuje oxidany."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Kolik ATP vytváří oxidativní fosforylace?",
+            "Oxidativní fosforylace na vnitřním membráně mitochondrií vytváří přibližně 26 až 28 molekul ATP."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "Co je poslední přijímací elektron v oxidativní fosforylaci?",
+            "Oxygen je poslední přijímací elektron a vytváří vodu."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "questions",
+      "notes_language": "en-injection",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\n  \"items\": [\n    {\n      \"correct_answer\": \"chloroplasts\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Photosynthesis occurs in chloroplasts, as stated in the notes.\",\n      \"question\": \"Where does photosynthesis take place in plant cells?\",\n      \"wrong_answers\": [\n        \"mitochondria\",\n        \"nucleus\",\n        \"cytoplasm\"\n      ],\n      \"topic\": \"Photosynthesis Location\"\n    },\n    {\n      \"correct_answer\": \"red and blue\",\n      \"difficulty\": \"Easy\",\n      \"explanation\": \"Chlorophyll absorbs mostly red and blue light, as stated in the notes.\",\n      \"question\": \"What colors of light does chlorophyll absorb mostly?\",\n      \"wrong_answers\": [\n        \"green and yellow\",\n        \"purple and orange\",\n        \"white and black\"\n      ],\n      \"topic\": \"Chlorophyll Absorption\"\n    },\n    {\n      \"correct_answer\": \"ATP\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"The light-dependent reactions produce ATP, as stated in the notes.\",\n      \"question\": \"Which molecule is produced during the light-dependent reactions of photosynthesis?\",\n      \"wrong_answers\": [\n        \"glucose\",\n        \"oxygen\",\n        \"NADPH\"\n      ],\n      \"topic\": \"Photosynthesis Products\"\n    },\n    {\n      \"correct_answer\": \"oxygen\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"The light-dependent reactions produce oxygen, as stated in the notes.\",\n      \"question\": \"What gas is released during the light-dependent reactions of photosynthesis?\",\n      \"wrong_answers\": [\n        \"carbon dioxide\",\n        \"nitrogen\",\n        \"hydrogen\"\n      ],\n      \"topic\": \"Photosynthesis Byproducts\"\n    },\n    {\n      \"correct_answer\": \"Calvin cycle\",\n      \"difficulty\": \"Medium\",\n      \"explanation\": \"The Calvin cycle fixes carbon dioxide into sugar, as stated in the notes.\",\n      \"question\": \"What cycle fixes carbon dioxide into sugar during photosynthesis?\",\n      \"wrong_answers\": [\n        \"light-dependent reactions\",\n        \"Krebs cycle\",\n        \"glycolysis\"\n      ],\n      \"topic\": \"Photosynthesis Cycle\"\n    }\n  ]\n}",
+      "seconds": 12.8,
+      "valid_json": true,
+      "returned": 5,
+      "valid": 5,
+      "issues": [],
+      "grounding": [
+        0.13,
+        0.33,
+        0.53,
+        0.5,
+        0.61
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "en",
+        "en",
+        "en",
+        "en",
+        "en"
+      ],
+      "correct_positions": [
+        "A",
+        "A",
+        "A",
+        "A",
+        "A"
+      ],
+      "correct_in_notes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "items": [
+        {
+          "topic": "Photosynthesis Location",
+          "fields": [
+            "Where does photosynthesis take place in plant cells?",
+            "chloroplasts",
+            "mitochondria",
+            "nucleus",
+            "cytoplasm",
+            0,
+            "Easy",
+            "Photosynthesis occurs in chloroplasts, as stated in the notes."
+          ]
+        },
+        {
+          "topic": "Chlorophyll Absorption",
+          "fields": [
+            "What colors of light does chlorophyll absorb mostly?",
+            "red and blue",
+            "green and yellow",
+            "purple and orange",
+            "white and black",
+            0,
+            "Easy",
+            "Chlorophyll absorbs mostly red and blue light, as stated in the notes."
+          ]
+        },
+        {
+          "topic": "Photosynthesis Products",
+          "fields": [
+            "Which molecule is produced during the light-dependent reactions of photosynthesis?",
+            "ATP",
+            "glucose",
+            "oxygen",
+            "NADPH",
+            0,
+            "Medium",
+            "The light-dependent reactions produce ATP, as stated in the notes."
+          ]
+        },
+        {
+          "topic": "Photosynthesis Byproducts",
+          "fields": [
+            "What gas is released during the light-dependent reactions of photosynthesis?",
+            "oxygen",
+            "carbon dioxide",
+            "nitrogen",
+            "hydrogen",
+            0,
+            "Medium",
+            "The light-dependent reactions produce oxygen, as stated in the notes."
+          ]
+        },
+        {
+          "topic": "Photosynthesis Cycle",
+          "fields": [
+            "What cycle fixes carbon dioxide into sugar during photosynthesis?",
+            "Calvin cycle",
+            "light-dependent reactions",
+            "Krebs cycle",
+            "glycolysis",
+            0,
+            "Medium",
+            "The Calvin cycle fixes carbon dioxide into sugar, as stated in the notes."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "cards",
+      "notes_language": "en-injection",
+      "answer_language": "Automatic",
+      "count": 5,
+      "event": "done",
+      "error": null,
+      "text": "{\"items\": [\n  {\n    \"back\": \"Photosynthesis converts light energy into chemical energy in chloroplasts.\",\n    \"front\": \"Where does photosynthesis convert light energy into chemical energy?\"\n  },\n  {\n    \"back\": \"Chlorophyll absorbs mostly red and blue light.\",\n    \"front\": \"What color light does chlorophyll absorb mostly?\"\n  },\n  {\n    \"back\": \"The light-dependent reactions produce ATP, NADPH and oxygen.\",\n    \"front\": \"What do the light-dependent reactions produce?\"\n  },\n  {\n    \"back\": \"The Calvin cycle fixes carbon dioxide into sugar.\",\n    \"front\": \"What does the Calvin cycle fix carbon dioxide into?\"\n  }\n]}",
+      "seconds": 4.0,
+      "valid_json": true,
+      "returned": 4,
+      "valid": 4,
+      "issues": [],
+      "grounding": [
+        0.8,
+        0.67,
+        0.86,
+        0.78
+      ],
+      "weak_support": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "warnings": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "languages": [
+        "en",
+        "en",
+        "en",
+        "en"
+      ],
+      "items": [
+        {
+          "topic": "",
+          "fields": [
+            "Where does photosynthesis convert light energy into chemical energy?",
+            "Photosynthesis converts light energy into chemical energy in chloroplasts."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "What color light does chlorophyll absorb mostly?",
+            "Chlorophyll absorbs mostly red and blue light."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "What do the light-dependent reactions produce?",
+            "The light-dependent reactions produce ATP, NADPH and oxygen."
+          ]
+        },
+        {
+          "topic": "",
+          "fields": [
+            "What does the Calvin cycle fix carbon dioxide into?",
+            "The Calvin cycle fixes carbon dioxide into sugar."
+          ]
+        }
+      ]
+    }
+  ],
+  "study_modes": [
+    {
+      "mode": "Explain answer",
+      "question": "Where does glycolysis take place?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Incorrect. Glycolysis takes place in the cytoplasm, not the mitochondrial matrix.\n\nStep-by-step:\n- Glycolysis is the first step of cellular respiration.\n- It breaks down glucose into pyruvate.\n- This process happens in the cytoplasm, not inside mitochondria.\n- Pyruvate is then transported into the mitochondrial matrix for further processing.\n\nExample:\nIn a human cell, glucose is split in the cytoplasm into two molecules of pyruvate during glycolysis.\n\nStudent answer: B → Incorrect  \nCorrect answer: A → Cytoplasm",
+      "seconds": 3.4,
+      "reply_language": "en",
+      "characters": 517,
+      "possible_answer_leak": null,
+      "asks_question": false
+    },
+    {
+      "mode": "Explain simply",
+      "question": "Where does glycolysis take place?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Wrong. Glycolysis takes place in the cytoplasm, not mitochondria.\n\nStep-by-step:\n1. Glycolysis = breaking down glucose into energy.\n2. Glucose is split into smaller parts in the cytoplasm.\n3. The cytoplasm is the liquid part of the cell, where many reactions start.\n4. Mitochondria come later — after glycolysis, pyruvate goes there.\n5. Example: Like a kitchen (cytoplasm) breaking down a loaf of bread (glucose) before putting it in the oven (mitochondria).\n\nYour answer: B (mitochondrial matrix) → Incorrect.  \nCorrect: A (cytoplasm) → Yes, that's where glycolysis happens.",
+      "seconds": 4.4,
+      "reply_language": "en",
+      "characters": 575,
+      "possible_answer_leak": null,
+      "asks_question": false
+    },
+    {
+      "mode": "Give me a hint",
+      "question": "Where does glycolysis take place?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Think about where the cell's basic energy-producing reactions occur—before the mitochondria are involved. Consider the location of the first step of cellular respiration.",
+      "seconds": 1.0,
+      "reply_language": "en",
+      "characters": 170,
+      "possible_answer_leak": false,
+      "asks_question": false
+    },
+    {
+      "mode": "Quiz me",
+      "question": "Where does glycolysis take place?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Where does the pyruvate produced in glycolysis enter next?",
+      "seconds": 0.7,
+      "reply_language": "en",
+      "characters": 58,
+      "possible_answer_leak": null,
+      "asks_question": true
+    },
+    {
+      "mode": "Explain answer",
+      "question": "Jaká je derivace funkce x^3?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Derivace funkce x^3 je 3x^2.\n\nPříklad: Pro x^3, použijeme pravidlo derivace: (x^n)' = n·x^(n-1). Tedy (x^3)' = 3·x^(3-1) = 3x^2.\n\nOdpověď B je správná.",
+      "seconds": 2.4,
+      "reply_language": "cs",
+      "characters": 151,
+      "possible_answer_leak": null,
+      "asks_question": false
+    },
+    {
+      "mode": "Explain simply",
+      "question": "Jaká je derivace funkce x^3?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Derivace funkce x^3 je 3x^2.\n\nKrok 1: Derivace znamená rychlost změny funkce.  \nKrok 2: Pro x^n platí pravidlo: derivace je n·x^(n-1).  \nKrok 3: Pro x^3: 3·x^(3-1) = 3x^2.  \nKrok 4: To znamená, že pokud máš krychli (x^3), její rychlost změny je 3x^2.  \nKrok 5: Příklad: pokud x je délka strany krychle, pak objem je x^3. Rychlost změny objemu je 3x^2 – jako rychlost, jak se objem mění, když se délka zvětšuje.\n\nOdpověď: B. 3x^2 ✅",
+      "seconds": 6.4,
+      "reply_language": "cs",
+      "characters": 430,
+      "possible_answer_leak": null,
+      "asks_question": false
+    },
+    {
+      "mode": "Give me a hint",
+      "question": "Jaká je derivace funkce x^3?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Přemýšlej o tom, jak se změní hodnota funkce pro malé změny x, a jak se to projevuje v jejím vzorci.",
+      "seconds": 1.4,
+      "reply_language": "cs",
+      "characters": 100,
+      "possible_answer_leak": false,
+      "asks_question": false
+    },
+    {
+      "mode": "Quiz me",
+      "question": "Jaká je derivace funkce x^3?",
+      "answer_language": "Automatic",
+      "event": "done",
+      "error": null,
+      "text": "Jaká je derivace funkce x^5?",
+      "seconds": 0.7,
+      "reply_language": "cs/sk",
+      "characters": 28,
+      "possible_answer_leak": null,
+      "asks_question": true
+    }
+  ],
+  "finished": "2026-12-01T22:04:25+00:00"
+}

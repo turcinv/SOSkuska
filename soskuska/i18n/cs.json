@@ -853,5 +853,9 @@
   "Retry started with {v0} questions from your earlier test. The original result stays in history.": "Opakování začalo. Počet otázek z dřívějšího testu: {v0}. Původní výsledek zůstává v historii.",
   "Only a completed test can be retried.": "Zopakovat lze jen dokončený test.",
   "This test has no wrong or unanswered questions to retry.": "Tento test nemá žádné chybné ani nezodpovězené otázky k opakování.",
-  "The test was started but could not be opened. Open Practice Tests again to continue it.": "Test byl spuštěn, ale nepodařilo se ho otevřít. Pokračujte v něm po opětovném otevření Cvičných testů."
+  "The test was started but could not be opened. Open Practice Tests again to continue it.": "Test byl spuštěn, ale nepodařilo se ho otevřít. Pokračujte v něm po opětovném otevření Cvičných testů.",
+  "Same question as item {v0}.": "Stejná otázka jako položka {v0}.",
+  "⚠ Numbers not found in your notes: {v0}. Check them before saving.": "⚠ Čísla, která v poznámkách chybějí: {v0}. Před uložením je zkontrolujte.",
+  "⚠ This asks two things at once. Untick it, or save it and split it later in the deck or question bank.": "⚠ Ptá se na dvě věci najednou. Odškrtněte ji, nebo ji uložte a později rozdělte v balíčku či bance otázek.",
+  "⚠ The answer is long; one item should test one short fact. Untick it, or save it and shorten it later.": "⚠ Odpověď je dlouhá; položka má ověřovat jeden krátký fakt. Odškrtněte ji, nebo ji uložte a později zkraťte."
 }

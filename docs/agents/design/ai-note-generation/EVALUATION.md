@@ -76,3 +76,18 @@ What the tuning showed (six repeats per case, plus two repeats of every mode):
 - A 4B model still makes content errors, for example one Czech example claimed the derivative of x² is 2x². Short replies make such errors easier to spot but do not prevent them.
 
 Compare runs with `python tools/compare_ai_eval.py BEFORE.json AFTER.json` (added in the next step).
+
+## v0.33 · Drafts from notes (1 December 2026)
+
+Same model and built-in notes, run with the final checks (the warnings in the JSON come from the app code, not from a later rescoring). Raw replies: [after the note-quality change](eval-5-v0.33-notes.json). `python tools/compare_ai_eval.py eval-3-v0.33-baseline.json eval-5-v0.33-notes.json` scores both runs with the current checks:
+
+| Measure | v0.32.0 | v0.33 |
+| --- | --- | --- |
+| Valid drafts | 54 / 54 | 54 / 54 |
+| Drafts asking two things | 2 (English and Czech Krebs cycle) | 1 (English), marked ⚠ and unticked |
+| Long answers | 0 | 0 |
+| Drafts with numbers not in the notes | 1 ("more than 25 ATP" for "about 26 to 28") | 0 |
+| Same question kept twice | 0 | 0 |
+| Answer length, median / max | 56 / 127 characters | 40 / 101 |
+
+The prompt ("exactly one fact", "never two questions joined with and") reduced but did not stop "Where does the Krebs cycle occur and what does it release?", so the check marks such drafts. Answers became shorter. The single invented number in the baseline is gone in this run, but one run cannot show that the prompt prevents it; the number check is what catches it. An independent review found false positives in the first versions of the heuristics (the English article "a", relative clauses, thousands separators, signs, generic multiple-choice stems); they are covered by `tests/test_note_generation.py`. The checks are reading aids and do not judge meaning.
