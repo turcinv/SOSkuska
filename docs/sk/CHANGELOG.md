@@ -9,6 +9,7 @@
 - Prehľad: kompaktnejší blok sústredenia (menšie hodiny a obrázok, výber predmetu a Start Studying v jednom riadku v širších oknách, položky kontrolného zoznamu vedľa seba), takže predmety sú vyššie. Každá obrazovka zvýrazňuje iba svoju hlavnú akciu, napríklad Start Studying na Prehľade, Resume test pri nedokončenom teste a Study due pri balíčkoch so splatnými kartičkami; ostatné tlačidlá majú obrysový štýl. Súhrnná dlaždica Predmety je teraz preložená.
 - Čo sa dnes učiť: Prehľad navrhne až tri veci, každú s dôvodom a tlačidlom na otvorenie: balíček s najviac splatnými kartičkami, chyby v poslednom teste a prípravu na najbližšiu skúšku (tá je prvá, keď zostávajú najviac tri dni). Uložené údaje iba číta. Opisuje ho [pomocník v aplikácii](IN_APP_HELP.md).
 - Opakovanie nesprávnych otázok: výsledok testu s nesprávnymi alebo nezodpovedanými otázkami môže spustiť nový test iba s nimi (zamiešané, s rovnakým časovým limitom, z uložených snímok, takže funguje aj po úprave alebo zmazaní pôvodných otázok). Pôvodný výsledok zostane v histórii bez zmeny. [História testov](PRACTICE_HISTORY.md).
+- AI Tutor: kratšie odpovede s priamou odpoveďou na začiatku a jedným konkrétnym príkladom; nápoveda dáva iba ďalší krok a čaká; Quiz me kladie vždy jednu novú otázku na iný detail a čaká na odpoveď. Režim Explain answer si ponecháva prompt z v0.25. Overené lokálnym modelom na rovnakej sade pred zmenou a po nej.
 
 ## 0.32.0 — 2026-11-27
 

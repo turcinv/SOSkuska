@@ -30,6 +30,11 @@ class TutorRulesTests(unittest.TestCase):
         with self.assertRaises(OllamaError):
             chat_messages([], 'Hello', 'Unsupported')
         self.assertIn('Reply in Russian', chat_messages([], ' Что такое предел? ', 'Russian')[0]['content'])
+        system = chat_messages([], 'Hint please')[0]['content']
+        # v0.33: concise answers with an example; hints one step, quizzes one question at a time.
+        for phrase in ('Keep replies short', 'direct answer first', 'one concrete example',
+                       'only the next step and wait', 'exactly one question and wait'):
+            self.assertIn(phrase, system)
         self.assertEqual(chat_messages([], ' вопрос ')[-1]['content'], 'вопрос')
 
     def test_context_uses_only_recent_completed_turns_and_no_private_store(self):

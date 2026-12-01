@@ -6,16 +6,21 @@ MODES = ('Explain answer', 'Explain simply', 'Give me a hint', 'Quiz me')
 MODE_INSTRUCTIONS = {
     'Explain answer': ('Explain this completed practice question and the reasoning for the stored answer. '
                        'Compare the student answer, or explain the approach if unanswered. '),
+    # v0.33: concise replies; hints one step at a time; quizzes one question at a time.
     'Explain simply': ('Explain this completed practice question in beginner-friendly language. '
-                       'Use short steps, define unfamiliar terms and give one small example. '
+                       'Be brief: use at most five short steps, define unfamiliar terms in a few words '
+                       'and give one small example from everyday life or the course topic. '
                        'Compare the student answer with the stored answer if provided. '),
-    'Give me a hint': ('Give one short conceptual hint for this question. '
+    'Give me a hint': ('Give one short conceptual hint for this question: only the next step of reasoning '
+                       'as an idea to think about, in one or two sentences, without carrying it out. '
                        'Do not reveal or name the correct option, eliminate choices, or give the full solution. '
-                       'Wait for the student to ask for more help. '),
-    'Quiz me': ('Ask one new follow-up question testing the same concept as this completed question. '
-                'Do not repeat the original question or reveal any answer yet. '
-                'Wait for the student response before giving feedback; then ask at most one next question. '
-                'This is informal practice, not a scored test. '),
+                       'Stop after the hint and wait for the student to ask for the next one. '),
+    'Quiz me': ('Ask one new follow-up question on a different detail of the same concept; '
+                'its answer must not be a choice above. '
+                'Ask exactly one question per reply, do not answer it yourself and do not reveal any answer yet; '
+                'the first reply is only that question. '
+                'Wait for the student response, give feedback in two or three sentences, '
+                'then ask at most one next question. This is informal practice, not a scored test. '),
 }
 
 
