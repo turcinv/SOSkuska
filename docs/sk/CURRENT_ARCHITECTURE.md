@@ -2,6 +2,10 @@
 
 [English](../CURRENT_ARCHITECTURE.md) · [Čeština](../cs/CURRENT_ARCHITECTURE.md) · [Slovenčina](CURRENT_ARCHITECTURE.md) · [Русский](../ru/CURRENT_ARCHITECTURE.md)
 
+## Nevydané — spoločné stavebné prvky stránok
+
+`ui_kit.py` vytvára časti spoločné všetkým stránkam: `page_header` (karta hlavičky s nadpisom, stavovým riadkom a voľnými riadkami pre akcie), `header_actions`, `section_card`, `entry`, `textbox` (vždy s rámikom), `option_menu` (zvýraznená výplň, čitateľný text), `search_entry` a `danger_button`. Iba vytvára widgety na vlákne Tk a používa párové roly z `theme.py`. Kópie `wrap_labels` v jednotlivých stránkach nahradila funkcia `panel_layout.wrap_labels`; hlavička zalamuje svoj nadpis aj stavový riadok sama, stránky ich preto nesmú zalamovať znova. Schéma zostáva 10.
+
 ## v0.32.0 — pomocník v aplikácii
 
 `help_content.py` (bez Tk, bez siete) načítava a overuje `i18n/help-<kód>.json`, priraďuje stránkam témy (`PAGE_TOPICS`, vrátane Question Bank) a hľadá všetky slová bez ohľadu na veľkosť písmen a diakritiku. `help_page.py` vykresľuje tlačidlá tém a článok; `Dashboard.navigate('Help')` ho vytvorí pri prvom použití (štart má v CI rozpočet) a odovzdá predchádzajúcu stránku ako kontext. Bočný panel má Nastavenia a tlačidlo Pomocníka len s ikonou v jednom riadku, pretože pri 1024 × 700 nemá voľnú výšku; v zbalenom stave je Pomocník pod Nastaveniami. F1, Aqua `<Command-question>` a `::tk::mac::ShowHelp` volajú `open_help`. `DashboardScrollFrame.native_pixels` prevádza logické veľkosti pre `minsize` mriežky, ktoré CTk neškáluje. Pomocník nečíta databázu a nič nezapisuje. [Návod](IN_APP_HELP.md). Schéma zostáva 10.

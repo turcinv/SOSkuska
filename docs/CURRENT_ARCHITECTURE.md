@@ -2,6 +2,10 @@
 
 [English](CURRENT_ARCHITECTURE.md) · [Čeština](cs/CURRENT_ARCHITECTURE.md) · [Slovenčina](sk/CURRENT_ARCHITECTURE.md) · [Русский](ru/CURRENT_ARCHITECTURE.md)
 
+## Unreleased — shared page building blocks
+
+`ui_kit.py` builds the parts every page shares: `page_header` (header card with title, status line and free rows for actions), `header_actions`, `section_card`, `entry`, `textbox` (always bordered), `option_menu` (raised fill, readable text), `search_entry` and `danger_button`. It only constructs widgets on the Tk thread and uses the paired roles in `theme.py`. Page-local `wrap_labels` copies were replaced by `panel_layout.wrap_labels`; the header wraps its own title and status line, so pages must not wrap them again. Schema remains 10.
+
 ## v0.32.0 — in-app Help
 
 `help_content.py` (no Tk, no network) loads and validates `i18n/help-<code>.json`, maps pages to topics (`PAGE_TOPICS`, including Question Bank) and implements accent/case-folded all-words search. `help_page.py` renders topic buttons and the article; `Dashboard.navigate('Help')` builds it on first use (startup is budgeted in CI) and passes the previous page as context. The sidebar places Settings and an icon-only Help button in one row because the 1024 × 700 sidebar has no spare height; collapsed, Help stacks below Settings. F1, Aqua `<Command-question>` and `::tk::mac::ShowHelp` call `open_help`. `DashboardScrollFrame.native_pixels` converts logical sizes for grid `minsize`, which CTk does not scale. Help reads no database and writes nothing. [Guide](IN_APP_HELP.md). Schema remains 10.

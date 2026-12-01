@@ -1,6 +1,4 @@
 """Optional Ollama chat with local history; all widget access stays on the Tk thread."""
-from theme import COLORS as C
-from localization_widgets import LocalizedOptionMenu
 from localization import tr
 import queue
 import sqlite3
@@ -8,6 +6,8 @@ import sqlite3
 import customtkinter as ctk
 from ollama_client import OllamaError, endpoint_url
 from tutor import LANGUAGES, TutorTask, chat_messages
+from panel_layout import wrap_labels
+import ui_kit
 
 
 class TutorPage(ctk.CTkFrame):
@@ -30,22 +30,19 @@ class TutorPage(ctk.CTkFrame):
         self.setup_columns=None; self.recovery_columns=None
         self.history_offset = 0; self.history_rows = {}; self.history_has_next = False
         self.grid_columnconfigure(0, weight=1)
-        header=app.frame(self,card=True)
-        header.grid(row=0,column=0,sticky='ew',pady=(0,16))
-        header.grid_columnconfigure(0,weight=1)
-        app.label(header,tr(app,'AI Tutor'),28,bold=True).grid(row=0,column=0,sticky='w',padx=18,pady=(16,6))
-        self.status=app.label(header,tr(app,'Not connected. Start Ollama, then connect to load its models.'),13,'secondary')
-        self.status.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,12))
-        self.info=app.label(header,tr(app,'Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.'),12,'secondary')
+        header=ui_kit.page_header(app,self,tr(app,'AI Tutor'),tr(app,'Not connected. Start Ollama, then connect to load its models.'))
+        self.status=header.status
+        self.status.grid_configure(pady=(0,12))
+        self.info=app.label(header.card,tr(app,'Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.'),12,'secondary')
         self.info.grid(row=2,column=0,sticky='ew',padx=18,pady=(0,16))
-        self.wrap_labels(header)
+        wrap_labels(header.card,app)  # Adds the info line; the resize is idempotent.
 
         self.setup=app.frame(self)
         self.setup.grid(row=1,column=0,sticky='ew')
         connection=app.frame(self.setup,card=True)
         connection.grid_columnconfigure(0,weight=1)
         app.label(connection,tr(app,'Ollama server URL'),12,'secondary').grid(row=0,column=0,sticky='ew',padx=18,pady=(16,4))
-        self.endpoint=ctk.CTkEntry(connection,height=38,font=app.font(),placeholder_text_color=C['secondary'])
+        self.endpoint=ui_kit.entry(app,connection)
         self.endpoint.insert(0,app.preferences['ollama_endpoint'])
         self.endpoint.grid(row=1,column=0,sticky='ew',padx=18)
         self.connect_button=app.button(connection,tr(app,'Connect / refresh'),self.connect,width=155)
@@ -55,20 +52,21 @@ class TutorPage(ctk.CTkFrame):
         options.grid_columnconfigure(0,weight=1)
         self.preferred_model=app.preferences['ollama_model']
         self.model=ctk.StringVar(value=self.preferred_model or 'Connect to load models')
-        self.model_menu=LocalizedOptionMenu(options,owner=app,translate_values=False,empty_text='Connect to load models' if not self.preferred_model else None,variable=self.model,values=[],dynamic_resizing=False,font=app.font(),height=38,state='disabled')
+        self.model_menu=ui_kit.option_menu(app,options,self.model,[],translate_values=False,empty_text='Connect to load models' if not self.preferred_model else None,state='disabled')
         app.label(options,tr(app,'Model'),12,'secondary').grid(row=0,column=0,sticky='w')
         self.model_menu.grid(row=1,column=0,sticky='ew')
         self.language=ctk.StringVar(value=app.preferences['answer_language'])
-        self.language_menu=LocalizedOptionMenu(options,owner=app,variable=self.language,values=list(LANGUAGES),dynamic_resizing=False,font=app.font(),height=38,width=125)
+        self.language_menu=ui_kit.option_menu(app,options,self.language,list(LANGUAGES),width=125)
         app.label(options,tr(app,'Answer language'),12,'secondary').grid(row=2,column=0,sticky='w',pady=(12,0))
         self.language_menu.grid(row=3,column=0,sticky='w')
-        self.wrap_labels(connection)
+        setup_columns=lambda available:2 if available>=950 else 1
+        wrap_labels(connection,app,source=self.setup,columns=setup_columns)
 
         history=app.frame(self.setup,card=True)
         history.grid_columnconfigure(0,weight=1)
         app.label(history,tr(app,'Choose saved conversation'),16,bold=True).grid(row=0,column=0,sticky='ew',padx=18,pady=(16,8))
         self.history_choice=ctk.StringVar(value='Choose saved conversation')
-        self.history_menu=LocalizedOptionMenu(history,owner=app,translate_values=False,empty_text='No saved conversations',variable=self.history_choice,values=[],dynamic_resizing=False,height=36,font=app.font(),command=lambda _:self.cancel_delete())
+        self.history_menu=ui_kit.option_menu(app,history,self.history_choice,[],translate_values=False,empty_text='No saved conversations',command=lambda _:self.cancel_delete())
         self.history_menu.grid(row=1,column=0,sticky='ew',padx=18)
         history_actions=app.frame(history)
         history_actions.grid(row=2,column=0,sticky='w',padx=18,pady=(8,12))
@@ -79,7 +77,7 @@ class TutorPage(ctk.CTkFrame):
         pages.grid(row=3,column=0,sticky='w',padx=18,pady=(0,16))
         self.history_previous=app.button(pages,tr(app,'Previous chats'),lambda:self.history_page(-1),width=125);self.history_previous.pack(side='left',padx=(0,8))
         self.history_next=app.button(pages,tr(app,'Next chats'),lambda:self.history_page(1),width=110);self.history_next.pack(side='left')
-        self.wrap_labels(history)
+        wrap_labels(history,app,source=self.setup,columns=setup_columns)
         self.setup_cards=(connection,history)
         self.setup.bind('<Configure>',self.resize,add='+')
 
@@ -88,10 +86,10 @@ class TutorPage(ctk.CTkFrame):
         conversation.grid_columnconfigure(0,weight=1)
         self.owner=app.label(conversation,tr(app,'New chat — saved locally when you Send.'),13,'secondary')
         self.owner.grid(row=0,column=0,sticky='ew',padx=18,pady=(16,8))
-        self.transcript=ctk.CTkTextbox(conversation,height=330,font=app.font(),wrap='word',state='disabled',border_width=1,border_color=C['border'])
+        self.transcript=ui_kit.textbox(app,conversation,330,state='disabled')
         self.transcript.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,16))
         app.label(conversation,tr(app,'Your question (up to 4,000 characters)'),12,'secondary').grid(row=2,column=0,sticky='ew',padx=18)
-        self.prompt=ctk.CTkTextbox(conversation,height=100,font=app.font(),wrap='word',border_width=1,border_color=C['border'])
+        self.prompt=ui_kit.textbox(app,conversation,100)
         self.prompt.grid(row=3,column=0,sticky='ew',padx=18,pady=(4,12))
         actions=app.frame(conversation)
         actions.grid(row=4,column=0,sticky='ew',padx=18,pady=(0,12))
@@ -106,29 +104,13 @@ class TutorPage(ctk.CTkFrame):
         self.recovery.bind('<Configure>',self.layout_recovery,add='+')
         self.feedback=app.label(conversation,self.status.cget("text"),12,"secondary")
         self.feedback.grid(row=6,column=0,sticky="ew",padx=18,pady=(0,16))
-        self.wrap_labels(conversation)
+        wrap_labels(conversation,app)
         self.controls()
         self.poll_job = self.after(50, self.poll)
 
     def set_status(self,text):
         self.status.configure(text=text)
         self.feedback.configure(text=text)
-
-    def wrap_labels(self,parent):
-        labels=[w for w in parent.winfo_children() if isinstance(w,ctk.CTkLabel)]
-        for label in labels:
-            label.configure(wraplength=500,justify='left')
-        def resize(event):
-            if parent.master is getattr(self,'setup',None):
-                available=self.app.scroll.logical_pixels(self.setup.winfo_width())
-                columns=2 if available>=950 else 1
-                width=max(160,int(available/columns)-(12 if columns==2 else 0)-40)
-            else:
-                width=max(160,self.app.scroll.logical_pixels(event.width)-36)
-            for label in labels:
-                if label.cget("wraplength")!=width:
-                    label.configure(wraplength=width)
-        parent.bind('<Configure>',resize,add='+')
 
     def resize(self,event):
         columns=2 if self.app.scroll.logical_pixels(event.width)>=950 else 1

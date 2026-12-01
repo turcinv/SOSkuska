@@ -1,6 +1,5 @@
 """Saved multiple-choice practice and result review on the Tk main thread."""
 from theme import COLORS as C
-from localization_widgets import LocalizedOptionMenu
 from localization import tr
 import sqlite3
 
@@ -8,6 +7,7 @@ import customtkinter as ctk
 from content import DIFFICULTIES
 from question_explanation import MODES, read_prompt
 from study_time import display_time
+import ui_kit
 from practice import MissingPracticeError, PracticeChangedError, PracticeCompletedError, expired, seconds_left, utc_now
 
 
@@ -31,9 +31,9 @@ class PracticePage(ctk.CTkFrame):
         self.history_page = 0
         self.history_subjects = {tr(self.app, 'All subjects'): None}
         self.grid_columnconfigure(0, weight=1)
-        app.label(self, tr(self.app, 'Practice Tests'), 28, bold=True).grid(row=0, column=0, sticky="w")
-        self.status = app.label(self, tr(self.app, 'Answers are saved on this device. Results appear after submission.'), 13, "secondary", wraplength=650)
-        self.status.grid(row=1, column=0, sticky="ew", pady=(6, 18))
+        # Header card in row 0; row 1 stays free so later rows keep their numbers.
+        self.status = ui_kit.page_header(app, self, tr(self.app, 'Practice Tests'),
+                                         tr(self.app, 'Answers are saved on this device. Results appear after submission.')).status
         self.setup = app.frame(self)
         self.setup.grid(row=3, column=0, sticky="ew")
         self.setup.grid_columnconfigure(0, weight=1)
@@ -73,13 +73,13 @@ class PracticePage(ctk.CTkFrame):
         filters.grid_columnconfigure(0, weight=1)
         app.label(filters, tr(self.app, 'Subject name saved with the test'), 13, "secondary").grid(row=0, column=0, sticky="w", padx=16, pady=(12, 4))
         self.history_subject = ctk.StringVar(value=tr(self.app, 'All subjects'))
-        self.history_subject_menu = LocalizedOptionMenu(filters, owner=app, variable=self.history_subject,
-            values=[tr(self.app, 'All subjects')], translate_values=False, height=38, font=app.font(), dynamic_resizing=False)
+        self.history_subject_menu = ui_kit.option_menu(app, filters, self.history_subject,
+            [tr(self.app, 'All subjects')], translate_values=False)
         self.history_subject_menu.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 12))
         self.history_date_entries = []
         for row, text in enumerate(('Completed from (YYYY-MM-DD, optional)', 'Completed through (YYYY-MM-DD, optional)'), 2):
             app.label(filters, tr(self.app, text), 13, "secondary").grid(row=row*2-2, column=0, sticky="w", padx=16, pady=(0, 4))
-            entry = ctk.CTkEntry(filters, height=38, font=app.font(), placeholder_text_color=C["secondary"])
+            entry = ui_kit.entry(app, filters)
             entry.grid(row=row*2-1, column=0, sticky="ew", padx=16, pady=(0, 12))
             entry.bind('<Return>', lambda _event: self.apply_history())
             self.history_date_entries.append(entry)
@@ -183,7 +183,8 @@ class PracticePage(ctk.CTkFrame):
     def reflow_text(self, event):
         # CTkFrame binds Configure on its drawing canvas, not the wrapper.
         width = max(250, self.app.scroll.logical_pixels(event.width) - 36)
-        for label in (self.prompt, self.progress, self.timer, self.status, self.available,
+        # The header wraps its own status line; wrapping it here too could oscillate.
+        for label in (self.prompt, self.progress, self.timer, self.available,
                       self.active_label, self.confirm_text, self.history_status):
             label.configure(wraplength=width)
 
@@ -197,9 +198,8 @@ class PracticePage(ctk.CTkFrame):
         label.grid(row=0, column=0, sticky="ew", pady=(0, 4))
         field.bind('<Configure>', lambda event: label.configure(
             wraplength=max(160, self.app.scroll.logical_pixels(event.width))), add='+')
-        menu = LocalizedOptionMenu(field,owner=self.app,translate_values=text!="Subject",empty_text="Add a subject first" if text=="Subject" else None, variable=variable, values=values if text!="Subject" else [], command=command,
-            dynamic_resizing=False, height=38, font=self.app.font(),
-            fg_color=C["raised"], button_color=C["border"])
+        menu = ui_kit.option_menu(self.app, field, variable, values if text!="Subject" else [], command=command,
+            translate_values=text!="Subject", empty_text="Add a subject first" if text=="Subject" else None)
         menu.grid(row=1, column=0, sticky="ew")
         return menu
 
@@ -675,8 +675,7 @@ class PracticePage(ctk.CTkFrame):
         selector.grid_columnconfigure(0, weight=1)
         self.app.label(selector, tr(self.app, 'Study mode'), 13).grid(row=0, column=0, sticky='w', pady=(0, 6))
         choice = ctk.StringVar(master=selector, value=mode)
-        self.explanation_mode_menu = LocalizedOptionMenu(selector, owner=self.app, variable=choice,
-            values=list(MODES), font=self.app.font(), height=38, dynamic_resizing=False,
+        self.explanation_mode_menu = ui_kit.option_menu(self.app, selector, choice, list(MODES),
             command=lambda value: self.change_explanation_mode(panel, attempt_id, position, value))
         self.explanation_mode_menu.grid(row=1, column=0, sticky='ew', pady=(0, 12))
         actions = self.explanation_actions = self.app.frame(panel)
@@ -688,8 +687,7 @@ class PracticePage(ctk.CTkFrame):
                 else tr(self.app, 'Could not read the saved question. Nothing was sent. Reopen the preview to retry.'))
         else:
             self.explanation_identity = (attempt_id, position, prompt, mode)
-            preview = ctk.CTkTextbox(panel, height=230, font=self.app.font(), wrap='word',
-                border_width=1, border_color=C['border'])
+            preview = ui_kit.textbox(self.app, panel, 230)
             preview.insert('1.0', prompt)
             preview.configure(state='disabled')
             preview.grid(row=2, column=0, sticky='ew', padx=18)

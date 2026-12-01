@@ -1,8 +1,9 @@
 """Subject management screen; widget work stays on Tk's main thread."""
-from theme import COLORS as C
 from localization import tr
 import sqlite3
 from text_search import matches
+import ui_kit
+from panel_layout import wrap_labels
 
 import customtkinter as ctk
 
@@ -18,14 +19,10 @@ class SubjectPage(ctk.CTkFrame):
         self.card_columns = 1
         self.subject_cards = []
         self.grid_columnconfigure(0, weight=1)
-        header = app.frame(self, card=True)
-        header.grid(row=0, column=0, sticky="ew", pady=(0, 20))
-        header.grid_columnconfigure(0, weight=1)
-        app.label(header, tr(self.app, 'My Subjects'), 28, bold=True).grid(row=0, column=0, sticky="ew", padx=18, pady=(16,0))
-        app.label(header, tr(self.app, 'Your subjects, exam dates and focused study time.'), 14, "secondary", wraplength=500, justify="left").grid(row=1, column=0, sticky="ew", padx=18, pady=(4, 12))
-        self.add_button = app.button(header, tr(self.app, '+ New subject'), self.show_form, primary=True, width=140)
-        self.add_button.grid(row=2, column=0, sticky="w", padx=18, pady=(0,16))
-        self.wrap_labels(header)
+        header = ui_kit.page_header(app, self, tr(self.app, 'My Subjects'),
+                                    tr(self.app, 'Your subjects, exam dates and focused study time.'))
+        self.add_button = app.button(ui_kit.header_actions(app, header), tr(self.app, '+ New subject'), self.show_form, primary=True, width=140)
+        self.add_button.pack(side="left")
 
         self.form = app.frame(self, card=True)
         self.form.grid(row=1, column=0, sticky="ew", pady=(0, 20))
@@ -33,13 +30,13 @@ class SubjectPage(ctk.CTkFrame):
         self.form_title = app.label(self.form, tr(self.app, 'New subject'), 18, bold=True)
         self.form_title.grid(row=0, column=0, sticky="w", padx=18, pady=(16, 12))
         app.label(self.form, tr(self.app, 'Subject name (required, up to 120 characters)'), 12, "secondary").grid(row=1, column=0, sticky="w", padx=18)
-        self.name_entry = ctk.CTkEntry(self.form, height=38, font=app.font(), placeholder_text=tr(self.app, 'e.g. Mathematics'), placeholder_text_color=C["secondary"])
+        self.name_entry = ui_kit.entry(app, self.form, placeholder=tr(self.app, 'e.g. Mathematics'))
         self.name_entry.grid(row=2, column=0, sticky="ew", padx=18, pady=(4, 12))
         app.label(self.form, tr(self.app, 'Description (optional)'), 12, "secondary").grid(row=3, column=0, sticky="w", padx=18)
-        self.description_entry = ctk.CTkTextbox(self.form, height=65, font=app.font(), wrap="word", border_width=1, border_color=C["border"])
+        self.description_entry = ui_kit.textbox(app, self.form, 65)
         self.description_entry.grid(row=4, column=0, sticky="ew", padx=18, pady=(4, 12))
         app.label(self.form, tr(self.app, 'Exam date (optional, YYYY-MM-DD)'), 12, "secondary").grid(row=5, column=0, sticky="w", padx=18)
-        self.exam_entry = ctk.CTkEntry(self.form, height=38, font=app.font(), placeholder_text=tr(self.app, 'YYYY-MM-DD'), placeholder_text_color=C["secondary"])
+        self.exam_entry = ui_kit.entry(app, self.form, placeholder=tr(self.app, 'YYYY-MM-DD'))
         self.exam_entry.grid(row=6, column=0, sticky="ew", padx=18, pady=(4, 12))
         self.form_error = app.label(self.form, "", 12, "secondary", wraplength=600)
         self.form_error.grid(row=7, column=0, sticky="ew", padx=18)
@@ -48,7 +45,7 @@ class SubjectPage(ctk.CTkFrame):
         self.save_button = app.button(actions, tr(self.app, 'Save subject'), self.save_subject, primary=True, width=130)
         self.save_button.pack(side="left", padx=(0, 8))
         app.button(actions, tr(self.app, 'Cancel'), self.hide_form, width=85).pack(side="left")
-        self.wrap_labels(self.form)
+        wrap_labels(self.form, app)
         self.form.grid_remove()
 
         self.delete_panel = app.frame(self, card=True)
@@ -58,11 +55,10 @@ class SubjectPage(ctk.CTkFrame):
         self.delete_label.grid(row=0, column=0, sticky="ew", padx=18, pady=14)
         actions = app.frame(self.delete_panel)
         actions.grid(row=1, column=0, sticky="w", padx=18, pady=(0, 14))
-        self.delete_button = app.button(actions, tr(self.app, 'Delete subject'), self.confirm_delete, width=130)
-        self.delete_button.configure(fg_color=C["danger"], hover_color=C["danger_hover"], text_color=C["on_primary"])
+        self.delete_button = ui_kit.danger_button(app, actions, tr(self.app, 'Delete subject'), self.confirm_delete, width=130)
         self.delete_button.pack(side="left", padx=(0, 8))
         app.button(actions, tr(self.app, 'Cancel'), self.cancel_delete, width=85).pack(side="left")
-        self.wrap_labels(self.delete_panel)
+        wrap_labels(self.delete_panel, app)
         self.delete_panel.grid_remove()
 
         self.query = ctk.StringVar()
@@ -70,7 +66,7 @@ class SubjectPage(ctk.CTkFrame):
         search_panel.grid(row=3, column=0, sticky="ew", pady=(0,16))
         search_panel.grid_columnconfigure(0, weight=1)
         app.label(search_panel, tr(app, "Search subjects…"), 12, "secondary").grid(row=0,column=0,sticky="w",padx=18,pady=(12,4))
-        self.search = ctk.CTkEntry(search_panel, height=38, textvariable=self.query, font=app.font(), placeholder_text=tr(self.app, 'Search subjects…'), placeholder_text_color=C["secondary"])
+        self.search = ui_kit.search_entry(app, search_panel, self.query)
         self.search.grid(row=1, column=0, sticky="ew", padx=18, pady=(0,16))
         self.query.trace_add("write", lambda *_: self.render())
         self.status = app.label(self, "", 12, "secondary", wraplength=650)
@@ -79,16 +75,6 @@ class SubjectPage(ctk.CTkFrame):
         self.cards.grid(row=5, column=0, sticky="ew")
         self.bind("<Configure>", self._resize)
         self.render()
-
-    def wrap_labels(self, parent):
-        labels = [w for w in parent.winfo_children() if isinstance(w, ctk.CTkLabel)]
-        for label in labels:
-            label.configure(justify="left", wraplength=500)
-        def resize(event):
-            width = max(200, self.app.scroll.logical_pixels(event.width) - 36)
-            for label in labels:
-                label.configure(wraplength=width)
-        parent.bind("<Configure>", resize, add="+")
 
     def _resize(self, event):
         # Geometry only: resizing must not query SQLite or recreate editing state.
@@ -203,7 +189,7 @@ class SubjectPage(ctk.CTkFrame):
             empty.grid(row=0,column=0,columnspan=2,sticky="ew")
             empty.grid_columnconfigure(0,weight=1)
             self.app.label(empty,tr(self.app,message),14,"secondary").grid(row=0,column=0,sticky="ew",padx=18,pady=20)
-            self.wrap_labels(empty)
+            wrap_labels(empty, self.app)
             return
         for i, subject in enumerate(visible):
             card = self.app.frame(self.cards, card=True)
@@ -223,5 +209,5 @@ class SubjectPage(ctk.CTkFrame):
                                    ("Edit", lambda sid=subject["id"]: self.show_form(sid)),
                                    ("Delete", lambda sid=subject["id"]: self.ask_delete(sid))]):
                 self.app.button(actions, tr(self.app,text), callback, width=100, primary=text == "Questions").grid(row=index//2,column=index%2,sticky="ew",padx=(0,8),pady=(0,8))
-            self.wrap_labels(card)
+            wrap_labels(card, self.app)
         self.layout_cards()
