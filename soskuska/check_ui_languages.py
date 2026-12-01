@@ -50,6 +50,20 @@ def dashboard_layout(app, scale):
     for widget in (app.start_button, app.subject_picker, app.search, app.manage_subjects_button):
         app.scroll.scroll_to_widget(widget)
         visible(widget)
+    # Compact focus room: picker and Start share a row without overlapping, the
+    # side-by-side checklist and the clock caption stay inside their containers.
+    assert app.focus_layout, 'compact window should still use the horizontal focus room'
+    picker, start = app.subject_picker, app.start_button
+    assert abs(picker.winfo_rooty() - start.winfo_rooty()) <= 2 * scale, (picker.winfo_rooty(), start.winfo_rooty())
+    assert picker.winfo_rootx() + picker.winfo_width() <= start.winfo_rootx()
+    assert start.winfo_rootx() + start.winfo_width() <= app.focus_controller.winfo_rootx() + app.focus_controller.winfo_width()
+    controller = app.focus_controller
+    for check in app.checklist.winfo_children():
+        assert check.winfo_rootx() + check.winfo_width() <= controller.winfo_rootx() + controller.winfo_width() + 1, check.cget('text')
+    clock, caption = app.focus_clock, app.focus_clock.caption_label
+    assert caption.winfo_rooty() + caption.winfo_height() <= clock.winfo_rooty() + clock.winfo_height()
+    assert caption.winfo_width() <= clock.winfo_width()
+    assert caption.winfo_rooty() >= clock.time_label.winfo_rooty() + clock.time_label.winfo_height() - 4 * scale
     card = next(card for name, card in app.subject_cards if name == long_name)
     title = next(w for w in card.winfo_children() if isinstance(w,ctk.CTkLabel) and w.cget('text') == long_name)
     assert title.cget('wraplength') <= card.winfo_width() / scale - 30

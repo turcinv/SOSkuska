@@ -85,7 +85,7 @@ class PracticePage(ctk.CTkFrame):
             self.history_date_entries.append(entry)
         actions = app.frame(filters)
         actions.grid(row=6, column=0, sticky="w", padx=16, pady=(0, 14))
-        self.history_apply = app.button(actions, tr(self.app, 'Apply filters'), self.apply_history, primary=True, width=135)
+        self.history_apply = app.button(actions, tr(self.app, 'Apply filters'), self.apply_history, width=135)
         self.history_apply.pack(side="left", padx=(0, 8))
         self.history_reset = app.button(actions, tr(self.app, 'Reset filters'), self.reset_history, width=135)
         self.history_reset.pack(side="left")
@@ -251,6 +251,8 @@ class PracticePage(ctk.CTkFrame):
                 self.active_panel.grid()
             else:
                 self.active_panel.grid_remove()
+            # Resume test leads while an unfinished test blocks Start test.
+            ui_kit.set_emphasis(self.app, self.start_button, not active)
             self.run.grid_remove()
             self.results.grid_remove()
             self.cancel_action()

@@ -121,6 +121,9 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.save_button.configure(text=tr(self.app, 'Save {v0} selected', v0=selected),
                                    state='normal' if rows and selected and not busy else 'disabled')
         self.discard_button.configure(state='normal' if rows and not busy else 'disabled')
+        # One main action at a time: Generate until there are drafts, then Save selected.
+        ui_kit.set_emphasis(self.app, self.generate_button, not rows)
+        ui_kit.set_emphasis(self.app, self.save_button, bool(rows))
 
     def show_errors(self, lines):
         self.errors.configure(state='normal'); self.errors.delete('1.0', 'end')

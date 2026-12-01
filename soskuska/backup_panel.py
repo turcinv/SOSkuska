@@ -37,7 +37,7 @@ class BackupPanel(ctk.CTkFrame):
         self.status.grid(row=1, column=0, sticky='ew', pady=(0, 12))
         actions = app.frame(body)
         actions.grid(row=2, column=0, sticky='w')
-        self.create_button = app.button(actions, tr(self.app, 'Create backup'), self.create, primary=True, width=135)
+        self.create_button = app.button(actions, tr(self.app, 'Create backup'), self.create, width=135)
         self.create_button.pack(side='left', padx=(0, 8))
         self.restore_button = app.button(actions, tr(self.app, 'Choose backup…'), self.choose, width=145)
         self.restore_button.pack(side='left')

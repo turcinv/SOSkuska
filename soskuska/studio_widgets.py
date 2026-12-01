@@ -120,7 +120,7 @@ def cat_avatar(size=46):
 SCENE_SIZE=(360,150)
 
 
-def study_scene(fade):
+def study_scene(fade,size=SCENE_SIZE):
     """Night-window scene with a sitting cat, fading on the left into ``fade``.
 
     ``fade`` is a paired (Light, Dark) theme role so the image blends into the
@@ -173,7 +173,7 @@ def study_scene(fade):
         base=Image.new('RGBA',(W,H),(*_rgb(C[fade][mode]),255))
         image.putalpha(alpha)
         variants.append(Image.alpha_composite(base,image).convert('RGB'))
-    return ctk.CTkImage(light_image=variants[0],dark_image=variants[1],size=SCENE_SIZE)
+    return ctk.CTkImage(light_image=variants[0],dark_image=variants[1],size=size)
 
 
 def sidebar_decor():
@@ -194,17 +194,20 @@ def sidebar_decor():
 
 
 class FocusClock(ctk.CTkFrame):
-    def __init__(self,parent,app):
-        super().__init__(parent,fg_color='transparent',width=248,height=248)
+    def __init__(self,parent,app,size=248):
+        super().__init__(parent,fg_color='transparent',width=size,height=size)
         self.app=app
+        self.size=size
         self.grid_propagate(False)
-        self.face=ctk.CTkLabel(self,text='',width=248,height=248)
+        self.face=ctk.CTkLabel(self,text='',width=size,height=size)
         self.face.grid(row=0,column=0)
         family='Menlo' if app.tk.call('tk','windowingsystem')=='aqua' else 'Consolas' if app.tk.call('tk','windowingsystem')=='win32' else 'DejaVu Sans Mono'
-        self.time_label=ctk.CTkLabel(self,text='',font=ctk.CTkFont(family=family,size=48),text_color=C['focus_text'])
+        self.time_label=ctk.CTkLabel(self,text='',font=ctk.CTkFont(family=family,size=round(48*size/248)),text_color=C['focus_text'])
         self.time_label.place(relx=.5,rely=.45,anchor='center')
-        self.caption_label=app.label(self,'',12,'focus_secondary',wraplength=190,justify='center')
-        self.caption_label.place(relx=.5,rely=.62,anchor='center')
+        small=size<200
+        self.caption_label=app.label(self,'',11 if small else 12,'focus_secondary',wraplength=round(190*size/248)+(12 if small else 0),justify='center')
+        # Two-line translated captions need more room below the time in the small clock.
+        self.caption_label.place(relx=.5,rely=.66 if small else .62,anchor='center')
         self.percent=None
 
     def set(self,remaining,total,caption):
@@ -228,7 +231,7 @@ class FocusClock(ctk.CTkFrame):
                 draw.line([(372+inner*math.cos(a),372+inner*math.sin(a)),
                            (372+outer*math.cos(a),372+outer*math.sin(a))],fill=tick,width=3)
             variants.append(image)
-        self.image=ctk.CTkImage(light_image=variants[0],dark_image=variants[1],size=(248,248))
+        self.image=ctk.CTkImage(light_image=variants[0],dark_image=variants[1],size=(self.size,self.size))
         self.face.configure(image=self.image)
 
 
