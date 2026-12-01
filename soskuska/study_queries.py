@@ -20,7 +20,7 @@ import hashlib
 import hmac
 import json
 import os
-import unicodedata
+import text_search
 from contextlib import contextmanager
 from datetime import date
 
@@ -166,7 +166,7 @@ def _version(question):
 
 
 def _fold(text):
-    return unicodedata.normalize("NFKC", text).casefold()
+    return text_search.fold(text)
 
 
 def find_questions(store, subject_id, *, query="", topic_id="all", difficulty=None, limit=20,

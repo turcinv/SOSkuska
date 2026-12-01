@@ -819,5 +819,9 @@
   "← Back to {v0}": "← Späť: {v0}",
   "Opening Help closed the CSV import preview and the chosen backup. Nothing was imported or restored; choose the files again when you go back.": "Otvorením Pomocníka sa zatvoril náhľad importu CSV aj vybraná záloha. Nič sa neimportovalo ani neobnovilo; po návrate súbory vyberte znova.",
   "Opening Help closed the CSV import preview. Nothing was imported; choose the file again when you go back.": "Otvorením Pomocníka sa zatvoril náhľad importu CSV. Nič sa neimportovalo; po návrate súbor vyberte znova.",
-  "Opening Help cancelled the chosen backup. Nothing was restored; choose it again in Settings.": "Otvorením Pomocníka sa zrušila vybraná záloha. Nič sa neobnovilo; vyberte ju znova v Nastaveniach."
+  "Opening Help cancelled the chosen backup. Nothing was restored; choose it again in Settings.": "Otvorením Pomocníka sa zrušila vybraná záloha. Nič sa neobnovilo; vyberte ju znova v Nastaveniach.",
+  "{v0} matching cards": "Zodpovedajúcich kartičiek: {v0}",
+  "{v0} cards due. Each study session reviews up to 100 of them.": "Splatných kartičiek: {v0}. Jedno štúdium ich prejde najviac 100.",
+  "This test was finished in another window. Its saved result is shown.": "Tento test bol dokončený v inom okne. Zobrazuje sa jeho uložený výsledok.",
+  "This test was finished in another window, but its result could not be loaded. Open Practice Tests again to view it.": "Tento test bol dokončený v inom okne, ale jeho výsledok sa nepodarilo načítať. Otvorte znova Cvičné testy a zobrazte si ho."
 }

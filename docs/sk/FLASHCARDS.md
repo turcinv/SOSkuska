@@ -8,7 +8,7 @@ Opakovanie kartičiek teraz oddeľuje otázku a odhalenú odpoveď do čítacíc
 
 V bočnej ponuke otvor **Flashcards**. New deck vytvorí balíček pre existujúci predmet; názov musí byť jedinečný medzi všetkými balíčkami. Predmet balíčka sa potom nemení, názov a popis áno. Open deck umožní pridať a upravovať kartičky. Predná strana má 1–2000 znakov, zadná 1–4000; Search hľadá v oboch stranách. Zoznam zobrazuje najviac 100 výsledkov, ďalšie nájdeš užším hľadaním.
 
-**Study due** otvorí najviac 100 práve splatných kartičiek, od najstaršieho termínu. Najprv sa zobrazí predná strana. Reveal answer ukáže odpoveď a sprístupní Again / Hard / Good / Easy. Hodnotenie je vlastné posúdenie vybavenia odpovede, nie meranie správnosti alebo zvládnutia učiva. Po každom hodnotení sa súčasne uloží historický záznam a ďalší termín. Neohodnotená kartička zostane splatná; po reštarte môžeš začať ďalšiu dávku. Refresh obnoví počty a splatnosť; zoznam sa na pozadí sám neprestavuje.
+Zoznam balíčkov, otvorený balíček aj jeho tlačidlo **Study due** ukazujú rovnaký celkový počet splatných kartičiek. **Study due** ich v jednom štúdiu otvorí najviac 100, od najstaršieho termínu. Najprv sa zobrazí predná strana. Reveal answer ukáže odpoveď a sprístupní Again / Hard / Good / Easy. Hodnotenie je vlastné posúdenie vybavenia odpovede, nie meranie správnosti alebo zvládnutia učiva. Po každom hodnotení sa súčasne uloží historický záznam a ďalší termín. Neohodnotená kartička zostane splatná; po reštarte môžeš začať ďalšiu dávku. Refresh obnoví počty a splatnosť; zoznam sa na pozadí sám neprestavuje.
 
 ## Pravidlá termínov
 

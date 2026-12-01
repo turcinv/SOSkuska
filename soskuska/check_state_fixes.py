@@ -256,12 +256,40 @@ def run_check(path):
         assert page.active_id is None and not page.finishing
         assert app.store.practice_attempt(aid)["status"] == "completed"
 
+    def completed_elsewhere():
+        page = app.practice_page
+        for action in ("answer", "move", "discard", "reload"):
+            app.navigate("Practice Tests")
+            page.start_button.invoke()
+            aid = page.active_id
+            assert aid is not None, action
+            other = Store(path)
+            try:
+                other.complete_practice(aid)  # Another window submits the test.
+            finally:
+                other.close()
+            if action == "answer":
+                page.click_answer(2)
+            elif action == "move":
+                page.move(1)
+            elif action == "discard":
+                page.ask_action("discard")
+                page.confirm_action()
+            else:
+                app.navigate("Dashboard")
+                app.navigate("Practice Tests")
+            assert page.active_id is None and page.results.grid_info(), action
+            assert not page.run.grid_info(), action
+            assert "another window" in page.status.cget("text"), (action, page.status.cget("text"))
+            assert app.store.practice_attempt(aid)["status"] == "completed", action
+
     def initial():
         sid = deck_draft()
         main_review_findings(sid)
         question_conflict(sid)
         expired_discard(sid)
         missing_practice(sid)
+        completed_elsewhere()
         app.close()
 
     def guarded():

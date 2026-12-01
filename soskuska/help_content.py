@@ -1,9 +1,9 @@
 """Offline in-app help: bundled topic files, validation and search. No Tk, I/O beyond the bundle."""
 import json
 import re
-import unicodedata
 from pathlib import Path
 
+import text_search
 from localization import LANGUAGE_CODES
 
 BLOCK_KINDS = ('heading', 'text', 'steps', 'bullets')
@@ -92,8 +92,7 @@ def labels(text):
 
 def fold(text):
     """Case- and accent-insensitive search key: 'Nastavení' matches 'nastaveni'."""
-    decomposed = unicodedata.normalize('NFKD', text.replace('**', '').casefold())
-    return ''.join(c for c in decomposed if not unicodedata.combining(c))
+    return text_search.fold(text.replace('**', ''))
 
 
 def topic_text(topic):

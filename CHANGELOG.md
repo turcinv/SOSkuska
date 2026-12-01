@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- Fixes: cancelling a question or topic deletion keeps the open editor and its draft; the deck view, its Study due button and the deck list show the same uncapped card and due counts (a study session still reviews up to 100 cards); search everywhere ignores accents and case, so "cesky" finds "Český" (subjects, questions, flashcards and the MCP server, as Help already did); a practice test submitted in another window now shows its saved result instead of an error. Schema remains 10.
+
 ## 0.32.0 — 2026-11-27
 
 - In-app Help: a **?** button beside Settings in the sidebar and F1 (Cmd+? on a Mac) open offline guides to every page in English, Czech, Slovak or Russian. Help opens on the topic for the page in use, has accent-insensitive search (Ctrl/Cmd+K, Esc) and links to the page it describes. It is built on first use, reads only bundled files and never writes data. [Guide](docs/IN_APP_HELP.md). Schema remains 10.

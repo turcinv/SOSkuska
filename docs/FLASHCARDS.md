@@ -8,7 +8,7 @@ Flashcard review now separates the prompt and revealed answer into reading surfa
 
 Open **Flashcards** in the sidebar. New deck creates a deck for an existing subject; deck names are globally unique. A deck's subject cannot later change, but its name and description can. Open deck lets you add/edit cards. Front: 1–2,000 characters; back: 1–4,000. Search checks both sides. Lists show up to 100 matches; narrow your search for others.
 
-**Study due** opens at most 100 currently due cards, oldest first. Reveal answer shows the back and enables Again / Hard / Good / Easy. Ratings are your own assessment of recall, not measured accuracy or mastery. Each rating saves a history snapshot and next due date together. Unrated cards stay due; after restart, start another batch. Refresh reloads counts and due status; lists do not rebuild in the background.
+The deck list, the open deck and its **Study due** button show the same total of due cards. **Study due** opens at most 100 of them per session, oldest first. Reveal answer shows the back and enables Again / Hard / Good / Easy. Ratings are your own assessment of recall, not measured accuracy or mastery. Each rating saves a history snapshot and next due date together. Unrated cards stay due; after restart, start another batch. Refresh reloads counts and due status; lists do not rebuild in the background.
 
 ## Scheduling rules
 

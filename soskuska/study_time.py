@@ -19,6 +19,11 @@ def utc_key(value):
     return wall - offset_us
 
 
+def is_due(due_at, now):
+    """The same comparison the SQL due queries use (study_utc_key(due_at) <= now)."""
+    return utc_key(due_at) <= utc_key(now.isoformat())
+
+
 def local_day(value):
     if value is None:
         return None
