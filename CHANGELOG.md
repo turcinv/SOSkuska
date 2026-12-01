@@ -7,6 +7,7 @@
 - Fixes: cancelling a question or topic deletion keeps the open editor and its draft; the deck view, its Study due button and the deck list show the same uncapped card and due counts (a study session still reviews up to 100 cards); search everywhere ignores accents and case, so "cesky" finds "Český" (subjects, questions, flashcards and the MCP server, as Help already did); a practice test submitted in another window now shows its saved result instead of an error. Schema remains 10.
 - Consistent page layout: every page now opens with the same header card (title, status line, actions), and forms use shared fields, bordered text boxes, drop-downs and red confirmation buttons for deletions and restore. Colours, behaviour and saved data are unchanged.
 - Dashboard: a more compact focus room (smaller clock and scene, subject picker and Start Studying on one row in wider windows, checklist items side by side), so your subjects appear higher. Each screen highlights only its main action, for example Start Studying on the Dashboard, Resume test while a test is unfinished, and Study due on decks with due cards; other buttons use the outlined style. The Subjects summary tile is now translated.
+- What to study today: the Dashboard suggests up to three things, each with its reason and an Open button: the deck with most due flashcards, the mistakes in your last test and preparation for your nearest exam (first when it is three days away or less). It only reads your saved data. [In-app Help](docs/IN_APP_HELP.md) describes it.
 
 ## 0.32.0 — 2026-11-27
 

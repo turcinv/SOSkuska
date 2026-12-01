@@ -16,6 +16,7 @@ class PracticePage(ctk.CTkFrame):
         super().__init__(parent, fg_color="transparent", corner_radius=0)
         self.app = app
         self.active_id = None
+        self.load_ok = True
         self.attempt = None
         self.items = []
         self.finishing = False
@@ -208,6 +209,7 @@ class PracticePage(ctk.CTkFrame):
 
     def load(self):
         """Show the active test or setup; return False when the read failed."""
+        self.load_ok = True
         if self.finishing and self.active_id is not None:
             self.finish()
             return True
@@ -223,6 +225,7 @@ class PracticePage(ctk.CTkFrame):
                 self.show_config()
             return True
         except (ValueError, sqlite3.Error) as exc:
+            self.load_ok = False
             self.error(exc)
             return False
 
@@ -366,6 +369,16 @@ class PracticePage(ctk.CTkFrame):
             self.load_attempt(self.app.store.practice_attempt(aid))
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
+
+    def prepare_for(self, subject_id):
+        """Select a subject in the setup (from the Dashboard's exam suggestion)."""
+        if self.active_id is not None:
+            return  # The unfinished test is shown first; it must be resumed or discarded.
+        name = next((n for n, i in self.subject_ids.items() if i == subject_id), None)
+        if name is not None:
+            self.subject.set(name)
+            self.subject_changed()
+            self.status.configure(text=tr(self.app, 'Choose the number of questions and start a test for {v0}.', v0=name))
 
     def resume(self):
         self.load()

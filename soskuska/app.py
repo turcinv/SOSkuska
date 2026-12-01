@@ -39,6 +39,7 @@ from studio_widgets import (FocusClock, MonthAgenda, MONTHS, nav_icon, paw_icon,
                             cat_avatar, study_scene, sidebar_decor)
 from panel_layout import wrap_labels
 from text_search import matches
+from study_today import plan as study_plan
 from branding import sidebar_logo, install_window_icon
 from ai_generation_panel import generation_busy, refresh_generator_destinations, shutdown_generators
 
@@ -274,7 +275,7 @@ class Dashboard(ctk.CTk):
         self.columns.grid_columnconfigure(0,weight=1)
         self.main=self.frame(self.columns);self.main.grid_columnconfigure(0,weight=1)
         self.rail=self.frame(self.columns);self.rail.grid_columnconfigure(0,weight=1)
-        self.build_focus();self.build_subjects();self.build_rail()
+        self.build_focus();self.build_today();self.build_subjects();self.build_rail()
         self.notice=self.label(self.content,tr(self,'Your subjects and study time are stored on this device.'),11,'secondary',wraplength=650)
         self.notice.grid(row=3,column=0,sticky='ew',pady=(20,0))
 
@@ -365,10 +366,109 @@ class Dashboard(ctk.CTk):
         self.focus_layout=None
         for parent in (hero_copy,focus,self.timer_frame,self.recovery_panel):wrap_labels(parent,self,inset=0)
 
+    def build_today(self):
+        """"What to study today": up to three suggestions under the focus room (study_today.py)."""
+        self.today_panel=self.frame(self.main,card=True)
+        self.today_panel.grid(row=1,column=0,sticky='ew',pady=(20,0))
+        self.today_panel.grid_columnconfigure(0,weight=1)
+        self.today_title=self.label(self.today_panel,tr(self,'What to study today'),16,bold=True)
+        self.today_title.grid(row=0,column=0,sticky='w',padx=18,pady=(14,8))
+        self.today_items=self.frame(self.today_panel)
+        self.today_items.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,16))
+        self.today_cards=[];self.today_labels=[];self.today_buttons=[];self.today_columns=None
+        # One binding on the persistent container; item cards are rebuilt on refresh.
+        self.today_items.bind('<Configure>',lambda _event:self.layout_today(),add='+')
+
+    def refresh_today(self):
+        items=study_plan(self.store.study_today())  # Read first: a failed read keeps the old panel.
+        for card in self.today_cards:card.destroy()
+        self.today_cards=[];self.today_labels=[];self.today_buttons=[];self.today_columns=None
+        self.today_entries=items
+        if not items:
+            card=self.frame(self.today_items)
+            label=self.label(card,tr(self,'Nothing is due right now. Add questions, cards or an exam date to get suggestions here.'),12,'secondary')
+            label.grid(row=0,column=0,sticky='ew');card.grid_columnconfigure(0,weight=1)
+            self.today_cards.append(card);self.today_labels.append(label)
+        for item in items:
+            title,reason,action=self.today_text(item)
+            card=ctk.CTkFrame(self.today_items,fg_color=C['bg'],corner_radius=14)
+            card.grid_columnconfigure(0,weight=1)
+            heading=self.label(card,title,14,bold=True);heading.grid(row=0,column=0,sticky='ew',padx=14,pady=(12,2))
+            detail=self.label(card,reason,12,'secondary');detail.grid(row=1,column=0,sticky='ew',padx=14,pady=(0,10))
+            button=self.button(card,action,lambda item=item:self.open_today(item),width=120)
+            button.grid(row=2,column=0,sticky='w',padx=14,pady=(0,14))
+            self.today_cards.append(card);self.today_labels+= [heading,detail];self.today_buttons.append(button)
+        self.layout_today()
+
+    def today_text(self,item):
+        """Title, reason and button text for one suggestion."""
+        kind=item['kind']
+        if kind=='cards':
+            reason=(tr(self,'1 card due in {v0}',v0=item['deck']) if item['due']==1
+                    else tr(self,'{v0} cards due in {v1}',v0=item['due'],v1=item['deck']))
+            if item['decks']>1:
+                reason+='\n'+tr(self,'{v0} cards due across {v1} decks',v0=item['total_due'],v1=item['decks'])
+            return tr(self,'Review flashcards'),reason,tr(self,'Study now')
+        if kind=='mistakes':
+            reason=(tr(self,'{v0}: the only question was wrong or unanswered',v0=item['subject']) if item['total']==1
+                    else tr(self,'{v0}: {v1} of {v2} questions wrong or unanswered',v0=item['subject'],v1=item['missed'],v2=item['total']))
+            return tr(self,'Go over your last test'),reason,tr(self,'Review mistakes')
+        days=item['days']
+        when=(tr(self,'{v0} exam today',v0=item['subject']) if days==0 else tr(self,'{v0} exam tomorrow',v0=item['subject'])
+              if days==1 else tr(self,'{v0} exam in {v1} days',v0=item['subject'],v1=days))
+        material=tr(self,'Questions: {v0} · cards: {v1} ({v2} due)',v0=item['questions'],v1=item['cards'],v2=item['due'])
+        return tr(self,'Prepare for your exam'),when+'\n'+material,tr(self,'Practise' if item['questions'] else 'Add questions')
+
+    def layout_today(self):
+        """Regrid only when the column count changes; wrap from the shared container width."""
+        cards=self.today_cards
+        if not cards:return
+        width=self.scroll.logical_pixels(self.today_items.winfo_width())
+        columns=min(len(cards),3) if width>=600 else 1
+        if columns!=self.today_columns:
+            self.today_columns=columns
+            for col in range(3):
+                self.today_items.grid_columnconfigure(col,weight=1 if col<columns else 0,uniform='today' if col<columns else '')
+            for index,card in enumerate(cards):
+                col=index%columns
+                card.grid(row=index//columns,column=col,sticky='nsew',padx=(0,12) if columns>1 and col<columns-1 else 0,
+                          pady=(0,0) if columns>1 else (0,10))
+        wrap=max(140,int(width/columns)-(12 if columns>1 else 0)-32)
+        for label in self.today_labels:
+            if label.cget('wraplength')!=wrap:label.configure(wraplength=wrap)
+
+    def open_today(self,item):
+        kind=item['kind']
+        if kind=='exam' and not item['questions']:
+            self.open_question_bank(item['subject_id'])  # Nothing to practise yet: add questions.
+            return
+        if kind=='cards':
+            self.navigate('Flashcards')
+            page=self.flashcard_page
+            if self.current_page!='Flashcards':return
+            generator=page._generator
+            # Reviewing clears the deck view; never discard a form or unsaved/running AI drafts.
+            if page.view in ('deck_form','card_form') or (generator is not None and (generator.busy or generator.preview)):
+                page.status.configure(text=tr(self,'Save or cancel the current draft before studying.'))
+                return
+            page.start_review(item['deck_id'])
+            return
+        self.navigate('Practice Tests')
+        practice=self.practice_page
+        if self.current_page!='Practice Tests' or not practice.load_ok:
+            return  # Navigation was refused, or the page's read failed and already says so.
+        if practice.active_id is not None:
+            # The unfinished test stays in front, as on any visit to Practice Tests.
+            practice.status.configure(text=tr(self,'Your unfinished test is shown first. Finish or discard it, then open the suggestion again.'))
+        elif kind=='mistakes':
+            practice.view_result(item['attempt_id'])
+        else:
+            practice.prepare_for(item['subject_id'])
+
     def build_subjects(self):
         self.subject_header=self.frame(self.main)
         header=self.subject_header
-        header.grid(row=1,column=0,sticky='ew',pady=(24,14));header.grid_columnconfigure(0,weight=1)
+        header.grid(row=2,column=0,sticky='ew',pady=(24,14));header.grid_columnconfigure(0,weight=1)
         self.subject_heading=self.label(header,tr(self,'My subjects'),20,bold=True)
         self.subject_heading.grid(row=0,column=0,rowspan=2,sticky='w')
         self.subject_search_label=self.label(header,tr(self,'Search subjects…'),10,'secondary')
@@ -379,7 +479,7 @@ class Dashboard(ctk.CTk):
         self.search.grid(row=1,column=1,padx=(12,10))
         self.manage_subjects_button=self.button(header,tr(self,'Manage subjects'),lambda:self.navigate('My Subjects'),width=140)
         self.manage_subjects_button.grid(row=0,column=2,rowspan=2)
-        self.subject_grid=self.frame(self.main);self.subject_grid.grid(row=2,column=0,sticky='ew')
+        self.subject_grid=self.frame(self.main);self.subject_grid.grid(row=3,column=0,sticky='ew')
         self.subject_grid.grid_columnconfigure((0,1),weight=1,uniform='subject')
         self.subject_cards=[]
         self.add_subject_card=None
@@ -721,6 +821,7 @@ class Dashboard(ctk.CTk):
         self.update_metrics()
         self.filter_subjects()
         self.refresh_rail()
+        self.refresh_today()
         if hasattr(self, "subject_page"):
             self.subject_page.render()
 

@@ -972,6 +972,35 @@ class Store(FocusStoreMixin):
         return [dict(row) for row in self.db.execute("""SELECT id,name,exam_date FROM subjects
             WHERE exam_date>=? ORDER BY exam_date,name_key LIMIT ?""", (date.today().isoformat(), limit))]
 
+    def study_today(self, *, today=None):
+        """Data for the Dashboard's "What to study today" panel, read in one snapshot.
+
+        Due decks (most due first), the latest completed test with its missed
+        (wrong or unanswered) count, and the nearest upcoming exam with its
+        subject's question, card and due-card counts. Reads only.
+        """
+        today = today or date.today()
+        now = utc_key(utc_now().isoformat())
+        with self.db:
+            self.db.execute('BEGIN')
+            decks = [dict(row) for row in self.db.execute("""SELECT d.id,d.name,
+                (SELECT COUNT(*) FROM flashcards WHERE deck_id=d.id AND study_utc_key(due_at)<=?) AS due_count
+                FROM decks d ORDER BY due_count DESC,d.name_key,d.id""", (now,))]
+            last = self.db.execute("""SELECT a.id,a.subject_name,a.completed_at,a.question_count,
+                (SELECT COUNT(*) FROM practice_items WHERE attempt_id=a.id
+                    AND (selected_option IS NULL OR selected_option<>correct_option)) AS missed
+                FROM practice_attempts a WHERE a.status='completed'
+                ORDER BY study_utc_key(a.completed_at) DESC,a.id DESC LIMIT 1""").fetchone()
+            exam = self.db.execute("""SELECT s.id,s.name,s.exam_date,
+                (SELECT COUNT(*) FROM questions WHERE subject_id=s.id) AS question_count,
+                (SELECT COUNT(*) FROM flashcards f JOIN decks d ON d.id=f.deck_id WHERE d.subject_id=s.id) AS card_count,
+                (SELECT COUNT(*) FROM flashcards f JOIN decks d ON d.id=f.deck_id
+                    WHERE d.subject_id=s.id AND study_utc_key(f.due_at)<=?) AS due_count
+                FROM subjects s WHERE s.exam_date>=? ORDER BY s.exam_date,s.name_key LIMIT 1""",
+                (now, today.isoformat())).fetchone()
+        return dict(today=today.isoformat(), due_decks=[d for d in decks if d["due_count"]],
+                    last_test=dict(last) if last else None, exam=dict(exam) if exam else None)
+
     def recent_sessions(self, limit=5):
         return [dict(row) for row in self.db.execute("""SELECT id,day,seconds,subject_id,subject_name
             FROM sessions WHERE seconds>0 ORDER BY id DESC LIMIT ?""", (limit,))]
