@@ -50,3 +50,29 @@ This is one model, one run per case (plus a 12-reply language repeat). It is evi
 - Pedagogical quality judged by a teacher or student.
 
 Re-run with `python tools/evaluate_ai.py --model <name> --output <folder>` and compare.
+
+## v0.33 · Tutor prompts (1 December 2026)
+
+Same model (`qwen3:4b-instruct-2507-q4_K_M`), Ollama on the same Mac, the evaluator's built-in notes and questions. Raw replies: [baseline on v0.32.0](eval-3-v0.33-baseline.json) · [after the Tutor change](eval-4-v0.33-tutor.json).
+
+| Study mode · question | v0.32.0 | v0.33 Tutor |
+| --- | --- | --- |
+| Explain answer · glycolysis (en) | 2,264 characters, 44 lines | 542 characters |
+| Explain simply · glycolysis (en) | 1,579 | 658, five steps and an everyday example |
+| Give me a hint · glycolysis (en) | 221, no leak | 124, no leak |
+| Quiz me · glycolysis (en) | new question | new question about pyruvate |
+| Explain answer · derivative (cs) | 2,025, 58 lines | 149, in Czech |
+| Explain simply · derivative (cs) | 1,615 | 389, in Czech |
+| Give me a hint · derivative (cs) | 143 | 112, recalls the power rule |
+| Quiz me · derivative (cs) | x⁵ question | x⁵ question |
+
+Explain answer's own prompt is unchanged; it is shorter because of the new system prompt. Drafting from notes was unaffected (54/54 valid drafts in both runs).
+
+What the tuning showed (six repeats per case, plus two repeats of every mode):
+
+- The first Quiz me wording repeated the original English question once in six runs (0/6 on v0.32.0). Asking for "a different detail ... its answer must not be a choice above" gave 6/6 new questions.
+- Conditional hint and quiz rules in the system prompt leaked into Explain answer ("Hint (next step)" sections) until they were scoped with "Only if the student asks…".
+- "Write … in the reply language" or "all in the reply language" made a Czech hint come back in English, because the latest message is the English instruction text. Naming the unwanted labels ("Do not add headings or labels such as 'Reasoning', 'Example' or 'Hint'") removed the English labels without that side effect.
+- A 4B model still makes content errors, for example one Czech example claimed the derivative of x² is 2x². Short replies make such errors easier to spot but do not prevent them.
+
+Compare runs with `python tools/compare_ai_eval.py BEFORE.json AFTER.json` (added in the next step).

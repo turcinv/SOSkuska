@@ -36,9 +36,11 @@ class StudyModeTests(unittest.TestCase):
 
     def test_new_modes_request_distinct_study_actions(self):
         instructions = {
-            'Explain simply': ('beginner-friendly', 'short steps', 'one small example'),
-            'Give me a hint': ('one short conceptual hint', 'Do not reveal or name the correct option'),
-            'Quiz me': ('one new follow-up question', 'Wait for the student response', 'not a scored test'),
+            'Explain simply': ('beginner-friendly', 'short steps', 'one small example', 'Be brief', 'at most five'),
+            'Give me a hint': ('one short conceptual hint', 'Do not reveal or name the correct option',
+                               'only the next step', 'wait for the student to ask for the next one'),
+            'Quiz me': ('one new follow-up question', 'Wait for the student response', 'not a scored test',
+                        'exactly one question per reply', 'do not answer it yourself'),
         }
         self.assertEqual(MODES, ('Explain answer', *instructions))
         for mode, phrases in instructions.items():
@@ -72,7 +74,7 @@ class StudyModeTests(unittest.TestCase):
     def test_every_mode_uses_the_tutor_character_limit_without_truncation(self):
         for mode in MODES:
             with self.subTest(mode=mode):
-                item = dict(self.item, prompt='ž' * 1600, option_a='α' * 500,
+                item = dict(self.item, prompt='ž' * 1300, option_a='α' * 500,
                             option_b='β' * 500, option_c='γ' * 500, option_d='δ', explanation='Δ')
                 baseline = build_prompt(self.attempt, item, 8, 1, mode=mode)
                 field = 'option_d' if mode == 'Give me a hint' else 'explanation'

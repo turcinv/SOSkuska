@@ -7,7 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GUI_CHECKS = (
     'check_dashboard.py',
-    'check_studio_layout.py',
+    # Split so each process stays well inside the per-script hang guard on slow runners.
+    ('check_studio_layout.py', '--languages', 'English', 'Czech'),
+    ('check_studio_layout.py', '--languages', 'Slovak', 'Russian'),
     'check_study_today.py',
     'check_focus_recovery.py',
     'check_question_bank.py',
@@ -49,9 +51,10 @@ def main():
         run(['-m', 'pip', 'check'], 60)
         run(['-m', 'compileall', '-q', 'soskuska', 'tests', 'tools'], 60)
         run(['-m', 'unittest', 'discover', '-s', 'tests', '-v'], 120)
-    for script in GUI_CHECKS:
-        print(f'Running {script}', flush=True)
-        run(['-X', 'faulthandler', '-u', str(Path('soskuska') / script)], 60)
+    for check in GUI_CHECKS:
+        script, *extra = (check,) if isinstance(check, str) else check
+        print(f'Running {" ".join([script, *extra])}', flush=True)
+        run(['-X', 'faulthandler', '-u', str(Path('soskuska') / script), *extra], 60)
     print(f'PASS: all {len(GUI_CHECKS)} GUI scripts', flush=True)
 
 

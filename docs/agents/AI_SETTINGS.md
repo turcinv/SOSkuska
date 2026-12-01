@@ -71,3 +71,7 @@ Notes leave the machine only on an explicit Generate, to the saved endpoint/mode
 - Keep the `note_support` flag as an unticked-by-default warning, not a rejection. Calibrate thresholds on saved real replies, not only fixture text.
 
 Non-default study modes must name the Question text's language explicitly. Keep the exact v0.25 Explain answer prompt unchanged. Re-run the evaluation tool after prompt or schema changes and record results.
+
+## Concise Tutor prompts (v0.33)
+
+The Tutor system prompt asks for the direct answer first, a few short steps and one concrete example, hints one step at a time and quizzes one question at a time; `tests/test_tutor.py` pins those phrases. Explain simply, Give me a hint and Quiz me have tighter instructions (pinned in `tests/test_study_modes.py`); Explain answer stays byte-identical to v0.25. Longer instructions reduce the room left for question text under the 4,000-character prompt bound, so keep mode instructions compact (Quiz me is about 400 characters). A real-model check found the first draft of Quiz me repeating the original question; "a different detail ... its answer must not be a choice above" fixed it. Re-run `tools/evaluate_ai.py` after any prompt change and record it in `design/ai-note-generation/EVALUATION.md`.

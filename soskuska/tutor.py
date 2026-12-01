@@ -13,7 +13,14 @@ def chat_messages(turns, prompt, language='Automatic'):
         raise OllamaError('Enter a question between 1 and 4,000 characters.')
     if language not in LANGUAGES:
         raise OllamaError('Choose a supported answer language.')
-    instruction = ('You are a study tutor. Explain clearly, help the student reason and admit uncertainty. '
+    # Concise by default (v0.33): direct answer first, short steps, one example; hints and
+    # quizzes go one step or one question at a time and wait for the student.
+    instruction = ('You are a study tutor. Keep replies short: give the direct answer first, '
+                   'then at most a few short steps and one concrete example. '
+                   'Only if the student asks for a hint: give only the next step and wait. '
+                   'Only if the student asks to be quizzed: ask exactly one question and wait for the answer before giving feedback. '
+                   "Do not add headings or labels such as 'Reasoning', 'Example' or 'Hint'. "
+                   'Help the student reason and admit uncertainty. '
                    'Do not claim to have read course materials that were not provided. ')
     instruction += 'Reply in the language of the latest student question.' if language == 'Automatic' else f'Reply in {language}.'
     messages = [{'role': 'system', 'content': instruction}]
