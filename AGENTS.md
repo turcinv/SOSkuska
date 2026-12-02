@@ -6,8 +6,6 @@ Applies to the whole repository. Product: **SOSkúška**; repository/source/data
 
 Read [@docs/agents/WORKFLOW.md](docs/agents/WORKFLOW.md) before changing files and [@docs/SESSION_LESSONS.md](docs/SESSION_LESSONS.md) at the start of a new session. Before application changes also read [@README.md](README.md), [@docs/CURRENT_ARCHITECTURE.md](docs/CURRENT_ARCHITECTURE.md) and [@docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Use [@docs/PLANNED_ARCHITECTURE.md](docs/PLANNED_ARCHITECTURE.md) to choose future work; implement only the requested scope.
 
-**On branch `fix/review-f52` only:** read [@docs/agents/F52_REVIEW_HANDOFF.md](docs/agents/F52_REVIEW_HANDOFF.md) first. It holds the state, the user's decisions and the plan of the unfinished full review. Remove this paragraph and that file before the branch is merged.
-
 The `@path` references are repository-relative reading instructions. Open the linked files with the available file tools; do not assume an `@` line automatically inserts its contents. Load only the topic files required below. They retain the detailed safeguards previously held here and apply to the relevant work.
 
 | Work being changed or reviewed | Read before editing |
