@@ -1,12 +1,12 @@
 # F52 full review · handoff and plan
 
-Internal working note for the branch `fix/review-f52`, written 2 December 2026 at the end of the first day. **Temporary: fold what is durable into the topic files and delete this file before the branch is merged.** Paths are relative to the repository root. The findings themselves are in [REVIEW_FINDINGS.md](../REVIEW_FINDINGS.md) (section "Full repository review · 2 December 2026").
+Internal working note for the branch `fix/review-f52`, first written and updated on 2 December 2026. **Temporary: fold what is durable into the topic files and delete this file before the branch is merged.** Paths are relative to the repository root. The findings themselves are in [REVIEW_FINDINGS.md](../REVIEW_FINDINGS.md) (section "Full repository review · 2 December 2026").
 
 ## State
 
 - Branch `fix/review-f52`, from `main` at `4a0957a` (v0.33.1, schema 10). Pushed to `origin` on 2 December at the user's request; no pull request has been opened. Check `git status` and `git log` before trusting this note.
-- Commits so far: `cee0359` (findings F52-01 to F52-47 recorded as Open in four languages), `60fce26` (F52-08 and F52-19 fixed, catalogs, tests, record; adds F52-48), then the commit that adds this note.
-- 476 unit tests pass locally on macOS (12 skipped without the optional MCP SDK). **The container suite and the GUI scripts have not been run since the baseline** at `4a0957a` (466 unit tests and 32 GUI script runs, all green).
+- Initial commits: `cee0359` recorded the findings, `60fce26` resolved F52-08 and F52-19 and added F52-48, and `45e75f7` recorded the push. The continuation resolves another 20 findings, including every remaining P2. Find statuses, verification and outstanding items in the four-language review record.
+- The continuation rebuilt the Linux image and verified 487 unit tests with two platform skips. See the review record for the GUI and mutation results.
 - Push, pull request, merge and release each need the user's explicit word.
 
 ## Decisions the user made (2 December 2026)
@@ -24,51 +24,42 @@ Internal working note for the branch `fix/review-f52`, written 2 December 2026 a
 | 0 | Branch, rebuild the test image, baseline in the container and locally | Done |
 | 1 | Nine read-only Opus reviewers, one per unit (Store and domain; backup, restore, locks; imports and helpers; shell and lifecycle; study pages; background panels; AI, network, MCP; presentation and i18n; CI, packaging, tools), plus a scripted documentation check | Done |
 | 2 | Lead re-runs every P1/P2 reproduction, removes duplicates, records findings as Open and commits before any fix | Done (`cee0359`) |
-| 3 | Mutation runs on critical modules in isolated copies, no new dependency | Done; results not yet in the record |
-| 4 | Fixes on this branch, failing test first; all confirmed P2, P3 where small and safe; documentation labels; changelog, safeguards and lessons; one independent re-review of the final diff | Started: 2 of 48 fixed |
-| 5 | Rebuild the image, full container suite, re-run surviving mutants against the new tests, documentation check, honest report of what did and did not run | Not started |
+| 3 | Mutation runs on critical modules in isolated copies, no new dependency | Baseline totals and targeted continuation results are in the review record |
+| 4 | Fixes on this branch, failing test first; all confirmed P2, P3 where small and safe; documentation labels; changelog, safeguards and lessons; one independent re-review of the final diff | 22 of 48 fixed, including all 11 P2. Independent Opus re-review is pending |
+| 5 | Rebuild the image, full container suite, re-run surviving mutants against the new tests, documentation check, honest report of what did and did not run | Checks complete for the continuation batch. Remaining findings and surviving mutations are open |
 
 Rules for the whole run: no native GUI windows (container only; arrange a native macOS run with the user first); never the normal user database; a subagent's report is not proof until the lead has re-run it; stop and ask the user when a fix would change the schema, visible behaviour or the design.
 
-## In progress: F52-07 (a small PDF bypasses the memory cap)
+## F52-07 resolution
 
-Measured before any fix: an 8.5 KB PDF that invokes one 7.9 MB form five times takes the PDF helper to 1.05 GB in 4.9 s.
-
-Facts about the installed pypdf 7.1.1, read from its source or probed (do not rely on memory of older versions):
-
-- `xform_maximum_invocations_per_extraction` (default 5000): at the limit pypdf logs a warning and **silently skips further form content; it does not raise**. Lowering it does not bound memory and would cut honest pages without setting `truncated`. Do not use it as the fix.
-- `page.extract_text(visitor_text=...)` is called after each text flush. On the hostile file that is one call with the form's whole text per invocation, and the chunk sizes add up to the returned text.
-- An exception raised in `visitor_text` propagated out of `extract_text`. One raised in `visitor_operand_before` inside a form was **swallowed** ("Impossible to decode XFormObject", empty result).
-
-Planned fix: in `pdf_text._read`, collect the page text through `visitor_text` and stop the page with a private exception once it has contributed the remaining character budget; keep the collected text and report `stopped='characters'`.
-
-**Check first:** the probe raised on the very first `visitor_text` call, an empty chunk that may be outside the form. Confirm that raising on a non-empty chunk, while pypdf is inside the form, also propagates. If it is swallowed there, stop another way. Then: a failing test with a small hostile PDF (assert the early stop and bounded text; never allocate gigabytes in the suite), the fix, an undo-the-fix check, and the 5 × 7.9 MB measurement again.
+The page reader uses a bounded text visitor and counts XObject draws across nested forms. A private sentinel derived from `BaseException` unwinds pypdf's nested extraction because the form handler catches ordinary exceptions. The helper keeps a prefix when either bound is reached and the UI indicates what was omitted. A normal PDF with one embedded form per page verifies the nonempty visitor path in pypdf 7.1.1 at a lowered test limit. The earlier peak-RSS measurement was not repeated.
 
 ## Remaining fixes, suggested order
 
-- Fast loop (pure Python, unit tests): F52-07, F52-09, F52-11, then F52-16, 17, 18, 20, 22, 25, 26, 33, 35, 36, 41, 45, 48.
-- Slow loop (container; the image holds a copy of the sources, so rebuild after changes): F52-01, F52-02 to F52-06, F52-10, then F52-12, 13, 14, 15, 27 to 32, 38, 39, 40.
-- Documentation and CI: F52-42, 43, 44, 46, 47. Stale labels to search for in all four languages: "Schema remains 8", "Current schema is 9", "Published version is v0.18.1", "targets v0.19.0", "targets v0.18.1".
-- Leave Open with a stated reason unless a small safe fix appears: F52-21, 23, 24 (Windows or hard-link behaviour, never run), F52-34, 37.
+- Fast loop (pure Python and unit tests): F52-20, 22, 25, 26, 35, 36, 45, 48.
+- Slow loop (rebuild the test image first): F52-12, 13, 27, 29, 31, 32, 38, 39, 40.
+- Documentation and CI: F52-42, 43, 44, 47. Check the stale current-version and schema labels listed in F52-47 across all four languages.
+- Windows or hard-link behaviour needs platform evidence for F52-21, 23 and 24. F52-34 and 37 also remain open.
 
 ## Mutation runs
 
 Three Opus agents, each in its own copy of `cee0359`: 106 mutants tried, 74 killed, 31 survived, 1 equivalent. The lead re-ran three survivors on `60fce26` (statistics counting unfinished attempts, lock file deleted on close, model-supplied `correct_option` trusted): all three survive. The agents' runners used `unittest discover`, so their kills are real test failures, not import errors. The 74 kills were not re-run by the lead.
 
+The continuation caught 21 targeted reversals of its fixes. It strengthened three existing tests, then caught the unfinished Statistics attempt, the deleted lease file and the model-supplied answer position with those tests. The other surviving mutations below still need attention.
+
 A check from the first mapping pass was refuted: the invalid-backup tests do not pass for the wrong reason; each subtest is rejected by its own branch.
 
 Tests to add for the survivors:
 
-- **Store and domain:** revision check in `rate_flashcard` (unit level; `check_flashcards.py` already covers it); `expected_revision` in `begin_tutor_turn`; `start_practice_retry` must clear the difficulty (use a source test started with a difficulty); `delete_question` when only the topic or only the correct option changed; Statistics must exclude unfinished attempts (`test_in_progress_and_discarded_attempts_are_not_results` does not guard it; the agent blames a fixed date against the real clock, which the lead has not verified); low value: focus revision check, error type of discard while owning, plain `BEGIN` in `update_question`.
-- **Backup and locks:** wrong `name_key` for subject, topic or deck; completed attempt without `completed_at`; ID sequence behind the highest ID; pending Tutor turn that is not the last; snapshot integrity check; restore row-count and comparison check (masked by the structure check); the deadline never timing out (ties in with F52-20); hard-link checks before and after locking; **the lock file must survive close** (documented rule, no test); two helpers racing (flaky detection); plan file as symlink or hard link; receipt with a relative path or control characters.
-- **Imports and helpers:** byte limit with a BOM; a duplicated header name when all columns are present; the in-file duplicate key must include the topic; empty or two-letter correct option; `front,back,front` header; plain `BEGIN` in `import_questions`; `truncated` after a page or time stop (the app never reads it); a second helper reply; **a model-supplied `correct_option` must be ignored**; notes fence escape for upper-case and spaced tags.
+- **Store and domain:** revision check in `rate_flashcard` (unit level; `check_flashcards.py` already covers it); `expected_revision` in `begin_tutor_turn`; `start_practice_retry` must clear the difficulty (use a source test started with a difficulty); `delete_question` when only the topic or only the correct option changed; low value: focus revision check, error type of discard while owning, plain `BEGIN` in `update_question`.
+- **Backup and locks:** wrong `name_key` for subject, topic or deck; completed attempt without `completed_at`; ID sequence behind the highest ID; pending Tutor turn that is not the last; snapshot integrity check; restore row-count and comparison check (masked by the structure check); the deadline never timing out (ties in with F52-20); hard-link checks before and after locking; two helpers racing (flaky detection); plan file as symlink or hard link; receipt with a relative path or control characters.
+- **Imports and helpers:** byte limit with a BOM; a duplicated header name when all columns are present; the in-file duplicate key must include the topic; empty or two-letter correct option; `front,back,front` header; plain `BEGIN` in `import_questions`; `truncated` after a page or time stop (the app never reads it); a second helper reply; notes fence escape for upper-case and spaced tags.
 
 ## Still owed before hand-over
 
-- Mutation totals and the survivor tests in the Resolution part of the record, in four languages. Consider one more row for tests that guard nothing, including the import trap below.
-- The status of each fixed finding, in all four record files, in the commit that fixes it.
-- Unreleased changelog entries in four languages; new safeguards in the topic files here; a dated lesson in `docs/SESSION_LESSONS.md` and its translations.
-- Image rebuild and the full container suite; one fresh Opus re-review of the final diff that gets the diff and not the lead's conclusions.
+- Work through the open findings above and record each verified fix in all four languages, with a matching changelog entry.
+- Add coverage for the remaining high-value surviving mutations and rebuild the image for the next full run.
+- Get one fresh Opus re-review of the completed diff. The continuation environment had no Opus reviewer available.
 - Never run and to be reported as such: native macOS and Tk 9, Windows, a real Ollama model.
 - Residual of F52-08: a database that already holds a padded exam date from an earlier restore still fails when the Dashboard reads it. Making the reader tolerant was not requested.
 

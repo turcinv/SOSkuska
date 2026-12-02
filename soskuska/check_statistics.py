@@ -78,10 +78,13 @@ def run_check(path, reopen=False):
         assert page.report["start_day"] is None
         old = page.report
         with patch.object(app.store, "statistics", side_effect=sqlite3.OperationalError("locked")):
-            page.refresh_button.invoke()
+            choose("Last 30 days")
         assert page.report is old and "Could not refresh" in page.status.cget("text")
+        assert page.period.get() == "All time"
         page.refresh_button.invoke()
+        assert page.period.get() == page.report["period"] == "Last 30 days"
         assert "Could not refresh" not in page.status.cget("text")
+        choose("All time")
         # Saved snapshots remain after deleting their source content.
         app.store.delete_subject(sid)
         page.refresh_button.invoke()

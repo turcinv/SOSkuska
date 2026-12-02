@@ -2,6 +2,17 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- Ověření zálohy odmítne data zkoušek a počítadla, která by znemožnila čtení nebo další ukládání (F52-08, F52-19).
+- Načítání poznámek z PDF zachová dosud načtený text, když stránka dosáhne limitu čtení (F52-07).
+- Chat a generování návrhů v Ollamě čekají na první bajt až 120 sekund. Potom platí 30 sekund nečinnosti. Odpovědi ukončené kvůli limitu délky zůstanou neúplné (F52-09, F52-33).
+- Chyby záhlaví CSV s otázkami a chyby HTTP od Ollamy se zobrazují v jazyce aplikace (F52-11).
+- Ctrl+K přesune kurzor do vyhledávání a zachová text. Dotčené akce zachovají rozpracované formuláře předmětů, otázek, balíčků a kartiček. Návrhy AI zůstanou k dispozici při práci ve stejném balíčku (F52-01–06).
+- Nabídky témat a předmětů zobrazují uložené názvy doslova. Statistiky při chybě ponechají období zobrazeného přehledu a opakují načtení požadovaného období. Po smazání kartičky lze znovu načíst seznam (F52-10, F52-14–15).
+- Při vytváření témat a otázek se vazby ověřují pod zámkem zápisu. Otevření databáze s aktuálním schématem zámek zápisu nepotřebuje. Historie Tutora řadí konverzace podle skutečného času bez ohledu na časové pásmo (F52-16–18).
+- Tutor umožní opakovat připojení po selhání spuštění pracovní úlohy. Zastavení zahodí i návrhy AI čekající ve frontě. Nástroj pro vyhodnocení porovnává délky možností a Git ignoruje lokální metadata agentů a databáze (F52-28, F52-30, F52-41, F52-46).
+
 ## 0.33.1 — 2026-12-02
 
 - Opravy z revize v0.33 (nezávislá revize z 2. prosince 2026, [záznam](../REVIEW_FINDINGS.md)):

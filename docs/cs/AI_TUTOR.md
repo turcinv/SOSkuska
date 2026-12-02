@@ -22,7 +22,7 @@ Síťový požadavek začíná pouze po Connect nebo Send; spuštění aplikace 
 
 Konverzace se ukládají do místní databáze. Volby spojení lze uložit zvlášť přes [Settings](SETTINGS.md). Limit je 12 dotazů na chat, otázka 4 000 znaků, odpověď 16 000 znaků. Kontext zahrnuje nejvýše šest posledních úplných dvojic, celkem 24 000 znaků; starší obsah model nemusí znát. Text je prostý, bez vykreslování Markdown/LaTeX či připojených materiálů. Nejde o ověřené správné odpovědi ani automatické hodnocení učiva.
 
-Adresa podporuje HTTP/HTTPS bez vložených přihlašovacích údajů, cesty, query a fragmentu. Certifikáty HTTPS se ověřují, přesměrování a systémové HTTP proxy se nepoužívají. Autentizované servery zatím nejsou podporované. Časový limit socketu je 30 sekund, celkový požadavek má pojistku 180 sekund; systémové DNS/připojování může oddálit zastavení. Chyba spojení neznamená jistotu, že Ollama není nainstalovaná.
+Adresa podporuje HTTP/HTTPS bez vložených přihlašovacích údajů, cesty, query a fragmentu. Certifikáty HTTPS se ověřují, přesměrování a systémové HTTP proxy se nepoužívají. Autentizované servery zatím nejsou podporované. Požadavek chatu čeká na první bajt odpovědi až 120 sekund. Potom spojení může být nečinné nejvýše 30 sekund a celý požadavek má limit 180 sekund. Systémové DNS nebo připojování může oddálit zastavení. Chyba spojení neznamená jistotu, že Ollama není nainstalovaná.
 
 
 API: [models](https://docs.ollama.com/api/tags) · [chat](https://docs.ollama.com/api/chat) · [streaming](https://docs.ollama.com/api/streaming).

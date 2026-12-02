@@ -4,6 +4,7 @@ import tempfile
 import time
 import traceback
 from pathlib import Path
+from unittest.mock import patch
 
 import customtkinter as ctk
 from app import Dashboard
@@ -59,6 +60,11 @@ def check(path):
         assert 'credentials' in page.status.cget('text') and page.task is None
         assert page.prompt.get('1.0','end-1c') == 'What is a limit?'
         endpoint(fixture.url)
+        with patch('tutor_page.TutorTask.start', side_effect=RuntimeError('thread unavailable')):
+            page.connect_button.invoke()
+        assert page.task is None and page.connect_button.cget('state') == 'normal'
+        assert page.status.cget('text') == 'Could not start the request.'
+        assert fixture.requests == []
         page.connect_button.invoke()
         wait_for(lambda: page.task is None, connected)
 

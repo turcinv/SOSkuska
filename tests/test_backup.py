@@ -107,8 +107,11 @@ class BackupTests(unittest.TestCase):
         code="import sys;from database_lock import DatabaseLease;lease=DatabaseLease(sys.argv[1]);lease.close()"
         env=dict(os.environ,PYTHONPATH=str(Path(__file__).resolve().parents[1]/'soskuska'))
         with DatabaseLease(self.active,exclusive=True):
+            lock_path = self.active.with_name(self.active.name + '.lock')
+            self.assertTrue(lock_path.is_file())
             result=subprocess.run([sys.executable,'-c',code,str(self.active)],env=env,capture_output=True,timeout=10)
             self.assertNotEqual(result.returncode,0)
+        self.assertTrue(lock_path.is_file())
         result=subprocess.run([sys.executable,'-c',code,str(self.active)],env=env,capture_output=True,timeout=10)
         self.assertEqual(result.returncode,0,result.stderr)
 

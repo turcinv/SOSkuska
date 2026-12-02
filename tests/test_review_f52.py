@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'soskuska'))
 from backup import PreparedBackup, create_backup
@@ -14,6 +15,57 @@ from storage import Store
 
 FIXTURES = Path(__file__).parent / 'fixtures'
 CATALOGS = Path(__file__).resolve().parents[1] / 'soskuska' / 'i18n'
+
+
+class StoreConcurrencyTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / 'data.sqlite3'
+        self.store = Store(self.path)
+        self.addCleanup(self.store.close)
+
+    def test_create_checks_relationships_inside_write_transaction(self):
+        subject_id = self.store.create_subject('Math')
+        original_subject = self.store.subject
+
+        with closing(sqlite3.connect(self.path, timeout=0)) as other:
+            def checked_subject(identity):
+                try:
+                    with self.assertRaisesRegex(sqlite3.OperationalError, 'locked'):
+                        other.execute('BEGIN IMMEDIATE')
+                finally:
+                    other.rollback()
+                return original_subject(identity)
+
+            with patch.object(self.store, 'subject', side_effect=checked_subject):
+                with self.subTest(operation='topic'):
+                    self.store.create_topic(subject_id, 'New topic')
+                with self.subTest(operation='question'):
+                    self.store.create_question(subject_id, 'What is a limit?', ['A', 'B', 'C', 'D'], 0)
+
+    def test_current_schema_open_does_not_need_a_writer_lock(self):
+        connect = sqlite3.connect
+        self.store.db.execute('BEGIN IMMEDIATE')
+        try:
+            with patch('storage.sqlite3.connect', side_effect=lambda *a, **k: connect(*a, timeout=0, **k)):
+                with closing(Store(self.path)) as second:
+                    self.assertEqual(second.subjects(), [])
+        finally:
+            self.store.db.rollback()
+
+    def test_tutor_history_sorts_by_instant_across_offsets(self):
+        earlier = self.store.begin_tutor_turn(None, 'http://127.0.0.1:11434', 'm', 'Earlier', 'English')
+        later = self.store.begin_tutor_turn(None, 'http://127.0.0.1:11434', 'm', 'Later', 'English')
+        tied = self.store.begin_tutor_turn(None, 'http://127.0.0.1:11434', 'm', 'Same time', 'English')
+        with self.store.db:
+            self.store.db.executemany('UPDATE tutor_conversations SET updated_at=? WHERE id=?', (
+                ('2026-01-02T03:00:00+05:00', earlier['id']),
+                ('2026-01-01T23:00:00+00:00', later['id']),
+                ('2026-01-01T20:00:00-03:00', tied['id']),
+            ))
+        self.assertEqual([row['id'] for row in self.store.tutor_conversations()],
+                         [tied['id'], later['id'], earlier['id']])
 
 
 class BackupReadSafetyTests(unittest.TestCase):

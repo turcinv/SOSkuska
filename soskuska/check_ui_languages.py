@@ -259,6 +259,14 @@ def check(path,language,reopen=False,scale=1.0):
                 assert bank.prompt_entry.get('1.0','end-1c')=='Statistics'
                 assert bank.option_entries[0].get()=='Easy'
                 assert bank.difficulty.get()=='Medium'
+                named_topic = 'Exam questions'
+                app.store.create_topic(sid, named_topic)
+                bank.refresh()
+                topic_key = 'Topic: ' + named_topic
+                topic_label = tr('Topic: {v0}', v0=named_topic)
+                bank.question_topic_menu.selected(topic_label)
+                assert bank.question_topic.get() == topic_key
+                assert topic_label in bank.topic_filter_menu.cget('values')
                 assert tr('Medium') in next(w for w in widgets(bank.question_form) if isinstance(w,LocalizedOptionMenu) and w.canonical is bank.difficulty).cget('values')
                 bank.option_entries[0].delete(0,'end');bank.option_entries[0].insert(0,'Keep draft')
                 app.navigate('Practice Tests');page=app.practice_page
@@ -267,6 +275,7 @@ def check(path,language,reopen=False,scale=1.0):
                 difficulty.selected(tr('Medium'));assert page.difficulty.get()=='Medium'
                 assert page.subject.get()=='Settings'
                 assert page.subject_menu.display_variable.get()=='Settings'
+                assert topic_label in page.topic_menu.cget('values')
                 assert app.settings_page.appearance_menu.cget('values')==[tr(mode) for mode in ('Light','Dark','System')]
                 assert any(isinstance(w,ctk.CTkLabel) and w.cget('text')==tr('System follows Windows/macOS appearance; on Linux it uses Light.') for w in widgets(app.settings_page))
                 assert page.history_apply.cget('text')==tr('Apply filters')

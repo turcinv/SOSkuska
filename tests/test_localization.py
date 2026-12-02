@@ -16,11 +16,27 @@ from localization import Translator, tr, LANGUAGE_CODES
 from preferences import DEFAULTS
 from storage import Store, SCHEMA_VERSION
 from backup import PreparedBackup, create_backup, restore_backup
+from csv_import import parse_csv
 
 ROOT=Path(__file__).resolve().parents[1]
 
 
 class CatalogTests(unittest.TestCase):
+    def test_wrong_question_csv_headers_translate_and_preserve_column_names(self):
+        for header, columns in [
+            ('prompt,option_a,option_b,option_c,option_d,correct_option', ('difficulty',)),
+            ('prompt,option_a,option_b,option_c,option_d,correct_option,difficulty,extra', ('extra',)),
+            ('prompt,extra', ('difficulty', 'extra')),
+        ]:
+            with self.subTest(header=header), self.assertRaises(ValueError) as caught:
+                parse_csv(header)
+            source = str(caught.exception)
+            for language in ('Czech', 'Slovak', 'Russian'):
+                display = Translator(language).text(source)
+                self.assertNotEqual(display, source)
+                for column in columns:
+                    self.assertIn(column, display)
+
     def test_catalogs_have_identical_keys_and_format_contracts(self):
         base=Translator().catalog
         for language in LANGUAGE_CODES:

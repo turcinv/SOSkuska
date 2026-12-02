@@ -108,3 +108,8 @@ Use a stable shared-container width to wrap labels inside equal-width columns. D
 - **Timing tests depend on clock resolution.** Windows' monotonic clock ticks about every 15 ms, so a `time_limit=0` test read every page on CI. Use a deadline already in the past.
 - **A "late result" test must produce a late result.** A helper that never wrote output proved nothing; stub `kill()` so the stopped helper really finishes.
 - **Undo-the-fix runs find gaps that reading does not.** Six of twenty extra mutations passed the suite (exam-day boundaries, retry shuffle, output limit, name keys, true duplicates, the original edit snapshot); each now has a test.
+
+## 2026-12-02 — F52 review continuation
+
+- **Test the event order and the retry boundary.** Tk text classes receive Ctrl+K before root handlers. Test the real event with a cursor before the text. An AI request can finish before Tk handles Stop, and a card can be deleted before its deck reload fails. The regression checks exercise those orders explicitly.
+- **Limit aggregate extraction.** A limit on each decoded PDF stream is only one part of the bound. Count the text and object draws across nested forms and keep the bounded text when extraction stops.

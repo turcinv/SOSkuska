@@ -2,6 +2,7 @@
 import tempfile
 import traceback
 import sqlite3
+import tkinter
 from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -76,6 +77,25 @@ def check_form():
     page.name_entry.insert(0, "Математика – skúška")
     page.description_entry.insert("1.0", "Derivatives and exam preparation")
     page.exam_entry.insert(0, (date.today() + timedelta(days=4)).isoformat())
+    app.navigate("Dashboard")
+    app.start_button.invoke()
+    assert page.name_entry.get() == "Математика – skúška"
+    assert page.description_entry.get("1.0", "end-1c") == "Derivatives and exam preparation"
+    app.update_idletasks()
+    search = next(w for w in page.search.winfo_children() if isinstance(w, tkinter.Entry))
+    for editor, kind, cursor, content in (
+        (page.name_entry, tkinter.Entry, 0, page.name_entry.get),
+        (page.description_entry, tkinter.Text, "1.0", lambda: page.description_entry.get("1.0", "end-1c")),
+    ):
+        native = next(w for w in editor.winfo_children() if isinstance(w, kind))
+        if kind is tkinter.Entry:
+            native.icursor(cursor)
+        else:
+            native.mark_set("insert", cursor)
+        before = content()
+        native.focus_force()
+        native.event_generate("<Control-k>")
+        assert content() == before and app.focus_get() == search
     page.save_button.invoke()
     next_step(check_saved)
 
@@ -95,6 +115,14 @@ def check_saved():
     for name in ["Physics", "English", "Long subject " + "математика " * 9]:
         app.store.create_subject(name)
     app.refresh_data()
+    page.show_form(subject_id)
+    page.name_entry.insert("end", " unsaved")
+    other_id = next(item["id"] for item in app.store.subjects() if item["name"] == "Physics")
+    page.ask_delete(other_id)
+    page.cancel_delete()
+    assert page.form.grid_info() and page.editing_id == subject_id
+    assert page.name_entry.get().endswith(" unsaved")
+    page.hide_form()
     page.query.set("physics")
     next_step(check_subject_search)
 

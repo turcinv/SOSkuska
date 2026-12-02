@@ -143,7 +143,6 @@ class SubjectPage(ctk.CTkFrame):
             self.cancel_delete()
             self.render()
             return
-        self.hide_form()
         self.deleting_id = subject_id
         self.deleting_state = state
         name, topics, questions = state[:3]

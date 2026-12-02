@@ -91,7 +91,7 @@ class QuestionBankPage(ctk.CTkFrame):
             ("Topic", self.question_topic, ["No topic"]),
         ]):
             app.label(selectors, tr(self.app,label), 12, "secondary").grid(row=0, column=col, sticky="w", padx=(0, 8))
-            menu = self.menu(selectors, variable, values)
+            menu = self.menu(selectors, variable, values, translate_values='named_choices' if label == "Topic" else True)
             menu.grid(row=1, column=col, sticky="ew", padx=(0, 8), pady=(4, 0))
             if col == 2:
                 self.question_topic_menu = menu
@@ -124,7 +124,8 @@ class QuestionBankPage(ctk.CTkFrame):
         filters.grid_columnconfigure((0, 1), weight=1, uniform="filter")
         self.topic_filter = ctk.StringVar(value="All topics")
         self.difficulty_filter = ctk.StringVar(value="All difficulties")
-        self.topic_filter_menu = self.menu(filters, self.topic_filter, list(self.filter_topics), self.filter_changed)
+        self.topic_filter_menu = self.menu(filters, self.topic_filter, list(self.filter_topics), self.filter_changed,
+                                           translate_values='named_choices')
         app.label(filters,tr(app,"Topic"),12,"secondary").grid(row=0,column=0,sticky="w",padx=18,pady=(12,4))
         app.label(filters,tr(app,"Difficulty"),12,"secondary").grid(row=0,column=1,sticky="w",padx=18,pady=(12,4))
         self.topic_filter_menu.grid(row=1,column=0,sticky="ew",padx=(18,8))
@@ -178,8 +179,8 @@ class QuestionBankPage(ctk.CTkFrame):
         for i,field in enumerate(self.answer_fields):
             field.grid(row=i//columns,column=i%columns,sticky="ew",padx=(0,12) if columns==2 and i%2==0 else 0,pady=(0,12))
 
-    def menu(self, parent, variable, values, command=None):
-        return ui_kit.option_menu(self.app, parent, variable, values, command=command)
+    def menu(self, parent, variable, values, command=None, **kwargs):
+        return ui_kit.option_menu(self.app, parent, variable, values, command=command, **kwargs)
 
     def load_subject(self, subject_id):
         if self.importer.saving:return
@@ -260,7 +261,6 @@ class QuestionBankPage(ctk.CTkFrame):
         if topic_id is not None and (topic is None or topic["subject_id"] != self.subject_id):
             self.status.configure(text=tr(self.app, 'This topic no longer exists in this subject.'))
             return
-        self.hide_question_form()
         self.cancel_delete()
         self.editing_topic_id = topic_id
         self.editing_topic_snapshot = topic

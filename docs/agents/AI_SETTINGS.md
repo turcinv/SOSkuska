@@ -8,7 +8,7 @@ English instructions for development agents, referenced by [AGENTS.md](../../AGE
 - No request on startup/navigation. Connect loads /api/tags; Send streams /api/chat to the visible endpoint. Never automatically attach database records/files or fall back to a cloud service. Endpoint changes require clearing the prior chat. Backend/model processing is determined by the selected server.
 - Workers must never call Tk or SQLite; queue events are handled by the main-thread after poll. Hidden updates must not scroll shared pages or alter another screen's draft. Shutdown cancels networking without joining a worker on the UI thread; failed focus saves must still keep the window open.
 - Stop sets a cancellation event; nonblocking reads/writes/TLS handshakes poll it at most every100ms. Only the worker may mutate or close sockets/TLS state. Preserve partial text but exclude stopped/failed turns from future context. Keep one task active until its terminal event; do not consume events from an old task as a new answer. System DNS/TCP setup can delay cancellation.
-- Prompt max4000 chars, answer max16000, session max12 turns; context max6 complete pairs/24000 chars. Socket timeout30s and wall-clock timer180s. Bound streamed JSON lines and model lists; reject malformed/truncated responses instead of treating them as complete.
+- Prompt max4000 chars, answer max16000, session max12 turns; context max6 complete pairs/24000 chars. Chat waits up to 120 seconds for the first response byte, then uses a 30-second socket idle limit inside a 180-second wall-clock timer. Keep the 30-second connection and model-list timeouts. Bound streamed JSON lines and model lists. A reply with `done_reason: "length"` keeps its partial text and stays out of completed context.
 - HTTPS verification stays enabled; reject URL credentials, paths, queries and fragments. Do not follow redirects or use environment HTTP proxies. No authenticated servers or automatic model downloads.
 - Tests use loopback FakeOllama, not real downloads/cloud services. Run test_tutor.py and check_tutor.py plus the full suite; model quality/hardware performance is not established by the fixture. CI includes the eighth GUI check. AI Tutor was released in v0.7.0.
 
@@ -83,6 +83,8 @@ The Tutor system prompt asks for the direct answer first, a few short steps and 
 ## PDF notes in the drafting panel (v0.33)
 
 **Load text from PDF…** only fills the notes editor; it never sends, generates or saves. While the helper runs, the editor, Generate and the PDF button are disabled and Stop cancels the read (a late result is discarded). Existing notes are replaced only after the inline **Replace notes** confirmation. Close, a different target and app close cancel the read like a generation. See DATA_TRANSFER.md for the helper rules; `check_pdf_notes.py` covers the flow in two languages.
+
+The drafting request uses the same first-byte and idle limits as Tutor chat, with a five-minute total deadline. Treat Stop as authoritative until the UI processes the terminal event, including when a finished worker has already queued its result. A failed Tutor Connect worker start leaves the previously displayed connection and controls usable.
 
 ## Draft heuristics after the v0.33 review
 

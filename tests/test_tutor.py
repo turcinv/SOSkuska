@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'soskuska'))
 from ollama_client import CancellableSocket, ControlledHTTPSConnection, Cancelled, OllamaClient, OllamaError, RequestControl, endpoint_url
 from tutor import TutorTask, chat_messages
 from ollama_fixture import FakeOllama
+from localization import Translator
 
 
 class TutorRulesTests(unittest.TestCase):
@@ -101,6 +102,20 @@ class OllamaClientTests(unittest.TestCase):
                 self.client.chat('m', [], RequestControl(), lambda _: None)
         self.assertEqual(len(self.fixture.requests), 3)
 
+    def test_http_error_translates_and_preserves_remote_detail(self):
+        self.fixture.status = 500
+        for detail in ('model unavailable', ''):
+            self.fixture.error_detail = detail
+            with self.assertRaises(OllamaError) as caught:
+                self.client.chat('m', [], RequestControl(), lambda _: None)
+            source = str(caught.exception)
+            for language in ('Czech', 'Slovak', 'Russian'):
+                display = Translator(language).text(source)
+                self.assertNotEqual(display, source)
+                self.assertIn('500', display)
+                if detail:
+                    self.assertIn(detail, display)
+
     def test_cancel_before_request_sends_nothing(self):
         control = RequestControl()
         control.cancel()
@@ -134,6 +149,31 @@ class OllamaClientTests(unittest.TestCase):
         with self.assertRaisesRegex(OllamaError, 'timed out'):
             client.chat('m', [], RequestControl(), lambda _: None)
         self.assertLess(time.monotonic()-start, 1.5)
+
+    def test_slow_first_response_uses_separate_timeout(self):
+        self.fixture.mode = 'slow_start'
+        release = threading.Timer(0.35, self.fixture.gate.set)
+        release.start()
+        self.addCleanup(release.cancel)
+        output = []
+        client = OllamaClient(self.fixture.url, timeout=0.15, total_timeout=2)
+        client.chat('m', [], RequestControl(), output.append)
+        self.assertEqual(''.join(output), 'Hello svět / мир')
+
+    def test_slow_later_chunk_still_uses_idle_timeout(self):
+        self.fixture.mode = 'slow'
+        output = []
+        client = OllamaClient(self.fixture.url, timeout=0.15, total_timeout=2)
+        with self.assertRaisesRegex(OllamaError, 'did not respond in time'):
+            client.chat('m', [], RequestControl(), output.append)
+        self.assertEqual(output, ['Hello '])
+
+    def test_generation_length_stop_keeps_partial_text_and_fails(self):
+        self.fixture.mode = 'length'
+        output = []
+        with self.assertRaisesRegex(OllamaError, 'output limit'):
+            self.client.chat('m', [], RequestControl(), output.append)
+        self.assertEqual(output, ['Hello ', 'partial'])
 
     def test_worker_reports_done_and_error_on_background_thread(self):
         task = TutorTask('models', self.fixture.url)

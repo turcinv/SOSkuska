@@ -86,6 +86,9 @@ def check(path, language):
         gen.count.set('5')
         gen.generate_button.invoke()
         assert gen.busy and gen.generate_button.cget('state') == 'disabled'
+        flash.card_form()
+        assert gen.busy and gen.target_id == deck and not gen.grid_info()
+        flash.show_deck(deck)
         try:
             app.validate_preferences_change(dict(app.preferences, ollama_model='other'))
         except ValueError as exc:
@@ -112,6 +115,13 @@ def check(path, language):
         assert gen.errors.get('1.0', 'end-1c').strip()  # The invalid third item is reported.
         app.navigate('Flashcards'); app.update_idletasks()
         assert gen.winfo_ismapped() and gen.preview is not None
+        preview = gen.preview
+        flash.deck_form(deck)
+        assert not gen.grid_info() and gen.preview is preview
+        flash.show_deck(deck)
+        flash.start_review(deck)
+        assert not gen.grid_info() and gen.preview is preview
+        flash.show_deck(deck)
         flash.search.delete(0, 'end'); flash.search.insert(0, 'FIFO'); flash.search_cards()
         assert gen.preview is not None, 'Search inside the same deck must keep drafts'
         gen.choices[1].set(False); gen.controls()
@@ -147,6 +157,17 @@ def check(path, language):
         assert gen.preview is None
         if language == 'English':
             assert 'stopped' in gen.status.cget('text').lower(), gen.status.cget('text')
+        fixture.mode = 'content'; fixture.content = json.dumps(CARDS)
+        gen.generate_button.invoke()
+        worker = gen.task.thread
+        worker.join(2)
+        assert not worker.is_alive() and gen.busy  # The result is queued, while Tk has not polled it.
+        gen.stop_button.invoke()
+        wait_for(lambda: not gen.busy, stopped_queued_result)
+
+    def stopped_queued_result():
+        assert gen.preview is None and len(store.flashcards(deck)) == 1
+        assert gen.status.cget('text') == app.translator.text('Generation stopped. Nothing was saved; your notes are kept.')
         fixture.mode = 'malformed'; gen.generate_button.invoke()
         wait_for(lambda: not gen.busy, malformed)
 

@@ -41,6 +41,9 @@ def run_check(path, reopen=False):
         page.save_button.invoke()
         assert page.view == "deck_form" and app.store.decks() == []
         page.name_entry.insert(0, "Algebra – skúška")
+        page.all_decks_button.invoke()
+        page.review_history_button.invoke()
+        assert page.view == "deck_form" and page.name_entry.get() == "Algebra – skúška"
         page.description.insert("1.0", "Definitions and recall")
         page.save_button.invoke()
         did = app.store.decks()[0]["id"]
@@ -50,6 +53,9 @@ def run_check(path, reopen=False):
         assert page.view == "card_form" and app.store.flashcards(did) == []
         page.front_entry.insert("1.0", "Что такое производная?")
         page.back_entry.insert("1.0", "Предел отношения приращений.")
+        page.all_decks_button.invoke()
+        page.review_history_button.invoke()
+        assert page.view == "card_form" and page.front_entry.get("1.0", "end-1c") == "Что такое производная?"
         # Navigating away preserves an unfinished authoring draft.
         app.navigate("Dashboard")
         app.navigate("Flashcards")
@@ -146,8 +152,16 @@ def run_check(path, reopen=False):
         page.show_deck(did)  # Cancel.
         assert app.store.flashcard(first["id"])
         page.ask_delete("card", first["id"])
-        page.confirm_button.invoke()
+        with patch.object(app.store, "deck", side_effect=sqlite3.OperationalError("locked")):
+            page.confirm_button.invoke()
+        assert page.view == "card_deleted" and page.pending_delete is None
+        assert not page.confirm_button.winfo_exists()
+        assert "Card deleted. Refresh deck" in page.status.cget("text")
         assert app.store.flashcard(first["id"]) is None
+        with patch.object(app.store, "delete_flashcard") as delete:
+            page.refresh()
+            delete.assert_not_called()
+        assert page.view == "deck"
         assert len(app.store.flashcard_history()) == 2
         page.ask_delete("deck", did)
         app.store.create_flashcard(did, "Fresh front", "Fresh back")

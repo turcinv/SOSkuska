@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 MAX_REPLY = 16000
 MAX_LINE = 262144
+FIRST_RESPONSE_TIMEOUT = 120
 
 
 class OllamaError(ValueError):
@@ -82,6 +83,7 @@ class CancellableSocket:
         self.socket = sock
         self.control = control
         self.timeout = timeout
+        self.first_read_timeout = None
         self.file_count = 0
         self.closing = False
         sock.setblocking(False)
@@ -89,8 +91,8 @@ class CancellableSocket:
     def __getattr__(self, name):
         return getattr(self.socket, name)
 
-    def retry(self, operation, *, reading=True):
-        deadline = time.monotonic() + self.timeout
+    def retry(self, operation, *, reading=True, timeout=None):
+        deadline = time.monotonic() + (self.timeout if timeout is None else timeout)
         while True:
             self.control.check()
             try:
@@ -125,7 +127,9 @@ class CancellableSocket:
                 return True
 
             def readinto(self, buffer):
-                return owner.retry(lambda: owner.socket.recv_into(buffer))
+                size = owner.retry(lambda: owner.socket.recv_into(buffer), timeout=owner.first_read_timeout)
+                owner.first_read_timeout = None
+                return size
 
             def close(self):
                 if not self.closed:
@@ -201,6 +205,8 @@ class OllamaClient:
             connection.request('POST' if payload is not None else 'GET', path, body=body,
                                headers={'Content-Type': 'application/json', 'Accept': 'application/json'})
             control.check()
+            if path == '/api/chat':
+                connection.sock.first_read_timeout = min(FIRST_RESPONSE_TIMEOUT, self.total_timeout)
             response = connection.getresponse()
             if response.status != 200:
                 raw = response.read(4096)
@@ -210,7 +216,10 @@ class OllamaClient:
                     detail = ''
                 if response.status == 404 and path == '/api/chat':
                     raise OllamaError("Model or chat endpoint not found. Refresh models and check the server URL.")
-                raise OllamaError(f'Ollama returned HTTP {response.status}. {safe_detail(detail)}'.strip())
+                detail = safe_detail(detail).strip()
+                if detail:
+                    raise OllamaError(f'Ollama returned HTTP {response.status}. {detail}')
+                raise OllamaError(f'Ollama returned HTTP {response.status}.')
             yield response
         except (OSError, http.client.HTTPException) as exc:
             control.check()
@@ -292,6 +301,8 @@ class OllamaClient:
                     length += len(text)
                     on_text(text)
                 if data['done']:
+                    if data.get('done_reason') == 'length':
+                        raise OllamaError('The model reached its output limit. Partial text is kept.')
                     if length == 0:
                         raise OllamaError('The model returned no answer text. Try another model or question.')
                     return

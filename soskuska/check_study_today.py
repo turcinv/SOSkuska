@@ -4,7 +4,6 @@ import tempfile
 import traceback
 from datetime import date, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import customtkinter as ctk
@@ -102,12 +101,13 @@ def check_wide():
     flash.show_decks()
     # Unsaved AI drafts in the open deck are never discarded by the shortcut.
     flash.open_deck(deck)
-    flash._generator = SimpleNamespace(busy=False, reading=False, preview={"rows": [{}]}, target_id=deck,
-                                       sync_target=lambda: None, close=lambda notify=False: False)
+    generator = flash.generator
+    generator.target = {"id": deck, "name": flash.deck_snapshot["name"]}
+    generator.preview = {"rows": [{}]}
     app.navigate("Dashboard")
     app.today_buttons[1].invoke()
     assert flash.view == "deck" and "draft" in flash.status.cget("text").lower()
-    flash._generator = None
+    generator.close()
     # An unfinished test stays in front of the mistakes and exam shortcuts.
     running = store.start_practice(physics, 1)
     app.navigate("Dashboard")
