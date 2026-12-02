@@ -881,5 +881,8 @@
   "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.": "Prečítalo sa len prvých {v0} z {v1} strán; ak potrebujete zvyšok, načítajte kratšie PDF.",
   "Save or cancel the open draft here first, then open the suggestion again.": "Najprv tu uložte alebo zrušte otvorený koncept a potom návrh otvorte znova.",
   "No text found in the pages read before the page or time limit. Split the PDF or copy the part you need.": "V stranách prečítaných pred limitom strán alebo času nie je žiadny text. Rozdeľte PDF alebo skopírujte potrebnú časť.",
-  "The PDF pages are too large to read. Copy the text you need instead.": "Strany PDF sú príliš veľké na prečítanie. Skopírujte namiesto toho potrebný text."
+  "The PDF pages are too large to read. Copy the text you need instead.": "Strany PDF sú príliš veľké na prečítanie. Skopírujte namiesto toho potrebný text.",
+  "Invalid exam date in backup.": "Neplatný dátum skúšky v zálohe.",
+  "Invalid card counter in backup.": "Neplatné počítadlo kartičky v zálohe.",
+  "Invalid study time in backup.": "Neplatný čas štúdia v zálohe."
 }

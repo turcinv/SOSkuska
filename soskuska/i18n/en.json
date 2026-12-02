@@ -881,5 +881,8 @@
   "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.": "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.",
   "Save or cancel the open draft here first, then open the suggestion again.": "Save or cancel the open draft here first, then open the suggestion again.",
   "No text found in the pages read before the page or time limit. Split the PDF or copy the part you need.": "No text found in the pages read before the page or time limit. Split the PDF or copy the part you need.",
-  "The PDF pages are too large to read. Copy the text you need instead.": "The PDF pages are too large to read. Copy the text you need instead."
+  "The PDF pages are too large to read. Copy the text you need instead.": "The PDF pages are too large to read. Copy the text you need instead.",
+  "Invalid exam date in backup.": "Invalid exam date in backup.",
+  "Invalid card counter in backup.": "Invalid card counter in backup.",
+  "Invalid study time in backup.": "Invalid study time in backup."
 }
