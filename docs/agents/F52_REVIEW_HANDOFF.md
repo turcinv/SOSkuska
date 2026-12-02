@@ -4,7 +4,7 @@ Internal working note for the branch `fix/review-f52`, written 2 December 2026 a
 
 ## State
 
-- Branch `fix/review-f52`, from `main` at `4a0957a` (v0.33.1, schema 10). On 2 December it was local only: no upstream, nothing pushed, no pull request. Check `git status` and `git log` before trusting this note.
+- Branch `fix/review-f52`, from `main` at `4a0957a` (v0.33.1, schema 10). Pushed to `origin` on 2 December at the user's request; no pull request has been opened. Check `git status` and `git log` before trusting this note.
 - Commits so far: `cee0359` (findings F52-01 to F52-47 recorded as Open in four languages), `60fce26` (F52-08 and F52-19 fixed, catalogs, tests, record; adds F52-48), then the commit that adds this note.
 - 476 unit tests pass locally on macOS (12 skipped without the optional MCP SDK). **The container suite and the GUI scripts have not been run since the baseline** at `4a0957a` (466 unit tests and 32 GUI script runs, all green).
 - Push, pull request, merge and release each need the user's explicit word.
