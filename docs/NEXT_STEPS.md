@@ -2,7 +2,7 @@
 
 [English](NEXT_STEPS.md) · [Čeština](cs/NEXT_STEPS.md) · [Slovenčina](sk/NEXT_STEPS.md) · [Русский](ru/NEXT_STEPS.md)
 
-Current release: **v0.32.0**, schema **10**.
+Current release: **v0.33.0**, schema **10**.
 
 ## Since 26 November 2026
 
@@ -15,11 +15,12 @@ Current release: **v0.32.0**, schema **10**.
 - **v0.31.1:** AI requests no longer stall when garbage collection would have run in their worker thread; MCP acceptance sample-data tool.
 - **v0.31.2:** fixes for the seven 27 November review findings ([record](REVIEW_FINDINGS.md)).
 - **v0.32.0:** in-app Help ([guide](IN_APP_HELP.md)).
+- **v0.33.0:** one header and main action per page, What to study today, Retry wrong questions, concise Tutor replies, draft quality checks and notes from a PDF ([changelog](../CHANGELOG.md)).
 - The earlier bright UI Steps 1–5 are historical; the cat brand supersedes their visual direction.
 
 ## Recommended order
 
-1. **Native visual acceptance of v0.29–v0.32.0.** The design and AI panels have only been checked in Linux/Xvfb captures.
+1. **Native visual acceptance of v0.29–v0.33.0.** The design and AI panels have only been checked in Linux/Xvfb captures.
    - On the Mac, and ideally a Windows PC at 100% and 150% scaling, use disposable data (`--data .local-data/acceptance.sqlite3`).
    - Check Light/Dark, four languages, 1440 × 900 and 1024 × 700, sidebar collapse, the Dashboard banner, Generate with AI in a deck and a question bank, and Help (the **?** button, F1 and Cmd+? on a Mac).
    - Record OS/build, scaling and findings in the [Windows checklist](WINDOWS_ACCEPTANCE.md). Fix problems through reviewed PRs.

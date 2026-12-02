@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
-## Unreleased
+## 0.33.0 — 2026-12-02
 
 - Fixes: cancelling a question or topic deletion keeps the open editor and its draft; the deck view, its Study due button and the deck list show the same uncapped card and due counts (a study session still reviews up to 100 cards); search everywhere ignores accents and case, so "cesky" finds "Český" (subjects, questions, flashcards and the MCP server, as Help already did); a practice test submitted in another window now shows its saved result instead of an error. Schema remains 10.
 - Consistent page layout: every page now opens with the same header card (title, status line, actions), and forms use shared fields, bordered text boxes, drop-downs and red confirmation buttons for deletions and restore. Colours, behaviour and saved data are unchanged.
