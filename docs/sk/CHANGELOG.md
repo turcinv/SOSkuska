@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydané
+## 0.33.1 — 2026-12-02
 
 - Opravy z revízie v0.33 (nezávislá revízia z 2. decembra 2026, [záznam](../REVIEW_FINDINGS.md)):
   - Návrh skúšky na Prehľade už neotvorí banku otázok iného predmetu cez otvorenú otázku, tému alebo AI návrhy; najprv vás požiada o uloženie alebo zrušenie.
