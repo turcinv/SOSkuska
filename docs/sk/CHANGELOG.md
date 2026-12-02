@@ -11,6 +11,7 @@
 - Opakovanie nesprávnych otázok: výsledok testu s nesprávnymi alebo nezodpovedanými otázkami môže spustiť nový test iba s nimi (zamiešané, s rovnakým časovým limitom, z uložených snímok, takže funguje aj po úprave alebo zmazaní pôvodných otázok). Pôvodný výsledok zostane v histórii bez zmeny. [História testov](PRACTICE_HISTORY.md).
 - AI Tutor: kratšie odpovede s priamou odpoveďou na začiatku a jedným konkrétnym príkladom; nápoveda dáva iba ďalší krok a čaká; Quiz me kladie vždy jednu novú otázku na iný detail a čaká na odpoveď. Režim Explain answer si ponecháva prompt z v0.25. Overené lokálnym modelom na rovnakej sade pred zmenou a po nej.
 - AI návrhy z poznámok: prompty žiadajú jeden fakt na kartičku a práve jednu jednoznačne správnu odpoveď na otázku. Návrh, ktorý sa pýta na to isté ako skorší (bez ohľadu na veľkosť písmen, diakritiku a interpunkciu), sa vynechá a vypíše. Návrhy, ktoré sa pýtajú na dve veci naraz, majú dlhú odpoveď alebo obsahujú čísla, ktoré v poznámkach nie sú, sú označené ⚠ a začínajú nezaškrtnuté, v každom jazyku. Kontrola pred uložením sa nemení. `tools/compare_ai_eval.py` porovná dva behy vyhodnotenia.
+- AI návrhy z poznámok: **Načítať text z PDF…** vloží do poľa poznámok text z PDF (najviac 12 000 znakov; pred nahradením existujúcich poznámok sa opýta). Číta len PDF s textovou vrstvou, bez OCR, odmietne súbory chránené heslom a väčšie ako 20 MiB a beží v samostatnom pomocnom procese; nič sa neodošle pred Generovať. Nová povinná závislosť: `pypdf==7.1.1`.
 
 ## 0.32.0 — 2026-11-27
 

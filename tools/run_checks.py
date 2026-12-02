@@ -35,6 +35,7 @@ GUI_CHECKS = (
     'check_report_layout.py',
     'check_data_layout.py',
     'check_note_generation.py',
+    'check_pdf_notes.py',
     'check_help.py',
 )
 

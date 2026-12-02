@@ -2,7 +2,8 @@
 import sys
 from pathlib import Path
 
-WORKERS = {'backup': 'backup_worker.py', 'questions': 'csv_import_worker.py', 'flashcards': 'flashcard_csv_import_worker.py'}
+WORKERS = {'backup': 'backup_worker.py', 'questions': 'csv_import_worker.py', 'flashcards': 'flashcard_csv_import_worker.py',
+           'pdf': 'pdf_text_worker.py'}
 
 
 def worker_command(worker, *args):

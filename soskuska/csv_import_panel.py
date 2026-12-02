@@ -1,14 +1,12 @@
-from worker_command import worker_command
 """Shared question/flashcard CSV preview and isolated jobs, owned by Tk."""
+from worker_command import worker_command
+from worker_job import WorkerJob
 from theme import COLORS as C
 from localization import tr
 from panel_layout import wrap_labels, responsive_actions
 import json
 import sqlite3
-import subprocess
-import sys
 import tempfile
-import time
 from pathlib import Path
 from tkinter import filedialog
 
@@ -22,7 +20,7 @@ class CsvImportPanel(ctk.CTkFrame):
     def __init__(self,parent,app,bank,*,cards=False):
         super().__init__(parent,fg_color=C['card'],corner_radius=12,border_width=1,border_color=C['border'])
         self.cards=cards;self.noun="flashcards" if cards else "questions"
-        self.app=app;self.bank=bank;self.process=None;self.output=None;self.payload=None
+        self.app=app;self.bank=bank;self.process=None;self.payload=None
         self.preview=None;self.position=0;self.kind=None;self.subject_id=None;self.subject_name='';self.closed=False;self.abandoned=[];self.saved_message=None
         self.grid_columnconfigure(0,weight=1)
         body=app.frame(self);body.grid(row=0,column=0,sticky='ew',padx=18,pady=16);body.grid_columnconfigure(0,weight=1)
@@ -84,7 +82,7 @@ class CsvImportPanel(ctk.CTkFrame):
         if self.process is not None:
             self.process.kill()
             # poll() reaps it later; cancelled results cannot resurrect the preview.
-            self.abandoned.append((self.process,self.output));self.process=None;self.output=None
+            self.abandoned.append(self.process);self.process=None
         self.preview=None;self.kind=None;self.position=0;self.saved_message=None
         self.text(self.details,'');self.text(self.errors,'');self.errors.grid_remove();self.record_label.configure(text='')
         self.controls();self.grid_remove()
@@ -95,11 +93,8 @@ class CsvImportPanel(ctk.CTkFrame):
         try:
             command=worker_command('flashcards' if self.cards else 'questions',kind,self.app.store.path,selected,
                      '--deck-id' if self.cards else '--subject-id',self.subject_id,f'--{"deck" if self.cards else "subject"}-name={self.subject_name}')
-            self.output=tempfile.TemporaryFile();self.started=time.monotonic()
-            self.process=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=self.output,stderr=subprocess.DEVNULL,
-                                         creationflags=subprocess.CREATE_NO_WINDOW if sys.platform=='win32' else 0)
+            self.process=WorkerJob(command)
         except OSError as exc:
-            if self.output is not None:self.output.close();self.output=None
             self.process=None;self.complete({'state':'error','value':str(exc)})
         self.controls()
 
@@ -203,28 +198,16 @@ class CsvImportPanel(ctk.CTkFrame):
 
     def poll(self):
         if self.closed:return
-        for process,output in self.abandoned[:]:
-            if process.poll() is not None:
-                output.close();self.abandoned.remove((process,output))
-        process=self.process
-        if process is not None:
-            if process.poll() is not None:
-                self.output.seek(0);output=self.output.read(16*1024*1024);self.output.close()
-                self.output=None;self.process=None
-                try:result=json.loads(output)
-                except (ValueError,UnicodeError):result={'state':'unknown'}
-                self.complete(result)
-            elif time.monotonic()-self.started>60:process.kill()
+        self.abandoned=[job for job in self.abandoned if not job.reaped()]
+        if self.process is not None:
+            result=self.process.poll()
+            if result is not None:
+                self.process=None;self.complete(result)
         self.poll_id=self.after(50,self.poll)
 
     def destroy(self):
         self.closed=True
-        if self.process is not None:
-            if self.process.poll() is None:self.process.kill()
-            self.output.close()
-        for process,output in self.abandoned:
-            if process.poll() is None:process.kill()
-            process.poll();output.close()
+        for job in ([self.process] if self.process is not None else [])+self.abandoned:job.close()
         if self.payload is not None:
             try:self.payload.cleanup()
             except OSError:pass

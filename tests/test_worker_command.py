@@ -20,7 +20,7 @@ class WorkerLaunchTests(unittest.TestCase):
 
     def test_frozen_commands_use_sibling_helper_not_python_or_script_path(self):
         with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable','/tmp/portable folder/SOSkuska.exe'),patch.object(sys,'platform','win32'):
-            for kind in ('backup','questions','flashcards'):
+            for kind in ('backup','questions','flashcards','pdf'):
                 self.assertEqual(worker_command(kind,'template','active','out'),
                     [str(Path('/tmp/portable folder/SOSkuska.exe').with_name('SOSkuska-worker.exe')),kind,'template','active','out'])
 

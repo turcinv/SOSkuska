@@ -185,6 +185,7 @@
           "Read every draft. Untick anything wrong, then choose **Save selected**."
         ]},
         {"bullets": [
+          "Have the notes in a PDF? Choose **Load text from PDF…** next to the notes box. Only text inside the PDF is read (not scanned images), at most 12,000 characters; nothing is sent until **Generate**.",
           "Drafts marked ⚠ were not clearly found in your notes and start unticked. Tick them only after checking.",
           "Drafts that break the usual rules, and repeated drafts, are listed and skipped.",
           "Everything you selected is saved together, or nothing is saved and the problem is listed.",

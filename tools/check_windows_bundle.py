@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'soskuska'))
+sys.path.insert(0, str(ROOT/'tests'))
+from pdf_fixture import make_pdf
 from storage import Store, SCHEMA_VERSION
 from preferences import DEFAULTS
 from worker_command import worker_command
@@ -155,6 +157,11 @@ def main():
             payload.write_text(json.dumps(parsed['value']['rows'],ensure_ascii=False),encoding='utf-8')
             assert job(kind,'save',database,payload,*identity)['state']=='done'
             results.append(kind+' bundled helper: template, Unicode preview and atomic import')
+        notes_pdf = folder/'Poznámky русский.pdf'; notes_pdf.write_bytes(make_pdf(['Queues are FIFO.', 'Café 1,5 kg']))
+        scan_pdf = folder/'scan.pdf'; scan_pdf.write_bytes(make_pdf(['']))
+        assert job('pdf','text',notes_pdf)=={'state':'done','value':{'text':'Queues are FIFO.\n\nCafé 1,5 kg','pages':2,'read_pages':2,'truncated':False,'stopped':None}}
+        assert job('pdf','text',scan_pdf)['state']=='invalid'
+        results.append('pdf bundled helper: text from a Unicode path and a clear no-text refusal')
         backup = folder/'backup copy.sqlite3'; staged = folder/'validated.sqlite3'
         assert job('backup','backup',database,backup)[0]=='done'
         assert job('backup','validate',database,backup,'--staging',staged)[0]=='done'
