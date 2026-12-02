@@ -53,7 +53,9 @@ class PdfTextTests(unittest.TestCase):
         self.assertEqual((result['text'], result['read_pages'], result['stopped']), ('one\n\ntwo', 2, 'pages'))
 
     def test_slow_pdf_returns_the_pages_read_before_the_time_limit(self):
-        result = extract_text(self.write(make_pdf(['one', 'two', 'three'])), time_limit=0)
+        # A deadline already in the past: Windows' monotonic clock ticks only every ~15 ms,
+        # so time_limit=0 could still read every page of a tiny PDF.
+        result = extract_text(self.write(make_pdf(['one', 'two', 'three'])), time_limit=-1)
         self.assertEqual((result['text'], result['read_pages'], result['pages'], result['stopped']), ('one', 1, 3, 'pages'))
 
     def test_any_parser_failure_becomes_the_damaged_message(self):
