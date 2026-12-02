@@ -5,11 +5,12 @@ def _escape(text):
     return text.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
 
 
-def make_pdf(pages):
+def make_pdf(pages, *, use_form=False):
     """Return PDF bytes with one page per string; lines are split on '\\n'.
 
     Text uses Helvetica with WinAnsiEncoding, so keep to Latin-1 characters.
     An empty string gives a page with no text (like a scanned page).
+    When requested, each nonempty page draws its text through one form XObject.
     """
     objects = []  # Object bodies; object n is objects[n-1].
 
@@ -29,9 +30,15 @@ def make_pdf(pages):
                 parts.append('(' + _escape(line) + ') Tj T*')
             parts.append('ET')
             stream = '\n'.join(parts).encode('latin-1')
+        resources = b'<< /Font << /F1 %d 0 R >> >>' % font
+        if use_form and stream:
+            form = add(b'<< /Type /XObject /Subtype /Form /BBox [0 0 612 792] /Resources %s /Length %d >>\nstream\n'
+                       % (resources, len(stream)) + stream + b'\nendstream')
+            resources = b'<< /XObject << /Note %d 0 R >> >>' % form
+            stream = b'/Note Do'
         content = add(b'<< /Length %d >>\nstream\n' % len(stream) + stream + b'\nendstream')
         kids.append(add(b'<< /Type /Page /Parent %d 0 R /MediaBox [0 0 612 792] '
-                        b'/Resources << /Font << /F1 %d 0 R >> >> /Contents %d 0 R >>' % (page_tree, font, content)))
+                        b'/Resources %s /Contents %d 0 R >>' % (page_tree, resources, content)))
     objects[catalog - 1] = b'<< /Type /Catalog /Pages %d 0 R >>' % page_tree
     objects[page_tree - 1] = (b'<< /Type /Pages /Kids [' + b' '.join(b'%d 0 R' % kid for kid in kids)
                               + b'] /Count %d >>' % len(kids))

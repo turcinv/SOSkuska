@@ -60,6 +60,7 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.kind = 'cards' if cards else 'questions'
         self.noun = 'flashcards' if cards else 'questions'
         self.task = None; self.buffer = []; self.received = 0
+        self.stopping = False
         self.preview = None; self.choices = []; self.target = None; self.request = None
         self.poll_id = None; self.closed = False
         self.pdf_job = None; self.pdf_name = ''; self.pdf_poll_id = None; self.abandoned = []
@@ -242,6 +243,7 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.request = {'count': count, 'target': dict(self.target), 'endpoint': endpoint, 'model': model,
                         'notes': self.notes.get('1.0', 'end-1c'), 'language': language}
         self.task = task
+        self.stopping = False
         try:
             task.start()
         except RuntimeError:
@@ -260,6 +262,7 @@ class NoteGenerationPanel(ctk.CTkFrame):
             self.cancel_pdf()
             self.status.configure(text=tr(self.app, 'Reading the PDF was stopped. Your notes are unchanged.'))
         elif self.task is not None:
+            self.stopping = True
             self.task.cancel()
             self.status.configure(text=tr(self.app, 'Stopping…'))
 
@@ -326,6 +329,8 @@ class NoteGenerationPanel(ctk.CTkFrame):
                          v0=self.pdf_name, v1=value.get('read_pages', 0))
             if value.get('stopped') == 'characters':
                 message += ' ' + tr(self.app, 'Only the first 12,000 characters were kept; remove what you do not need or load a shorter PDF.')
+            elif value.get('stopped') == 'complexity':
+                message += ' ' + tr(self.app, 'Reading stopped at a page that was too complex. Text read so far was kept.')
             elif value.get('stopped'):
                 message += ' ' + tr(self.app, 'Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.',
                                     v0=value.get('read_pages', 0), v1=value.get('pages', 0))
@@ -424,21 +429,23 @@ class NoteGenerationPanel(ctk.CTkFrame):
         except queue.Empty:
             pass
         if terminal is None:
-            self.status.configure(text=tr(self.app, 'Generating… {v0} characters received.', v0=self.received))
+            if not self.stopping:
+                self.status.configure(text=tr(self.app, 'Generating… {v0} characters received.', v0=self.received))
             self.schedule_poll()
             return
         self.task = None
         event, value = terminal
         try:
-            if event == 'done':
-                self.finish(''.join(self.buffer))
-            elif event == 'stopped':
+            if self.stopping or event == 'stopped':
                 self.status.configure(text=tr(self.app, 'Generation stopped. Nothing was saved; your notes are kept.'))
+            elif event == 'done':
+                self.finish(''.join(self.buffer))
             else:
                 self.status.configure(text=tr(self.app, 'Generation failed: {v0}', v0=tr(self.app, value)))
         finally:
             # Controls always leave the busy state, even if parsing fails unexpectedly.
             self.buffer = []
+            self.stopping = False
             self.controls()
 
     def finish(self, text):

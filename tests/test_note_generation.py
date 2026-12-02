@@ -137,6 +137,8 @@ class ParseTests(unittest.TestCase):
         first = parse_generated('questions', json.dumps([item]), 3)['rows'][0]['fields']
         again = parse_generated('questions', json.dumps([item]), 3)['rows'][0]['fields']
         self.assertEqual(first, again)  # Stable placement for the same question.
+        supplied_slot = dict(item, correct_option=(first[5] + 1) % 4)
+        self.assertEqual(parse_generated('questions', json.dumps([supplied_slot]), 3)['rows'][0]['fields'], first)
         self.assertEqual(first[1 + first[5]], 'Queue')
         self.assertEqual(sorted(first[1:5]), ['Graph', 'Queue', 'Stack', 'Tree'])
         slots = {parse_generated('questions', json.dumps([dict(item, question=f'Question {n}?')]), 3)['rows'][0]['fields'][5]

@@ -22,6 +22,15 @@ class LocalizedOptionMenu(ctk.CTkOptionMenu):
 
     def label(self,value):
         if self.translate_values=='language_names':return LANGUAGE_NAMES.get(value,value)
+        if self.translate_values=='named_choices':
+            prefix, separator, name = value.partition(': ')
+            if separator:
+                if prefix == 'Subject':
+                    return tr(self.owner, 'Subject: {v0}', v0=name)
+                if prefix == 'Topic':
+                    return tr(self.owner, 'Topic: {v0}', v0=name)
+                if prefix == 'Unavailable topic':
+                    return tr(self.owner, 'Unavailable topic: {v0}', v0=name)
         return tr(self.owner,value) if self.translate_values else value
 
     def labels(self,values):

@@ -23,6 +23,8 @@ HARD_LIMIT = 45  # The panel kills the helper at 60 s.
 # of 2 December 2026). A page whose content decodes past this limit is skipped, not
 # the whole PDF: dense plots can reach a few MB, text pages far less.
 STREAM_LIMIT = 8_000_000
+MAX_PAGE_XOBJECTS = 512
+MIN_PAGE_TEXT_BUDGET = 64_000  # Leave room for whitespace removed by normalize().
 LIMITS = dict(zlib_maximum_output_length=STREAM_LIMIT, array_based_stream_maximum_output_length=STREAM_LIMIT,
               lzw_maximum_output_length=STREAM_LIMIT, run_length_maximum_output_length=STREAM_LIMIT,
               brotli_maximum_output_length=STREAM_LIMIT)  # Decoded output only; raw image streams stay readable.
@@ -40,6 +42,10 @@ TOO_SLOW = 'Reading the PDF took too long or stopped unexpectedly. Your notes ar
 
 class PdfTextError(ValueError):
     """A message the panel shows as is (after translation)."""
+
+
+class _PageLimit(BaseException):
+    """Unwind nested forms, where pypdf catches ordinary exceptions."""
 
 
 def normalize(text):
@@ -75,22 +81,27 @@ def assemble(progress, limit=MAX_NOTES):
             raise PdfTextError(TOO_SLOW)  # The watchdog fired while the PDF was still opening.
         if count == 0:
             raise PdfTextError('The PDF has no pages.')
-        if progress.get('skipped'):
+        if progress.get('skipped') or progress.get('stopped') == 'complexity':
             raise PdfTextError(TOO_LARGE)
         raise PdfTextError(NO_TEXT_READ if read < count else NO_TEXT)
     kept = cut(text, limit)
-    stopped = 'characters' if len(kept) < len(text) else 'pages' if read < count else None
+    stopped = progress.get('stopped')
+    if len(kept) < len(text):
+        stopped = 'characters'
+    elif stopped is None and read < count:
+        stopped = 'pages'
     return {'text': kept, 'pages': count, 'read_pages': read, 'truncated': stopped is not None, 'stopped': stopped}
 
 
 def extract_text(path, limit=MAX_NOTES, *, time_limit=TIME_LIMIT, progress=None):
     """Return {'text', 'pages', 'read_pages', 'truncated', 'stopped'} or raise PdfTextError.
 
-    'stopped' says why text was left out: 'characters', 'pages' (page or time limit) or None.
+    'stopped' says why text was left out: 'characters', 'pages' (page or time
+    limit), 'complexity' (too much extraction work on one page) or None.
     progress, if given, is filled page by page so a watchdog can return a partial result.
     """
     progress = progress if progress is not None else {}
-    progress.update(parts=[], read=0, count=None, skipped=0)
+    progress.update(parts=[], read=0, count=None, skipped=0, stopped=None)
     path = Path(path)
     try:
         info = path.stat()
@@ -117,6 +128,34 @@ def extract_text(path, limit=MAX_NOTES, *, time_limit=TIME_LIMIT, progress=None)
         raise PdfTextError('The PDF could not be read. It may be damaged.') from exc
 
 
+def _read_page(page, remaining):
+    chunks = []
+    budget = max(MIN_PAGE_TEXT_BUDGET, 4 * (remaining + 1))
+    xobjects = 0
+
+    def collect(text, *_):
+        nonlocal budget
+        if not text:
+            return
+        chunks.append(text[:budget])
+        budget -= len(text)
+        if budget < 0:
+            raise _PageLimit
+
+    def count_xobjects(operator, *_):
+        nonlocal xobjects
+        if operator == b'Do':
+            xobjects += 1
+            if xobjects > MAX_PAGE_XOBJECTS:
+                raise _PageLimit
+
+    try:
+        text = page.extract_text(visitor_text=collect, visitor_operand_before=count_xobjects)
+    except _PageLimit:
+        return normalize(''.join(chunks)), 'complexity'
+    return normalize(text or ''), None
+
+
 def _read(path, limit, time_limit, progress):
     reader = PdfReader(path, strict=False)
     if reader.is_encrypted:
@@ -133,10 +172,14 @@ def _read(path, limit, time_limit, progress):
         if length > limit or (progress['read'] and time.monotonic() > deadline):
             break
         try:
-            text = normalize(page.extract_text() or '')
+            text, stopped = _read_page(page, limit - length)
         except LimitReachedError:
-            text = ''; progress['skipped'] += 1  # One oversized page; keep the others.
+            text, stopped = '', None
+            progress['skipped'] += 1  # One oversized page; keep the others.
         if text:
             progress['parts'].append(text); length += len(text) + 2
         progress['read'] += 1
+        if stopped:
+            progress['stopped'] = stopped
+            break
     return assemble(progress, limit)

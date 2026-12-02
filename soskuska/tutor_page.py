@@ -218,14 +218,17 @@ class TutorPage(ctk.CTkFrame):
             if self.turns and owner and endpoint != owner:
                 raise OllamaError('Start a new chat before connecting to a different server.')
             task = TutorTask('models', endpoint)
+            task.start()
         except OllamaError as exc:
             self.set_status(tr(self.app, str(exc)))
+            return
+        except RuntimeError:
+            self.set_status(tr(self.app, 'Could not start the request.'))
             return
         self.task = task
         self.request_endpoint = endpoint
         self.set_status(tr(self.app, 'Connecting to Ollama and loading models…'))
         self.controls()
-        task.start()
 
     def send(self):
         if self.task is not None or self.unsaved_reply:

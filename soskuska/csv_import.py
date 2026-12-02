@@ -77,11 +77,12 @@ def parse_csv(text):
     if len(header)!=len(set(header)) or any(not name for name in header):
         raise ValueError('CSV headers must be distinct and nonempty.')
     missing=REQUIRED-set(header);unknown=set(header)-set(COLUMNS)
-    if missing or unknown:
-        details=[]
-        if missing:details.append('missing: '+', '.join(sorted(missing)))
-        if unknown:details.append('unknown: '+', '.join(sorted(unknown)))
-        raise ValueError('Use the comma-separated CSV template headers ('+'; '.join(details)+').')
+    if missing and unknown:
+        raise ValueError(f'Use the CSV template headers. Missing: {", ".join(sorted(missing))}. Unknown: {", ".join(sorted(unknown))}.')
+    if missing:
+        raise ValueError(f'Use the CSV template headers. Missing: {", ".join(sorted(missing))}.')
+    if unknown:
+        raise ValueError(f'Use the CSV template headers. Unknown: {", ".join(sorted(unknown))}.')
     rows=[];errors=[];total=0
     try:
         for record,cells in enumerate(reader,2):

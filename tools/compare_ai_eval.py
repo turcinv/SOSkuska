@@ -33,11 +33,13 @@ def draft_measures(run):
             if case['kind'] == 'cards':
                 cards += 1
                 prompt, answer, extra = fields[0], fields[1], ''
+                wrong = ()
             else:
                 questions += 1
                 prompt, answer, extra = fields[0], fields[1 + fields[5]], fields[7]
+                wrong = [option for index, option in enumerate(fields[1:5]) if index != fields[5]]
             answers.append(len(answer))
-            long += long_answer(case['kind'], answer)
+            long += long_answer(case['kind'], answer, wrong)
             two += asks_two_things(prompt)
             missing += bool(missing_numbers(' '.join([prompt, answer, extra]), notes))
             # Production treats multiple-choice drafts as the same only with the same correct answer.

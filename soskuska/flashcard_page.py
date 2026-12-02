@@ -27,6 +27,8 @@ def safe(method):
                 message += ' ' + tr(self.app, 'Deck saved. Refresh deck to load saved content; do not save it again.')
             if self.card_refresh_pending:
                 message += ' ' + tr(self.app, 'Card saved. Refresh deck to load saved content; do not save it again.')
+            if self.view == "card_deleted":
+                message += ' ' + tr(self.app, 'Card deleted. Refresh deck to load the updated list.')
             self.status.configure(text=message)
             form_notice = getattr(self, 'deck_form_notice', None)
             if self.view == 'deck_form' and form_notice is not None and form_notice.winfo_exists():
@@ -64,8 +66,12 @@ class FlashcardPage(ctk.CTkFrame):
                                     tr(self.app, 'Create cards, reveal the answer, then rate how well you recalled it.'))
         self.status = header.status
         toolbar = ui_kit.header_actions(app, header)
-        app.button(toolbar, tr(self.app, 'All decks'), self.show_decks, width=110).pack(side="left", padx=(0, 8))
-        app.button(toolbar, tr(self.app, 'Review history'), self.show_history, width=140).pack(side="left", padx=(0, 8))
+        self.all_decks_button = app.button(toolbar, tr(self.app, 'All decks'),
+                                          lambda: self.open_from_header(self.show_decks), width=110)
+        self.all_decks_button.pack(side="left", padx=(0, 8))
+        self.review_history_button = app.button(toolbar, tr(self.app, 'Review history'),
+                                               lambda: self.open_from_header(self.show_history), width=140)
+        self.review_history_button.pack(side="left", padx=(0, 8))
         app.button(toolbar, tr(self.app, 'Refresh'), self.refresh, width=90).pack(side="left")
         self.importer = CsvImportPanel(self, app, self, cards=True)
         self.importer.grid(row=3, column=0, sticky="ew", pady=(0,18));self.importer.grid_remove()
@@ -84,15 +90,26 @@ class FlashcardPage(ctk.CTkFrame):
     def open_generator(self):
         self.generator.open()
 
+    def open_from_header(self, destination):
+        if self.view in ("deck_form", "card_form"):
+            self.status.configure(text=tr(self.app, 'Save or cancel the current draft first.'))
+            return
+        destination()
+
     def clear(self, view, *, preserve_import=False):
         if self.importer.saving:
             raise ValueError("Wait for the flashcard import to finish.")
         if not preserve_import:
             self.importer.cancel()
-        # AI drafts belong to one deck: keep them (and a running request) only
-        # while that same deck stays open, e.g. across search or refresh.
-        if self._generator is not None and not (view == "deck" and self._generator.target_id == self.deck_id):
-            self._generator.close(notify=True)
+        if self._generator is not None and self._generator.target_id is not None:
+            target = self.editing_deck if view == "deck_form" else self.deck_id
+            same_deck = self._generator.target_id == target
+            if not same_deck or view in ("decks", "history"):
+                self._generator.close(notify=True)
+            elif view == "deck":
+                self._generator.grid()
+            else:
+                self._generator.grid_remove()
         if view != "deck":
             self.deck_snapshot = None
         for child in self.body.winfo_children():
@@ -135,9 +152,9 @@ class FlashcardPage(ctk.CTkFrame):
             if self.view == "deck_form" and self.editing_deck is None:
                 self.refresh_deck_subjects()
             return  # Navigation does not discard an unfinished authoring draft.
-        if self.view == "review" and self.queue:
+        if self.view == "review":
             self.show_review()
-        elif self.view == "deck" and self.deck_id is not None:
+        elif self.view in ("deck", "confirm", "card_deleted") and self.deck_id is not None:
             self.show_deck(self.deck_id)
         elif self.view == "history":
             self.show_history()
@@ -208,8 +225,11 @@ class FlashcardPage(ctk.CTkFrame):
             raise ValueError("This deck no longer exists.")
         cards = self.app.store.flashcards(deck_id, self.query.get())
         due = deck["due_count"]  # Uncapped, like the deck list; review batches stay at 100.
+        deleted_card = self.view == "card_deleted"
         self.deck_id = deck_id
         self.clear("deck", preserve_import=preserve_import)
+        if deleted_card:
+            self.status.configure(text=tr(self.app, 'Deleted. Saved review history was kept.'))
         self.deck_snapshot = dict(deck)
         if self._generator is not None:
             self._generator.sync_target()
@@ -296,7 +316,7 @@ class FlashcardPage(ctk.CTkFrame):
         self.subject = ctk.StringVar(value=next(iter(self.subject_ids), "Add a subject first"))
         if not deck:
             self.app.label(self.body, tr(self.app, 'Subject'), 13, "secondary").grid(row=3, column=0, sticky="w")
-            self.subject_menu = ui_kit.option_menu(self.app, self.body, self.subject, list(self.subject_ids) or ["Add a subject first"], command=self.select_deck_subject, translate_values=True)
+            self.subject_menu = ui_kit.option_menu(self.app, self.body, self.subject, list(self.subject_ids) or ["Add a subject first"], command=self.select_deck_subject, translate_values='named_choices')
             self.subject_menu.grid(row=4, column=0, sticky="ew", pady=(4, 14))
         self.app.label(self.body, tr(self.app, 'Description (optional, up to 1,000 characters)'), 13, "secondary").grid(row=5, column=0, sticky="w")
         self.description = ui_kit.textbox(self.app, self.body, 90)
@@ -309,7 +329,8 @@ class FlashcardPage(ctk.CTkFrame):
         actions.grid(row=0, column=0, sticky="w")
         self.save_button = self.app.button(actions, tr(self.app, 'Save deck'), self.save_deck, primary=True, width=125)
         self.save_button.pack(side="left", padx=(0, 8))
-        self.app.button(actions, tr(self.app, 'Cancel'), self.show_decks, width=85).pack(side="left")
+        cancel = self.show_decks if deck_id is None else lambda: self.show_deck(deck_id)
+        self.app.button(actions, tr(self.app, 'Cancel'), cancel, width=85).pack(side="left")
         self.deck_form_notice = self.app.label(footer, "", 13, wraplength=500)
         self.deck_form_notice.grid(row=1, column=0, sticky="ew", pady=(10, 0))
         wrap_labels(footer, self.app, inset=0)
@@ -449,6 +470,9 @@ class FlashcardPage(ctk.CTkFrame):
             self.deck_id = None
             self.show_decks()
         else:
+            self.clear("card_deleted")
+            self.app.button(self.body, tr(self.app, 'Refresh deck'),
+                            lambda: self.show_deck(self.deck_id), primary=True).grid(row=0, column=0, sticky="w")
             self.show_deck(self.deck_id)
 
     @safe

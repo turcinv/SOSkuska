@@ -126,6 +126,9 @@ class Dashboard(ctk.CTk):
         self.bind("<Configure>", self.on_resize)
         self.bind("<Control-k>", self.focus_search)
         self.bind("<Command-k>", self.focus_search)
+        self.bind_class("SOSkuskaSearch", "<Control-k>", self.focus_search)
+        self.bind_class("SOSkuskaSearch", "<Command-k>", self.focus_search)
+        self.bind("<Map>", self.bind_editor_search, add="+")
         self.bind("<Escape>", self.clear_search)
         self.bind("<F1>", self.open_help)
         self.protocol("WM_DELETE_WINDOW", self.close)
@@ -877,13 +880,27 @@ class Dashboard(ctk.CTk):
         self.navigate("Help")
         return "break"
 
+    def bind_editor_search(self, event):
+        # Native Entry/Text shortcuts run before bindings on the root window.
+        widget = event.widget
+        if isinstance(widget, (tkinter.Entry, tkinter.Text)):
+            tags = widget.bindtags()
+            if "SOSkuskaSearch" not in tags:
+                widget.bindtags(("SOSkuskaSearch", *tags))
+
     def focus_search(self, _event=None):
         self.cancel_focus_reveal()
         if self.current_page == "Help":
             self.help_page.search.focus_set()
             self.scroll.reveal_if_outside(self.help_page.search)
             return "break"
-        if self.current_page in ("Practice Tests", "Flashcards", "Statistics", "AI Tutor", "Settings"):
+        if self.current_page == "Flashcards":
+            if self.flashcard_page.view == "deck":
+                search = self.flashcard_page.search
+                search.focus_set()
+                self.scroll.reveal_if_outside(search)
+            return "break"
+        if self.current_page in ("Practice Tests", "Statistics", "AI Tutor", "Settings"):
             return "break"
         if self.current_page == "Question Bank":
             self.question_bank.search.focus_set()
@@ -920,8 +937,7 @@ class Dashboard(ctk.CTk):
             return
         subject_id = subject_id if subject_id is not None else self.selected_subject_id
         if subject_id is None:
-            self.navigate("My Subjects")
-            self.subject_page.show_form()
+            self.open_new_subject()
             self.show_notice(tr(self, 'Create a subject before starting your first focus session.'))
             return
         try:

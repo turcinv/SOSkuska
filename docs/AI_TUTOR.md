@@ -22,7 +22,7 @@ Only Connect or Send starts a request; startup and navigation send nothing. The 
 
 Chats are saved locally and included in backups. Connection choices may be explicitly saved in [Settings](SETTINGS.md), while conversations save separately when you Send. Limits: 12 turns per chat, 4,000 characters per question, 16,000 per answer. Context includes at most six complete pairs / 24,000 characters; the model may not know older content. Output is plain text without Markdown/LaTeX rendering or attached materials. Replies are not verified facts or automatic grading.
 
-HTTP/HTTPS URLs may not contain credentials, a path, query or fragment. HTTPS certificates are verified; redirects and environment HTTP proxies are not used. Authenticated servers are unsupported. Socket timeout is 30 seconds; a wall-clock safeguard is 180 seconds. System DNS/TCP setup can delay cancellation. Connection failure alone does not prove Ollama is missing.
+HTTP/HTTPS URLs may not contain credentials, a path, query or fragment. HTTPS certificates are verified; redirects and environment HTTP proxies are not used. Authenticated servers are unsupported. A chat request can wait up to 120 seconds for the first response byte. The socket idle limit after that is 30 seconds and the full request is limited to 180 seconds. System DNS/TCP setup can delay cancellation. Connection failure alone does not prove Ollama is missing.
 
 API references: [models](https://docs.ollama.com/api/tags) · [chat](https://docs.ollama.com/api/chat) · [streaming](https://docs.ollama.com/api/streaming).
 

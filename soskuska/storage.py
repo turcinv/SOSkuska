@@ -118,6 +118,11 @@ class Store(FocusStoreMixin):
         return store
 
     def _migrate(self):
+        version = self.db.execute("PRAGMA user_version").fetchone()[0]
+        if version > SCHEMA_VERSION:
+            raise ValueError("This database was created by a newer SOSkúška version.")
+        if version == SCHEMA_VERSION:
+            return
         # Avoid executescript: it commits implicitly and would split the migration.
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
@@ -125,6 +130,8 @@ class Store(FocusStoreMixin):
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
             if version > SCHEMA_VERSION:
                 raise ValueError("This database was created by a newer SOSkúška version.")
+            if version == SCHEMA_VERSION:
+                return
             if version < 1:
                 self.db.execute("""CREATE TABLE IF NOT EXISTS tasks (
                     day TEXT NOT NULL, name TEXT NOT NULL, done INTEGER NOT NULL,
@@ -265,7 +272,7 @@ class Store(FocusStoreMixin):
         if type(offset) is not int or offset < 0:
             raise ValueError('Invalid conversation page.')
         return [dict(row) for row in self.db.execute(
-            'SELECT * FROM tutor_conversations ORDER BY updated_at DESC,id DESC LIMIT 21 OFFSET ?', (offset,))]
+            'SELECT * FROM tutor_conversations ORDER BY study_utc_key(updated_at) DESC,id DESC LIMIT 21 OFFSET ?', (offset,))]
 
     def tutor_conversation(self, conversation_id):
         with self.db:
@@ -431,10 +438,11 @@ class Store(FocusStoreMixin):
 
     def create_topic(self, subject_id, name):
         name, key = topic_fields(name)
-        if self.subject(subject_id) is None:
-            raise ValueError("This subject no longer exists.")
         try:
             with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                if self.subject(subject_id) is None:
+                    raise ValueError("This subject no longer exists.")
                 cursor = self.db.execute("INSERT INTO topics(subject_id,name,name_key) VALUES (?,?,?)", (subject_id, name, key))
             return cursor.lastrowid
         except sqlite3.IntegrityError:
@@ -487,8 +495,9 @@ class Store(FocusStoreMixin):
 
     def create_question(self, subject_id, prompt, options, correct_option, difficulty="Medium", topic_id=None, explanation=""):
         fields = question_fields(prompt, options, correct_option, difficulty, explanation)
-        self._validate_question_topic(subject_id, topic_id)
         with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self._validate_question_topic(subject_id, topic_id)
             cursor = self.db.execute("""INSERT INTO questions(
                 subject_id,topic_id,prompt,option_a,option_b,option_c,option_d,correct_option,difficulty,explanation)
                 VALUES (?,?,?,?,?,?,?,?,?,?)""", (subject_id, topic_id, *fields))

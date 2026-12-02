@@ -103,6 +103,11 @@ class StatisticsTests(unittest.TestCase):
         aid = self.store.start_practice(self.sid, 1)
         self.store.save_practice_answer(aid, 0, 0)
         self.assertEqual(self.report()["practice_completed"], 0)
+        # A stale timestamp on a locally edited row must not override its in-progress status.
+        with self.store.db:
+            self.store.db.execute("UPDATE practice_attempts SET completed_at=? WHERE id=?",
+                                  (local_noon(TODAY).isoformat(), aid))
+        self.assertEqual(self.report()["practice_completed"], 0)
         self.store.discard_practice(aid)
         self.assertEqual(self.report()["practice_completed"], 0)
 

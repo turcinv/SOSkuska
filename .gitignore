@@ -9,6 +9,13 @@ __pycache__/
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.codegraph/
+.claude/
+.agent/
 .DS_Store
 .playwright-cli/
 .superdesign/

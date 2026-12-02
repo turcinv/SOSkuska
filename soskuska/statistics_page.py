@@ -13,6 +13,7 @@ class StatisticsPage(ctk.CTkFrame):
         super().__init__(parent, fg_color="transparent", corner_radius=0)
         self.app = app
         self.report = None
+        self.pending_period = None
         self.summary_cards = []
         self.summary_columns = None
         self.grid_columnconfigure(0, weight=1)
@@ -24,7 +25,7 @@ class StatisticsPage(ctk.CTkFrame):
         toolbar.grid_columnconfigure(0, weight=1)
         self.period=ctk.StringVar(value='Last 7 days')
         self.period_picker=ui_kit.option_menu(app,toolbar,self.period,list(PERIODS),
-            command=lambda _:self.load(),width=190)
+            command=self.load,width=190)
         self.period_picker.grid(row=0,column=0,sticky='w',padx=(0,12))
         self.refresh_button=app.button(toolbar,tr(app,'Refresh'),self.load,width=95)
         self.refresh_button.grid(row=0,column=1)
@@ -36,13 +37,19 @@ class StatisticsPage(ctk.CTkFrame):
     def resize(self, event):
         self.layout_summary()
 
-    def load(self):
+    def load(self, period=None):
+        period = period or self.pending_period or self.period.get()
         try:
-            report = self.app.store.statistics(self.period.get())
+            report = self.app.store.statistics(period)
         except (sqlite3.Error, ValueError):
+            self.pending_period = period
+            if self.report is not None:
+                self.period.set(self.report["period"])
             self.status.configure(text=tr(self.app, 'Could not refresh statistics. Previous report, if any, is unchanged. Press Refresh to retry.'))
             return
         # Replace the visible snapshot only after every query succeeds.
+        self.pending_period = None
+        self.period.set(report["period"])
         self.report = report
         self.summary_cards = []
         self.summary_columns = None
