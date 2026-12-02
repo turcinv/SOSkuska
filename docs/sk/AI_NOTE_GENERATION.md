@@ -31,3 +31,14 @@ Po dokončení sa každý návrh zobrazí s políčkom. Pri otázkach vidíte v�
 Návrhy od AI môžu byť chybné, neúplné alebo nepodložené vašimi poznámkami, hoci model dostane pokyn použiť len ich. Pred uložením si prečítajte každú položku. Menšie modely dodržiavajú štruktúru menej spoľahlivo; ak sa zobrazí „did not return valid JSON", skúste to znova alebo zvoľte iný model. Požiadavky vypršia po 5 minútach; dlhé poznámky alebo 20 otázok trvajú na pomalých počítačoch dlhšie. Zmena nastavení AI a obnovenie zálohy počkajú, kým generovanie neskončí alebo sa nezastaví.
 
 Automatické kontroly používajú miestny testovací server. Prvé vyhodnotenie so skutočným modelom prebehlo 26. novembra 2026 s modelom `qwen3:4b-instruct-2507-q4_K_M` a krátkymi poznámkami v angličtine, češtine, slovenčine a ruštine. Vo všetkých prípadoch vytvoril platné návrhy a na počítači Mac s Apple Silicon trvala jedna požiadavka asi 8–35 sekúnd. Slabé nesprávne možnosti sa stále vyskytujú, preto je kontrola každého návrhu nutná. Iné modely, dlhé poznámky a pomalší hardvér vyhodnotené neboli.
+
+## Kontroly kvality · v0.33
+
+Každá kartička má overovať jeden fakt a každá otázka mať práve jednu správnu odpoveď; prompty to od modelu žiadajú. Po prijatí návrhov SOSkúška navyše:
+
+- vynechá návrh, ktorý sa pýta na to isté ako iný (pri testových otázkach aj s rovnakou správnou odpoveďou), bez ohľadu na veľkosť písmen, diakritiku a medzery, ponechá kópiu s menej varovaniami a vynechanú vypíše;
+- označí **⚠** návrh, ktorý sa pýta na dve veci naraz (opytovacie slovo pred aj za „a“);
+- označí **⚠** návrh s dlhou odpoveďou (kartička nad 200 znakov alebo 30 slov, správna možnosť nad 150 znakov alebo 25 slov);
+- označí **⚠** návrh, ktorého otázka, odpoveď alebo vysvetlenie obsahuje číslo, ktoré v poznámkach nie je (desatinná čiarka sa počíta ako bodka). Nesprávne možnosti môžu iné čísla používať zámerne a nekontrolujú sa.
+
+Označené návrhy začínajú nezaškrtnuté. Tieto kontroly iba pomáhajú pri čítaní: neposudzujú význam, preto si pred **Save selected** prečítajte každý návrh.

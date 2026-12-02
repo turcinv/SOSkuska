@@ -111,7 +111,7 @@ def generation_case(endpoint, model, kind, lang, notes, count, language='Automat
     if result['event'] != 'done':
         return case
     try:
-        preview = parse_generated(kind, result['text'], count, notes if language == 'Automatic' else None)
+        preview = parse_generated(kind, result['text'], count, notes, same_language=language == 'Automatic')
     except (ValueError, RecursionError) as exc:
         case.update(valid_json=False, parse_error=str(exc))
         return case
@@ -120,6 +120,7 @@ def generation_case(endpoint, model, kind, lang, notes, count, language='Automat
     case.update(valid_json=True, returned=preview['total'], valid=len(rows), issues=preview['errors'],
                 grounding=[grounding(t, notes) for t in texts],
                 weak_support=[row.get('weak_support') for row in rows],
+                warnings=[row.get('warnings', []) for row in rows],
                 languages=[script_language(t) for t in texts])
     if kind == 'questions':
         case['correct_positions'] = ['ABCD'[row['fields'][5]] for row in rows]

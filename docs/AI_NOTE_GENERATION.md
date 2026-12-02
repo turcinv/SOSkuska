@@ -31,3 +31,14 @@ When it finishes, each draft appears with a checkbox. Questions show all four op
 AI drafts can be wrong, incomplete or not supported by your notes even though the model is told to use only them. Read every item before saving. Smaller models follow the structure less reliably; if you get "did not return valid JSON", retry or choose another model. Requests time out after 5 minutes; long notes or 20 questions take longer on slow computers. Changing AI settings and restoring a backup wait until generation finishes or is stopped.
 
 Automated checks use a local test server. A first real-model evaluation on 26 November 2026 used `qwen3:4b-instruct-2507-q4_K_M` with short notes in English, Czech, Slovak and Russian. It produced valid drafts in every case and took about 8–35 seconds per request on an Apple Silicon Mac. Weak distractors still occur, so reviewing every draft remains necessary. Other models, long notes and slower hardware have not been evaluated.
+
+## Quality checks · v0.33
+
+Each flashcard should test one fact and each question should have exactly one correct answer; the prompts ask the model for that. After a draft arrives, SOSkúška also:
+
+- skips a draft that asks the same question as another one (for multiple-choice, also with the same correct answer), ignoring case, accents and spacing, keeps the copy with fewer warnings and lists the skipped one;
+- marks **⚠** a draft that asks two things at once (a question word before and after an "and");
+- marks **⚠** a draft whose answer is long (cards over 200 characters or 30 words, correct options over 150 characters or 25 words);
+- marks **⚠** a draft whose question, answer or explanation contains a number that does not appear in your notes (a decimal comma counts as a point). Wrong options may use other numbers on purpose and are not checked.
+
+Marked drafts start unticked. These checks are reading aids: they do not judge meaning, so still read every draft before **Save selected**.

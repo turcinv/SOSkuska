@@ -243,5 +243,98 @@ class LoopbackTests(unittest.TestCase):
         self.assertEqual(wait(task)[0], 'stopped')
 
 
+class DraftQualityTests(unittest.TestCase):
+    """v0.33: one fact per card, one unambiguous answer, no near-duplicates, flagged numbers and length."""
+
+    NOTES = 'Oxidative phosphorylation produces about 26 to 28 ATP. The pH of blood is 7,4. Glycolysis yields 2 ATP.'
+
+    def test_prompts_ask_for_one_fact_one_answer_and_no_repeats(self):
+        cards = generation_messages('cards', 'Notes', 5)[0]['content']
+        questions = generation_messages('questions', 'Notes', 5)[0]['content']
+        self.assertIn('exactly one fact', cards)
+        self.assertIn('never two questions joined', cards)
+        self.assertIn('exactly one correct answer', questions)
+        self.assertIn('none of them also correct or partly correct', questions)
+        for prompt in (cards, questions):
+            self.assertIn('Never create two items that ask the same thing.', prompt)
+            self.assertIn('Copy numbers exactly', prompt)
+
+    def test_same_question_ignoring_case_accents_and_punctuation_is_dropped(self):
+        items = [{'front': 'Co je ATP?', 'back': 'Energie.'}, {'front': 'co je  atp', 'back': 'Molekula energie.'},
+                 {'front': 'Čo je ATP?!', 'back': 'Iná odpoveď.'}, {'front': 'Kde probíhá glykolýza?', 'back': 'V cytoplazmě.'}]
+        preview = parse_generated('cards', json.dumps(items), 5)
+        self.assertEqual([row['fields'][0] for row in preview['rows']], ['Co je ATP?', 'Kde probíhá glykolýza?'])
+        self.assertIn('Item 2: Same question as item 1.', preview['errors'])
+        self.assertIn('Item 3: Same question as item 1.', preview['errors'])
+
+    def test_numbers_missing_from_notes_are_flagged_with_decimal_commas_read_as_points(self):
+        cards = [{'front': 'How much ATP does oxidative phosphorylation produce?', 'back': 'More than 25 ATP.'},
+                 {'front': 'What is the pH of blood?', 'back': 'About 7.4.'},
+                 {'front': 'How much ATP does glycolysis yield?', 'back': '2 ATP.'}]
+        rows = parse_generated('cards', json.dumps(cards), 5, self.NOTES)['rows']
+        self.assertEqual([row.get('missing_numbers') for row in rows], [['25'], None, None])
+        self.assertIn('missing_numbers', rows[0]['warnings'])
+        # Other output languages: no word-support check, numbers still checked.
+        other = parse_generated('cards', json.dumps(cards[:1]), 5, self.NOTES, same_language=False)['rows'][0]
+        self.assertNotIn('weak_support', other)
+        self.assertEqual(other['warnings'], ['missing_numbers'])
+
+    def test_wrong_options_may_use_numbers_that_are_not_in_the_notes(self):
+        item = dict(QUESTION, question='How much ATP does glycolysis yield?', correct_answer='2 ATP',
+                    wrong_answers=['4 ATP', '36 ATP', '12 ATP'], explanation='Glycolysis yields 2 ATP.')
+        row = parse_generated('questions', json.dumps([item]), 3, self.NOTES)['rows'][0]
+        self.assertNotIn('missing_numbers', row['warnings'])
+        wrong_key = dict(item, correct_answer='3 ATP')
+        self.assertIn('missing_numbers', parse_generated('questions', json.dumps([wrong_key]), 3, self.NOTES)['rows'][0]['warnings'])
+
+    def test_questions_asking_two_things_are_flagged_in_all_languages(self):
+        from note_generation import asks_two_things
+        for text in ('Where does the Krebs cycle take place and what does it release?',
+                     'Kde probíhá Krebsův cyklus a co z něj vzniká?', 'Kde prebieha cyklus a čo z neho vzniká?',
+                     'Где проходит цикл Кребса и что он выделяет?'):
+            self.assertTrue(asks_two_things(text), text)
+        for text in ('What is FIFO and LIFO?', 'Kde probíhá glykolýza?', 'Which is larger, 2 or 3?', 'Что такое ATP?'):
+            self.assertFalse(asks_two_things(text), text)
+        row = parse_generated('cards', json.dumps([{'front': 'Kde probíhá Krebsův cyklus a co z něj vzniká?',
+                                                    'back': 'V matrix.'}]), 5)['rows'][0]
+        self.assertEqual(row['warnings'], ['two_questions'])
+
+    def test_review_edge_cases_for_the_heuristics(self):
+        from note_generation import asks_two_things, missing_numbers, question_key
+        for text in ('What is a person who studies fossils called?', 'Which organelle is a site where ATP is made?',
+                     'Jaký je rozdíl mezi DNA a RNA, které nesou informaci?',
+                     'Какой газ выделяют растения и животные, когда дышат?'):
+            self.assertFalse(asks_two_things(text), text)
+        self.assertTrue(asks_two_things('Kde vzniká ATP a z čeho?'))
+        # Formatting is not a different number; a changed sign is.
+        for draft, notes in (('1 000 000', '1,000,000'), ('1 500 km', '1,500 km'), ('1500', '1,500'),
+                             ('2.50', '2,5'), ('3.0', '3'), ('5', '05'), ('1, 2 and 3', 'steps 1,2,3'),
+                             ('CO2 and H2O', 'carbon dioxide'), ('26-28 ATP', '26 to 28 ATP')):
+            self.assertEqual(missing_numbers(draft, notes), [], (draft, notes))
+        self.assertEqual(missing_numbers('It freezes at -40 °C.', 'It freezes at 40 °C.'), ['-40'])
+        self.assertEqual(missing_numbers('About 25 or 30.', 'About 30.'), ['25'])
+        # Signs and operators keep questions apart.
+        self.assertNotEqual(question_key('What is -5 + 3?'), question_key('What is 5 + 3?'))
+        self.assertNotEqual(question_key('Is x > 0?'), question_key('Is x < 0?'))
+        self.assertEqual(question_key('Co je ATP?'), question_key('co je  atp'))
+
+    def test_questions_differ_by_answer_and_the_cleaner_copy_is_kept(self):
+        generic = [dict(QUESTION, question='Which statement is true?', correct_answer='Queues are FIFO'),
+                   dict(QUESTION, question='Which statement is true?', correct_answer='Stacks are LIFO')]
+        self.assertEqual(len(parse_generated('questions', json.dumps(generic), 5)['rows']), 2)
+        cards = [{'front': 'How many ATP?', 'back': 'About 25 ATP.'}, {'front': 'How many ATP?', 'back': 'About 26 to 28 ATP.'}]
+        preview = parse_generated('cards', json.dumps(cards), 5, self.NOTES)
+        self.assertEqual([row['fields'][1] for row in preview['rows']], ['About 26 to 28 ATP.'])
+        self.assertIn('Item 1: Same question as item 2.', preview['errors'])
+
+    def test_long_answers_are_flagged(self):
+        long_back = 'Glycolysis happens in the cytoplasm and splits glucose ' * 5
+        rows = parse_generated('cards', json.dumps([{'front': 'Glycolysis?', 'back': long_back},
+                                                    {'front': 'Short?', 'back': 'Yes.'}]), 5)['rows']
+        self.assertEqual([row['warnings'] for row in rows], [['long_answer'], []])
+        question = dict(QUESTION, correct_answer='A queue, which removes items in the same order ' * 4)
+        self.assertEqual(parse_generated('questions', json.dumps([question]), 3)['rows'][0]['warnings'], ['long_answer'])
+
+
 if __name__ == '__main__':
     unittest.main()

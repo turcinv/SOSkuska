@@ -21,6 +21,37 @@ Step 1 also commits this plan as `docs/agents/V0_33_PLAN.md`, following the exis
 
 ---
 
+## Progress · where we stopped (1 December 2026)
+
+| Step | State | PR |
+| --- | --- | --- |
+| 0 AI baseline | Done; raw run in `design/ai-note-generation/eval-3-v0.33-baseline.json` | — |
+| 1 Known bugs | Merged | #89 |
+| 2 Shared UI (`ui_kit.py`) | Merged | #90 |
+| 3 Compact focus room, one main action | Merged | #91 |
+| 4 What to study today | Merged | #92 |
+| 5 Retry wrong questions | Merged | #93 |
+| 6 Concise Tutor prompts | Merged (includes the split studio layout check) | #94 |
+| 7 Note-generation quality | PR open against `main`; merge when CI is green | #95 |
+| 8 PDF import | **Next. Not started.** | — |
+| 9 End-to-end check, manual Windows pass, release | Not started | — |
+
+How to continue:
+
+1. Check CI on #95 (`gh pr checks 95 --repo turcinv/SOSkuska`) and merge it when green. A macOS job "cancelled" after 15 minutes with no steps means no runner was assigned, not a test failure.
+2. Start Step 8 from current `main` (`feature/pdf-notes`). Adding `pypdf` means a pinned dependency in `soskuska/requirements.txt`, the PyInstaller spec, and a new worker in `worker_command.WORKERS` / `worker_entry`. The container build needs network for pip.
+3. Step 9: `check_study_flow.py` (PDF → notes → generate → save → test → result → retry → Dashboard suggestion), a final `tools/evaluate_ai.py` run compared with `tools/compare_ai_eval.py` against `eval-3-v0.33-baseline.json`, the user's manual Windows pass, then the release-label PR for v0.33.0. Update the "27/28 GUI scripts" and "403 unit tests at v0.32.0" counts in DEVELOPMENT/CONTAINER_TESTS/WORKFLOW at release.
+
+Notes for the next session:
+
+- Reviews ran as independent same-family subagents at medium effort. The codex-backend "Sol" spawn described in WORKFLOW.md is not available in the desktop app, so no cross-model review has been done for v0.33 yet.
+- The app's Auto-fix monitor worked for #89–#91 but turning it on for later PRs was refused by the permission check; check CI explicitly instead.
+- `check_studio_layout.py` now needs close to its 60-second process bound on a loaded hosted runner: on #94 it finished 7 of 8 language/scale passes (startup about 1.3 s CPU there, 0.68 s in the container) before the bound, while the same job passed on #91–#93. The re-run failed the same way, so `tools/run_checks.py` now runs the check as two processes of two languages each (about 14 s each in the container); the 60 s guard is unchanged.
+- GUI checks run in the container only (`DOCKER_HOST=unix:///Users/turcinv/.docker/run/docker.sock`, `/Applications/Docker.app/Contents/Resources/bin/docker`); one native window opened by mistake on 1 December.
+- Each step's decisions and safeguards are in the "v0.33" sections of `docs/agents/RUNTIME.md`, `STUDY.md`, `AI_SETTINGS.md` and `MCP.md`.
+
+---
+
 ## Step 0: AI quality baseline (no PR)
 
 Before any prompt change, run `tools/evaluate_ai.py --model qwen3:4b-instruct-2507-q4_K_M --output .local-data/ai-eval-before` on `main`. It uses fixed built-in notes and mode questions, so the before/after comparison uses the same inputs. This needs local Ollama and the model, so I will ask you before starting it.

@@ -31,3 +31,14 @@ Po dokončení se každý návrh zobrazí s políčkem. U otázek vidíte všech
 Návrhy od AI mohou být chybné, neúplné nebo nepodložené vašimi poznámkami, přestože model dostane pokyn použít jen je. Před uložením si přečtěte každou položku. Menší modely dodržují strukturu méně spolehlivě; pokud se zobrazí „did not return valid JSON", zkuste to znovu nebo zvolte jiný model. Požadavky vyprší po 5 minutách; dlouhé poznámky nebo 20 otázek trvají na pomalých počítačích déle. Změna nastavení AI a obnovení zálohy počkají, dokud generování neskončí nebo se nezastaví.
 
 Automatické kontroly používají místní testovací server. První vyhodnocení se skutečným modelem proběhlo 26. listopadu 2026 s modelem `qwen3:4b-instruct-2507-q4_K_M` a krátkými poznámkami v angličtině, češtině, slovenštině a ruštině. Ve všech případech vytvořil platné návrhy a na počítači Mac s Apple Silicon trval jeden požadavek asi 8–35 sekund. Slabé nesprávné možnosti se stále vyskytují, proto je kontrola každého návrhu nutná. Jiné modely, dlouhé poznámky a pomalejší hardware vyhodnoceny nebyly.
+
+## Kontroly kvality · v0.33
+
+Každá kartička má ověřovat jeden fakt a každá otázka mít právě jednu správnou odpověď; prompty to po modelu žádají. Po přijetí návrhů SOSkúška navíc:
+
+- vynechá návrh, který se ptá na totéž co jiný (u testových otázek i se stejnou správnou odpovědí), bez ohledu na velikost písmen, diakritiku a mezery, ponechá kopii s méně varováními a vynechanou vypíše;
+- označí **⚠** návrh, který se ptá na dvě věci najednou (tázací slovo před i za „a“);
+- označí **⚠** návrh s dlouhou odpovědí (kartička nad 200 znaků nebo 30 slov, správná možnost nad 150 znaků nebo 25 slov);
+- označí **⚠** návrh, jehož otázka, odpověď nebo vysvětlení obsahuje číslo, které v poznámkách není (desetinná čárka se počítá jako tečka). Chybné možnosti mohou jiná čísla používat záměrně a nekontrolují se.
+
+Označené návrhy začínají nezaškrtnuté. Tyto kontroly jen pomáhají při čtení: neposuzují význam, proto si před **Save selected** přečtěte každý návrh.

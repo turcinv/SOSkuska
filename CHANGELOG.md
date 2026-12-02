@@ -10,6 +10,7 @@
 - What to study today: the Dashboard suggests up to three things, each with its reason and an Open button: the deck with most due flashcards, the mistakes in your last test and preparation for your nearest exam (first when it is three days away or less). It only reads your saved data. [In-app Help](docs/IN_APP_HELP.md) describes it.
 - Retry wrong questions: a test result with wrong or unanswered questions can start a new test with only those questions (shuffled, same time limit, saved snapshots, so it also works after the original questions were edited or deleted). The original result stays unchanged in history. [Practice history](docs/PRACTICE_HISTORY.md).
 - AI Tutor: shorter answers with the direct answer first and one concrete example; hints give only the next step and wait; Quiz me asks exactly one new question about a different detail and waits for your answer. The Explain answer study mode keeps its v0.25 prompt. Measured with a local model on the same evaluation set before and after (see the evaluation record).
+- AI drafts from notes: the prompts ask for one fact per flashcard and exactly one unambiguous correct answer per question. A draft asking the same question as an earlier one (ignoring case, accents and punctuation) is skipped and listed. Drafts that ask two things at once, have a long answer or contain numbers that are not in your notes are marked ⚠ and start unticked, in every language. Review before saving is unchanged. `tools/compare_ai_eval.py` compares two evaluation runs.
 
 ## 0.32.0 — 2026-11-27
 

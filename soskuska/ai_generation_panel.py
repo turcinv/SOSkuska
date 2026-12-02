@@ -138,8 +138,11 @@ class NoteGenerationPanel(ctk.CTkFrame):
             return tr(self.app, line)
         detail = match[2]
         duplicate = re.fullmatch(r'Duplicate of item (\d+) (\(.*\)\.)', detail)
+        same = re.fullmatch(r'Same question as item (\d+)\.', detail)
         if duplicate:
             detail = tr(self.app, 'Duplicate of item {v0} ' + duplicate[2], v0=duplicate[1])
+        elif same:
+            detail = tr(self.app, 'Same question as item {v0}.', v0=same[1])
         else:
             detail = tr(self.app, detail)
         return tr(self.app, 'Item {v0}: {v1}', v0=match[1], v1=detail)
@@ -317,10 +320,11 @@ class NoteGenerationPanel(ctk.CTkFrame):
             self.controls()
 
     def finish(self, text):
-        # Support checks compare words with the notes, so only for same-language drafts.
-        notes = self.request['notes'] if self.request.get('language') == 'Automatic' else None
+        # Word-support checks compare words with the notes, so only for same-language
+        # drafts; numbers and answer length are checked in every language.
         try:
-            preview = parse_generated(self.kind, text, self.request['count'], notes)
+            preview = parse_generated(self.kind, text, self.request['count'], self.request['notes'],
+                                      same_language=self.request.get('language') == 'Automatic')
         except (ValueError, RecursionError) as exc:
             message = str(exc) if isinstance(exc, ValueError) else 'The model did not return valid JSON. Try again or choose another model.'
             self.status.configure(text=tr(self.app, message))
@@ -340,7 +344,8 @@ class NoteGenerationPanel(ctk.CTkFrame):
             frame = ctk.CTkFrame(self.results, fg_color=C['raised'], corner_radius=12)
             frame.grid(row=index, column=0, sticky='ew', pady=(0, 8))
             frame.grid_columnconfigure(1, weight=1)
-            var = ctk.BooleanVar(master=self, value=not row.get('weak_support'))
+            warnings = row.get('warnings', [])
+            var = ctk.BooleanVar(master=self, value=not warnings)  # Any warning: unticked until checked.
             check = ctk.CTkCheckBox(frame, text='', variable=var, width=24, checkbox_width=18, checkbox_height=18,
                 fg_color=C['primary'], hover_color=C['primary_hover'], border_color=C['border'],
                 checkmark_color=C['on_primary'], text_color=C['text'], command=self.controls)
@@ -360,9 +365,16 @@ class NoteGenerationPanel(ctk.CTkFrame):
             body = self.app.label(frame, detail, 12, 'secondary', wraplength=600, justify='left')
             body.grid(row=1, column=1, sticky='ew', padx=(0, 14), pady=(0, 12))
             labels = [heading, body]
-            if row.get('weak_support'):
+            if warnings:
                 body.grid_configure(pady=(0, 4))
-                warning = self.app.label(frame, tr(self.app, '⚠ The answer was not clearly found in your notes, so this draft is unticked. Check it before saving.'),
+                messages = {
+                    'weak_support': tr(self.app, '⚠ The answer was not clearly found in your notes, so this draft is unticked. Check it before saving.'),
+                    'two_questions': tr(self.app, '⚠ This asks two things at once. Untick it, or save it and split it later in the deck or question bank.'),
+                    'long_answer': tr(self.app, '⚠ The answer is long; one item should test one short fact. Untick it, or save it and shorten it later.'),
+                    'missing_numbers': tr(self.app, '⚠ Numbers not found in your notes: {v0}. Check them before saving.',
+                                          v0=', '.join(row.get('missing_numbers', []))),
+                }
+                warning = self.app.label(frame, '\n'.join(messages[code] for code in warnings),
                                          12, 'warning', wraplength=600, justify='left')
                 warning.grid(row=2, column=1, sticky='ew', padx=(0, 14), pady=(0, 12))
                 labels.append(warning)
