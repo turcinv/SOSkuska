@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
-## Unreleased
+## 0.33.1 — 2026-12-02
 
 - Review fixes for v0.33 (independent review of 2 December 2026, [record](docs/REVIEW_FINDINGS.md)):
   - The Dashboard's exam suggestion no longer opens another subject's question bank over an open question, topic or AI draft there; it asks you to save or cancel first.
