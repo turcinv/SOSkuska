@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydáno
+## 0.33.2 — 2026-12-02
 
 - Ověření zálohy odmítne data zkoušek a počítadla, která by znemožnila čtení nebo další ukládání (F52-08, F52-19).
 - Načítání poznámek z PDF zachová dosud načtený text, když stránka dosáhne limitu čtení (F52-07).

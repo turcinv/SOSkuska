@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
-## Unreleased
+## 0.33.2 — 2026-12-02
 
 - Restore validation refuses exam dates and counters that would break reads or later saves (F52-08, F52-19).
 - PDF notes keep the text already read when a page reaches the extraction limit (F52-07).
