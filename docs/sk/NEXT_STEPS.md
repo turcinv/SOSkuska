@@ -15,7 +15,7 @@ Aktuálne vydanie: **v0.33.0**, schéma **10**.
 - **v0.31.1:** požiadavky AI sa už nezdržia, keď by sa garbage collector spustil v ich pracovnom vlákne; nástroj s ukážkovými dátami na akceptáciu MCP.
 - **v0.31.2:** opravy siedmich zistení z revízie 27. novembra ([záznam](REVIEW_FINDINGS.md)).
 - **v0.32.0:** pomocník v aplikácii ([sprievodca](IN_APP_HELP.md)).
-- **v0.33.0:** jednotná hlavička a hlavná akcia na každej stránke, Čo sa dnes učiť, opakovanie nesprávnych otázok, stručnejší Tútor, kontroly kvality návrhov a poznámky z PDF ([changelog](CHANGELOG.md)).
+- **v0.33.0:** jednotná hlavička a hlavná akcia na každej stránke, Čo sa dnes učiť, opakovanie nesprávnych otázok, stručnejší Tutor, kontroly kvality návrhov a poznámky z PDF ([changelog](CHANGELOG.md)).
 - Skoršie kroky 1–5 svetlého UI sú historické; ich vizuálny smer nahrádza mačacia značka.
 
 ## Odporúčané poradie

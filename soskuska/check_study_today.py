@@ -102,7 +102,7 @@ def check_wide():
     flash.show_decks()
     # Unsaved AI drafts in the open deck are never discarded by the shortcut.
     flash.open_deck(deck)
-    flash._generator = SimpleNamespace(busy=False, preview={"rows": [{}]}, target_id=deck,
+    flash._generator = SimpleNamespace(busy=False, reading=False, preview={"rows": [{}]}, target_id=deck,
                                        sync_target=lambda: None, close=lambda notify=False: False)
     app.navigate("Dashboard")
     app.today_buttons[1].invoke()
@@ -141,6 +141,26 @@ def check_compact():
         except sqlite3.OperationalError:
             pass
     assert card_texts() == before
+    # An exam with no questions opens its question bank, never over another subject's open draft.
+    chemistry = store.create_subject("Chemistry", exam_date=(date.today() + timedelta(days=1)).isoformat())
+    bank = app.question_bank
+    app.open_question_bank(physics)
+    bank.show_question_form()
+    bank.prompt_entry.insert("1.0", "Unsaved physics draft")
+    app.navigate("Dashboard")
+    app.refresh_data()
+    exam = next(index for index, entry in enumerate(app.today_entries) if entry["kind"] == "exam")
+    assert app.today_entries[exam]["subject_id"] == chemistry and not app.today_entries[exam]["questions"]
+    app.today_buttons[exam].invoke()
+    assert bank.subject_id == physics and bank.question_form.grid_info()
+    assert bank.prompt_entry.get("1.0", "end-1c") == "Unsaved physics draft"
+    assert bank.status.cget("text") == app.translator.text("Save or cancel the open draft here first, then open the suggestion again.")
+    bank.hide_question_form()
+    app.navigate("Dashboard")
+    app.today_buttons[exam].invoke()
+    assert app.current_page == "Question Bank" and bank.subject_id == chemistry
+    store.update_subject(chemistry, "Chemistry", exam_date="")
+    app.navigate("Dashboard")
     # Without an exam, due cards or mistakes the panel shows its empty state.
     store.update_subject(physics, "Physics", exam_date="")
     store.delete_deck(deck)

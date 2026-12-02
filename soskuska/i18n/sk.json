@@ -252,7 +252,7 @@
   "Importing all {v0}… Wait for completion before closing.": "Importujem všetky záznamy ({v0})… Pred zatvorením počkaj na dokončenie.",
   "Importing {v0}": "Importujem {v0}",
   "Importing… Please wait. All records save together.": "Importujem… Počkaj. Všetky záznamy sa uložia spoločne.",
-  "In {v0} days": "O {v0} dní",
+  "In {v0} days": "Zostáva dní: {v0}",
   "Incorrect": "Nesprávne",
   "Interface language (applies after restart)": "Jazyk rozhrania (po reštarte)",
   "Invalid CSV header: ": "Neplatná hlavička CSV: ",
@@ -837,8 +837,8 @@
   "Prepare for your exam": "Pripravte sa na skúšku",
   "{v0} exam today": "Skúška z predmetu {v0} je dnes",
   "{v0} exam tomorrow": "Skúška z predmetu {v0} je zajtra",
-  "{v0} exam in {v1} days": "Skúška z predmetu {v0} o {v1} dní",
-  "Practise": "Precvičiť",
+  "{v0} exam in {v1} days": "Skúška z predmetu {v0}, zostáva dní: {v1}",
+  "Practice": "Precvičiť",
   "Add questions": "Pridať otázky",
   "Save or cancel the current draft before studying.": "Pred štúdiom rozpísaný návrh uložte alebo zrušte.",
   "Choose the number of questions and start a test for {v0}.": "Zvoľte počet otázok a spustite test z predmetu {v0}.",
@@ -878,5 +878,8 @@
   "The PDF has no pages.": "PDF nemá žiadne strany.",
   "No text found in this PDF. Scanned pages are images; SOSkúška does not read text from images.": "V tomto PDF nie je žiadny text. Naskenované strany sú obrázky; SOSkúška z obrázkov text nečíta.",
   "The PDF could not be opened.": "PDF sa nepodarilo otvoriť.",
-  "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.": "Prečítalo sa len prvých {v0} z {v1} strán; ak potrebujete zvyšok, načítajte kratšie PDF."
+  "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.": "Prečítalo sa len prvých {v0} z {v1} strán; ak potrebujete zvyšok, načítajte kratšie PDF.",
+  "Save or cancel the open draft here first, then open the suggestion again.": "Najprv tu uložte alebo zrušte otvorený koncept a potom návrh otvorte znova.",
+  "No text found in the pages read before the page or time limit. Split the PDF or copy the part you need.": "V stranách prečítaných pred limitom strán alebo času nie je žiadny text. Rozdeľte PDF alebo skopírujte potrebnú časť.",
+  "The PDF pages are too large to read. Copy the text you need instead.": "Strany PDF sú príliš veľké na prečítanie. Skopírujte namiesto toho potrebný text."
 }

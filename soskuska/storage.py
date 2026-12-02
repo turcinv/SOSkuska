@@ -763,7 +763,13 @@ class Store(FocusStoreMixin):
                     self._check_practice_answers(attempt_id, expected_answers)
                     finished = now.isoformat()
                 self.db.execute("UPDATE practice_attempts SET status='completed',completed_at=? WHERE id=?", (finished, attempt_id))
-        return self.practice_attempt(attempt_id)
+            elif expected_answers is not None:
+                # A confirmed Submit for a test another window already submitted: its
+                # answers may differ from the ones this window confirmed.
+                raise PracticeCompletedError(attempt_id)
+            # Read inside the transaction: a failed read rolls the completion back, so the
+            # automatic retry (still with the confirmed answers) completes it again.
+            return self.practice_attempt(attempt_id)
 
     def discard_practice(self, attempt_id, *, expected_answers=None):
         """Return True if discarded, False if expiry saved the result instead."""

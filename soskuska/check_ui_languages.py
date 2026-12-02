@@ -337,12 +337,15 @@ def check(path,language,reopen=False,scale=1.0):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--language');parser.add_argument('--data',type=Path);parser.add_argument('--reopen',action='store_true');parser.add_argument('--scale',type=float,choices=(1.0,1.5),default=1.0);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--language');parser.add_argument('--data',type=Path);parser.add_argument('--reopen',action='store_true');parser.add_argument('--scale',type=float,choices=(1.0,1.5),default=1.0)
+    # tools/run_checks.py splits the four languages over two processes: all four took 54-68 s
+    # in the container against the 60 s per-script guard (2 December 2026).
+    parser.add_argument('--languages',nargs='+',choices=list(LANGUAGE_CODES),default=list(LANGUAGE_CODES));args=parser.parse_args()
     ctk.set_appearance_mode('dark')
     if args.language:check(args.data,args.language,args.reopen,args.scale)
     else:
         with tempfile.TemporaryDirectory() as folder:
-            for language in LANGUAGE_CODES:
+            for language in args.languages:
                 path=Path(folder)/(language+'.db')
                 for flags in ([],['--reopen']):
                     subprocess.run([sys.executable,'-X','faulthandler','-u',str(Path(__file__).resolve()),'--language',language,'--data',str(path),*flags],check=True,timeout=25)

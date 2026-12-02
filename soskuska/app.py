@@ -417,7 +417,7 @@ class Dashboard(ctk.CTk):
         when=(tr(self,'{v0} exam today',v0=item['subject']) if days==0 else tr(self,'{v0} exam tomorrow',v0=item['subject'])
               if days==1 else tr(self,'{v0} exam in {v1} days',v0=item['subject'],v1=days))
         material=tr(self,'Questions: {v0} · cards: {v1} ({v2} due)',v0=item['questions'],v1=item['cards'],v2=item['due'])
-        return tr(self,'Prepare for your exam'),when+'\n'+material,tr(self,'Practise' if item['questions'] else 'Add questions')
+        return tr(self,'Prepare for your exam'),when+'\n'+material,tr(self,'Practice' if item['questions'] else 'Add questions')
 
     def layout_today(self):
         """Regrid only when the column count changes; wrap from the shared container width."""
@@ -440,6 +440,14 @@ class Dashboard(ctk.CTk):
     def open_today(self,item):
         kind=item['kind']
         if kind=='exam' and not item['questions']:
+            bank=self.question_bank;generator=getattr(bank,'_generator',None)
+            # Opening another subject's bank resets its editors and AI drafts; never do that silently.
+            if bank.subject_id not in (None,item['subject_id']) and (
+                    bank.question_form.winfo_manager() or bank.topic_form.winfo_manager()
+                    or (generator is not None and (generator.busy or generator.reading or generator.preview))):
+                self.open_question_bank(bank.subject_id)
+                bank.status.configure(text=tr(self,'Save or cancel the open draft here first, then open the suggestion again.'))
+                return
             self.open_question_bank(item['subject_id'])  # Nothing to practise yet: add questions.
             return
         if kind=='cards':
@@ -448,7 +456,7 @@ class Dashboard(ctk.CTk):
             if self.current_page!='Flashcards':return
             generator=page._generator
             # Reviewing clears the deck view; never discard a form or unsaved/running AI drafts.
-            if page.view in ('deck_form','card_form') or (generator is not None and (generator.busy or generator.preview)):
+            if page.view in ('deck_form','card_form') or (generator is not None and (generator.busy or generator.reading or generator.preview)):
                 page.status.configure(text=tr(self,'Save or cancel the current draft before studying.'))
                 return
             page.start_review(item['deck_id'])

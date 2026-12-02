@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- Review fixes for v0.33 (independent review of 2 December 2026, [record](docs/REVIEW_FINDINGS.md)):
+  - The Dashboard's exam suggestion no longer opens another subject's question bank over an open question, topic or AI draft there; it asks you to save or cancel first.
+  - Load text from PDF limits decompressed page content, so a small hostile PDF cannot use gigabytes of memory. The reader returns the pages read so far after 45 seconds, and it stops when the app is gone.
+  - AI drafts: two drafts count as the same question only when they match apart from case, spacing, quotes and punctuation; accents and symbols now count ("byt"/"být", "A ∪ B"/"A ∩ B"). The "asks two things" check no longer flags the English article "a", relative clauses or quoted words, and now catches more Czech, Slovak and Russian forms and two question marks. A dropped minus sign is flagged, and en dashes, dates and times are read correctly. A correct option much longer than the wrong ones is marked as long. Notes cannot close the block that marks them as data.
+  - Practice: the exam shortcut no longer writes over a result or a read error, and submitting a test another window already submitted shows that window's saved result with a notice.
+  - Czech, Slovak and Russian guides use the translated button names; "2–4 days" phrases are grammatical; "Practice" uses US spelling.
+
 ## 0.33.0 — 2026-12-02
 
 - Fixes: cancelling a question or topic deletion keeps the open editor and its draft; the deck view, its Study due button and the deck list show the same uncapped card and due counts (a study session still reviews up to 100 cards); search everywhere ignores accents and case, so "cesky" finds "Český" (subjects, questions, flashcards and the MCP server, as Help already did); a practice test submitted in another window now shows its saved result instead of an error. Schema remains 10.

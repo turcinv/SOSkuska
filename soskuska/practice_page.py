@@ -222,7 +222,8 @@ class PracticePage(ctk.CTkFrame):
             else:
                 self.active_id = None
                 self.finishing = False
-                self.show_config()
+                # show_config reports its own read failure; callers must not cover it.
+                self.load_ok = self.show_config()
             return True
         except (ValueError, sqlite3.Error) as exc:
             self.load_ok = False
@@ -331,6 +332,7 @@ class PracticePage(ctk.CTkFrame):
         return display_time(value)
 
     def subject_changed(self, _value=None):
+        """Reload topics and the question count; False when a read failed (already reported)."""
         self.start_button.configure(state="disabled")
         try:
             sid = self.subject_ids.get(self.subject.get())
@@ -339,9 +341,10 @@ class PracticePage(ctk.CTkFrame):
                               **{f'Topic: {t["name"]}': t["id"] for t in topics}}
             self.topic_menu.configure(values=list(self.topic_ids))
             self.topic.set("All topics")
-            self.update_available()
+            return self.update_available()
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
+            return False
 
     def update_available(self, _value=None):
         try:
@@ -354,9 +357,11 @@ class PracticePage(ctk.CTkFrame):
                 self.count.set(str(min(10, maximum)))
             self.available.configure(text=tr(self.app, '{v0} matching questions. Add content through My Subjects → Questions.', v0=len(pool)) if not pool else tr(self.app, '{v0} matching questions. Questions will be randomly selected without repeats.', v0=len(pool)))
             self.start_button.configure(state="normal" if pool and self.active_id is None else "disabled")
+            return True
         except (ValueError, sqlite3.Error) as exc:
             self.start_button.configure(state="disabled")
             self.error(exc)
+            return False
 
     def filter_difficulty(self):
         return None if self.difficulty.get() == "All difficulties" else self.difficulty.get()
@@ -382,12 +387,14 @@ class PracticePage(ctk.CTkFrame):
 
     def prepare_for(self, subject_id):
         """Select a subject in the setup (from the Dashboard's exam suggestion)."""
-        if self.active_id is not None:
-            return  # The unfinished test is shown first; it must be resumed or discarded.
+        if self.active_id is not None or not self.setup.winfo_manager():
+            # The unfinished test, or a result shown by load(), stays in front untouched.
+            return
         name = next((n for n, i in self.subject_ids.items() if i == subject_id), None)
         if name is not None:
             self.subject.set(name)
-            self.subject_changed()
+            if not self.subject_changed():
+                return  # Keep the read error visible.
             self.status.configure(text=tr(self.app, 'Choose the number of questions and start a test for {v0}.', v0=name))
 
     def resume(self):
@@ -607,6 +614,9 @@ class PracticePage(ctk.CTkFrame):
             self.recover_missing_attempt()
         except PracticeChangedError as exc:
             self.reload_changed_attempt(exc)
+        except PracticeCompletedError as exc:
+            self.finish_expected = None; self.finishing = False
+            self.completed_elsewhere(exc)
         except (ValueError, sqlite3.Error) as exc:
             self.status.configure(text=tr(self.app,tr(self.app, str(exc)) if isinstance(exc, ValueError) else tr(self.app, 'Could not finish or load the result. Saved answers are kept; retrying automatically.')))
 

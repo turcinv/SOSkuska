@@ -73,3 +73,7 @@ Deck/topic saves compare the original editable fields under BEGIN IMMEDIATE; con
 ## End-to-end study flow (v0.33)
 
 `check_study_flow.py` runs the whole v0.33 loop in one process with a loopback model: PDF notes → AI-drafted questions and flashcards → Save selected → a practice test with one right, one wrong and one unanswered question → the Dashboard "mistakes" suggestion → Retry → all right → the suggestion disappears while cards and exam remain. When a step's behaviour changes (suggestion rules, retry copying, draft warnings, PDF loading), update this check together with the step's own check.
+
+## Shortcut and submit guards (v0.33 review)
+
+The exam suggestion's Add questions shortcut refuses while another subject's question bank has an open question or topic form or AI drafts (busy, reading a PDF or a preview), reopens that bank and says why; switching subjects there would reset them. `PracticePage.prepare_for` writes only into a visible setup and only after `subject_changed` succeeded (it and `update_available` return False after reporting a read error); `load()` sets `load_ok` from `show_config()`. `complete_practice(expected_answers=…)` raises `PracticeCompletedError` for an attempt already completed elsewhere, so `finish()` shows that saved result with the notice; without `expected_answers` it stays idempotent, which retries after a committed submit rely on.
