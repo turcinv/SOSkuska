@@ -69,3 +69,7 @@ Deck/topic saves compare the original editable fields under BEGIN IMMEDIATE; con
 ## Retry wrong questions (v0.33)
 
 `Store.start_practice_retry` copies snapshots only (never re-reads live questions), so a retry works after its source questions or subject were deleted. It checks completion, the one-active-test rule and that something was missed under the same `BEGIN IMMEDIATE`, sets `difficulty` NULL and `topic_name` "Retry of test N" (plain data; backups validate it like any attempt) and keeps the source attempt byte-for-byte. Do not add a schema link without a migration plan; the user chose no schema change. `tests/test_practice_retry.py` and the retry section of `check_practice.py` cover copying, refusals, deleted sources, backup validation and the disabled button while another test is unfinished.
+
+## End-to-end study flow (v0.33)
+
+`check_study_flow.py` runs the whole v0.33 loop in one process with a loopback model: PDF notes → AI-drafted questions and flashcards → Save selected → a practice test with one right, one wrong and one unanswered question → the Dashboard "mistakes" suggestion → Retry → all right → the suggestion disappears while cards and exam remain. When a step's behaviour changes (suggestion rules, retry copying, draft warnings, PDF loading), update this check together with the step's own check.

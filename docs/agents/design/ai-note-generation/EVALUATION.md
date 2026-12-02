@@ -91,3 +91,21 @@ Same model and built-in notes, run with the final checks (the warnings in the JS
 | Answer length, median / max | 56 / 127 characters | 40 / 101 |
 
 The prompt ("exactly one fact", "never two questions joined with and") reduced but did not stop "Where does the Krebs cycle occur and what does it release?", so the check marks such drafts. Answers became shorter. The single invented number in the baseline is gone in this run, but one run cannot show that the prompt prevents it; the number check is what catches it. An independent review found false positives in the first versions of the heuristics (the English article "a", relative clauses, thousands separators, signs, generic multiple-choice stems); they are covered by `tests/test_note_generation.py`. The checks are reading aids and do not judge meaning.
+
+## v0.33 · Final run (2 December 2026)
+
+Final code of all v0.33 steps (PDF import changed no prompt), same model `qwen3:4b-instruct-2507-q4_K_M` and built-in notes and questions, Apple Silicon Mac. Raw replies: [final run](eval-6-v0.33-final.json). `python tools/compare_ai_eval.py eval-3-v0.33-baseline.json eval-6-v0.33-final.json` gives:
+
+| Measure | v0.32.0 baseline | v0.33 final |
+| --- | --- | --- |
+| Valid drafts | 54 / 54 | 54 / 54 |
+| Drafts asking two things | 2 | 2, both marked ⚠ and unticked |
+| Long answers | 0 | 0 |
+| Drafts with numbers not in the notes | 1 | 0 |
+| Same question kept twice | 0 | 0 |
+| Answer length, median / max | 56 / 127 characters | 42 / 113 |
+| Explain answer (English / Czech) | 2,264 / 2,025 characters | 579 / 192 |
+| Explain simply (English / Czech) | 1,579 / 1,615 characters | 520 / 301 |
+| Quiz me asks one new question | yes / yes (x⁵) | yes ("Where does the pyruvate … enter next?") / yes (x⁵) |
+
+Compared with the Step 7 run (eval-5), the "asks two things" count went from 1 to 2. That is run-to-run variation of the same prompt, and the check catches both. The Czech hint now ends with a question ("Jaké je n v tomto případě?") after restating the power rule. It gives the next step and does not state 3x², but it is close to the answer for such a short question. As before, one run per case cannot measure rates, and content correctness still needs a human reader.
