@@ -19,4 +19,13 @@ Zaznamenej edici/build Windows, architekturu CPU, rozlišení/měřítko, commit
 - [ ] Záloha/validace/obnova dočasných dat, bezpečnostní kopie, zavření a kontrola po restartu; ostatní instance při obnově zavřít.
 - [ ] Zavřít přes titulní lištu i hlavní panel a otevřít znovu; přesunout/aktualizovat aplikaci bez ztráty dat. Vyzkoušet druhou instanci/zamčená data a užitečnou chybu.
 
+**Doplňky ve v0.33** (světlý i tmavý vzhled, 1024×700 i 1440×900, 100 % i 150 %):
+
+- [ ] Každá stránka začíná stejnou kartou záhlaví a vyplněné má jen hlavní tlačítko; studovna na nástěnce je kompaktní a předměty následují hned za ní.
+- [ ] Co se dnes učit: karty k opakování, chyby z posledního testu i zkouška otevřou správnou stránku; otevřený koncept balíčku nebo otázky se nenahradí.
+- [ ] Zopakovat chybné otázky z výsledku s chybami; původní výsledek zůstane v historii beze změny.
+- [ ] Hledání ignoruje diakritiku a velikost písmen (`cesky` najde *Český*) v předmětech, bance otázek i kartičkách.
+- [ ] Načíst text z PDF: textové PDF ze složky s diakritikou vyplní poznámky; naskenované PDF a PDF chráněné heslem se odmítnou se srozumitelnou zprávou; Zastavit čtení zruší; před Generovat se nic neodešle.
+- [ ] S reálným lokálním modelem (volitelné): návrhy označené ⚠ začínají neoznačené; odpovědi Tutora jsou krátké, nápovědy po jednom kroku a Procvičit mě položí jednu otázku a počká. Zapsat model a hardware.
+
 Použij [přenosnou verzi](WINDOWS_PORTABLE.md) nebo [spuštění ze zdrojů](https://github.com/turcinv/SOSkuska/blob/main/docs/cs/WINDOWS_FIRST_RUN.md). Hostované CI ověřuje start/pomocníky; neoznačuje tento ruční seznam za dokončený.

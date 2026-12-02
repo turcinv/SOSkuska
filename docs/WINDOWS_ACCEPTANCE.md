@@ -19,4 +19,13 @@ Record: Windows edition/build, CPU architecture, display resolution/scaling, art
 - [ ] Export/validate/restore a disposable backup, confirm the safety copy, close/reopen and verify data. Keep other instances closed for restore.
 - [ ] Close from the title bar and taskbar; re-open. Move/update the app folder without losing user data. Exercise a second instance/locked data failure and verify a useful message.
 
+**v0.33 additions** (Light and Dark, 1024×700 and 1440×900, 100% and 150%):
+
+- [ ] Every page opens with the same header card and fills only its main action; the Dashboard focus room is compact and subjects follow it.
+- [ ] What to study today: due cards, last-test mistakes and the exam each open the right page; an open deck or question draft is not replaced.
+- [ ] Retry wrong questions from a result with mistakes; the original result stays unchanged in history.
+- [ ] Search ignores accents and case (`cesky` finds *Český*) in subjects, the question bank and flashcards.
+- [ ] Load text from PDF: a text PDF from a folder with diacritics fills the notes; a scanned PDF and a password-protected PDF are refused with a clear message; Stop cancels; nothing is sent before Generate.
+- [ ] With a real local model (optional): drafts marked ⚠ start unticked; Tutor answers are short, hints come one step at a time and Quiz me asks one question and waits. Record the model and hardware.
+
 Use [portable setup](WINDOWS_PORTABLE.md) for running/building, or [source first run](https://github.com/turcinv/SOSkuska/blob/main/docs/WINDOWS_FIRST_RUN.md) if testing the Python development route. The hosted CI report checks startup/helpers; it does not mark this manual list complete.
