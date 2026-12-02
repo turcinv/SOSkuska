@@ -43,7 +43,7 @@ from study_today import plan as study_plan
 from branding import sidebar_logo, install_window_icon
 from ai_generation_panel import generation_busy, refresh_generator_destinations, shutdown_generators
 
-APP_VERSION = '0.33.1'
+APP_VERSION = '0.33.2'
 
 from theme import COLORS as C
 
