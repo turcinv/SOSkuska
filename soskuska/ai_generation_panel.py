@@ -282,10 +282,12 @@ class NoteGenerationPanel(ctk.CTkFrame):
             return
         selected = filedialog.askopenfilename(parent=self.app, title=tr(self.app, 'Choose a PDF with your notes'),
                                               filetypes=[(tr(self.app, 'PDF file'), '*.pdf'), (tr(self.app, 'All files'), '*')])
-        if not selected:
+        # The dialog is modal but the app may have closed or started work meanwhile.
+        if not selected or self.closed or self.busy or self.reading or not self.winfo_exists():
             return
         try:
-            self.pdf_job = WorkerJob(worker_command('pdf', 'text', selected))
+            # An absolute path never starts with '-', which argparse would read as an option.
+            self.pdf_job = WorkerJob(worker_command('pdf', 'text', Path(selected).resolve()))
         except OSError as exc:
             self.status.configure(text=tr(self.app, 'Could not read the PDF: {v0}', v0=exc))
             return

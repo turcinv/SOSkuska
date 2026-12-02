@@ -109,3 +109,12 @@ Final code of all v0.33 steps (PDF import changed no prompt), same model `qwen3:
 | Quiz me asks one new question | yes / yes (x⁵) | yes ("Where does the pyruvate … enter next?") / yes (x⁵) |
 
 Compared with the Step 7 run (eval-5), the "asks two things" count went from 1 to 2. That is run-to-run variation of the same prompt, and the check catches both. The Czech hint now ends with a question ("Jaké je n v tomto případě?") after restating the power rule. It gives the next step and does not state 3x², but it is close to the answer for such a short question. As before, one run per case cannot measure rates, and content correctness still needs a human reader.
+
+## v0.33.1 · Review fixes (2 December 2026)
+
+Two prompt texts changed after the v0.33 review: Quiz me now says "one of the choices listed below" (the choices follow the instructions), and `<notes`/`</notes` inside notes are escaped. The draft checks were also rewritten (see AI_SETTINGS.md). Same model, notes and questions; raw replies: [review-fix run](eval-7-v0.33.1-review.json). `python tools/compare_ai_eval.py eval-6-v0.33-final.json eval-7-v0.33.1-review.json`:
+
+- 54/54 valid drafts; no draft with a number missing from the notes; no long answers; no repeated question kept; median answer 42 characters.
+- "Asks two things" marked 3 drafts, all genuine ("Where does glycolysis occur and what does it do to glucose?", the English and Czech Krebs-cycle cards). The rewritten check marks the same two English cards when it rescores the v0.33.0 run, so it lost no true positives on real output.
+- Quiz me asked one new question in both languages ("Where does the pyruvate produced in glycolysis enter next?", "Jaká je derivace funkce x^5?").
+- The Czech Explain answer reply used English labels ("Reasoning:", "Example:") around Czech content this time. Its prompt and the system prompt did not change in this branch, so this is run-to-run variation of a 4B model, as seen before v0.33.

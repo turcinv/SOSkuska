@@ -259,9 +259,9 @@ class DraftQualityTests(unittest.TestCase):
             self.assertIn('Never create two items that ask the same thing.', prompt)
             self.assertIn('Copy numbers exactly', prompt)
 
-    def test_same_question_ignoring_case_accents_and_punctuation_is_dropped(self):
+    def test_same_question_ignoring_case_spacing_and_punctuation_is_dropped(self):
         items = [{'front': 'Co je ATP?', 'back': 'Energie.'}, {'front': 'co je  atp', 'back': 'Molekula energie.'},
-                 {'front': 'Čo je ATP?!', 'back': 'Iná odpoveď.'}, {'front': 'Kde probíhá glykolýza?', 'back': 'V cytoplazmě.'}]
+                 {'front': '„CO je ATP?!“', 'back': 'Iná odpoveď.'}, {'front': 'Kde probíhá glykolýza?', 'back': 'V cytoplazmě.'}]
         preview = parse_generated('cards', json.dumps(items), 5)
         self.assertEqual([row['fields'][0] for row in preview['rows']], ['Co je ATP?', 'Kde probíhá glykolýza?'])
         self.assertIn('Item 2: Same question as item 1.', preview['errors'])

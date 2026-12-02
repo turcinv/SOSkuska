@@ -2,6 +2,10 @@
 
 [English](../CURRENT_ARCHITECTURE.md) · [Čeština](CURRENT_ARCHITECTURE.md) · [Slovenčina](../sk/CURRENT_ARCHITECTURE.md) · [Русский](../ru/CURRENT_ARCHITECTURE.md)
 
+## Nevydáno — opravy z revize v0.33
+
+`pdf_text.py` omezuje rozbalený výstup proudů v pypdf (8 MB) a `pdf_text_worker.py` spouští hlídací vlákno: po 45 s vypíše dosud přečtené stránky (`assemble`) a skončí, když proces, který ho spustil, už neběží (rodičovské PID v POSIX, držený popisovač procesu ve Windows). `WorkerJob.poll` přijme jen objekt JSON a lze ho volat opakovaně. `note_generation.question_key` používá NFKC + casefold a ignoruje jen mezery, uvozovky a větnou interpunkci; `asks_two_things` třídí tázací slova podle jazyka, přeskočí slova v uvozovkách, opakovaná vztažná zájmena a samotné tázací slovo na konci a počítá dva otazníky; `missing_numbers` čte pomlčky, rozsahy, data a časy a už nenabízí části jednoho desetinného čísla. `long_answer` označí i správnou možnost delší než dvojnásobek nejdelší chybné. Zkratka zkoušky na Přehledu odmítne otevřít banku jiného předmětu s otevřeným formulářem nebo AI návrhy. `complete_practice(expected_answers=…)` vyvolá `PracticeCompletedError` pro test dokončený jinde. Verze v0.33.0 také zkrátila odpovědi Tutora (systémový prompt a pokyny studijních režimů), přidala upozornění kvality návrhů (`weak_support`, `two_questions`, `long_answer`, `missing_numbers`), zkompaktnila blok soustředění na Přehledu s jednou vyplněnou hlavní akcí na stránku a zrušila strop počtů v balíčcích. Schéma zůstává 10.
+
 ## v0.33.0 — společné stavební prvky stránek
 
 `ui_kit.py` vytváří části společné všem stránkám: `page_header` (karta záhlaví s nadpisem, stavovým řádkem a volnými řádky pro akce), `header_actions`, `section_card`, `entry`, `textbox` (vždy s rámečkem), `option_menu` (zvýrazněná výplň, čitelný text), `search_entry` a `danger_button`. Pouze vytváří widgety na vlákně Tk a používá párové role z `theme.py`. Kopie `wrap_labels` v jednotlivých stránkách nahradila funkce `panel_layout.wrap_labels`; záhlaví zalamuje svůj nadpis i stavový řádek samo, stránky je proto nesmí zalamovat znovu. Schéma zůstává 10.

@@ -38,7 +38,7 @@
         {"heading": "Čo Prehľad ukazuje"},
         {"bullets": [
           "Celkový čas učenia, počet sústredení, aktuálnu sériu dní s učením a počet predmetov.",
-          "**Čo sa dnes učiť** navrhne až tri veci, každú s dôvodom: balíček s najviac splatnými kartičkami, chyby v poslednom teste a najbližšiu skúšku (tá je prvá, keď zostávajú najviac tri dni). Každý návrh má tlačidlo, ktoré otvorí správnu stránku.",
+          "**Čo sa dnes učiť** navrhne až tri veci, každú s dôvodom: balíček s najviac splatnými kartičkami, chyby v poslednom teste (dokončenom za posledných 7 dní) a najbližšiu skúšku (tá je prvá, keď zostávajú najviac tri dni). Každý návrh má tlačidlo, ktoré otvorí správnu stránku.",
           "Plnenie cieľa **Denný cieľ**, krátky zoznam úloh (**Zopakovať predmet** zaškrtávate sami, **Dokončiť sústredenie** sa zaškrtne samo) a kalendár s dátumami skúšok.",
           "Blížiace sa skúšky a nedávne sústredenia. Hľadanie predmetov filtruje len karty na tejto stránke."
         ]},

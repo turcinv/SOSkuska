@@ -40,7 +40,8 @@ def draft_measures(run):
             long += long_answer(case['kind'], answer)
             two += asks_two_things(prompt)
             missing += bool(missing_numbers(' '.join([prompt, answer, extra]), notes))
-            key = question_key(prompt)
+            # Production treats multiple-choice drafts as the same only with the same correct answer.
+            key = question_key(prompt) if case['kind'] == 'cards' else (question_key(prompt), question_key(answer))
             repeated += key in seen
             seen.add(key)
     return {'valid / returned': f'{valid} / {returned}', 'cards': cards, 'questions': questions,

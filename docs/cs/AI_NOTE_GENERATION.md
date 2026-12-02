@@ -41,13 +41,13 @@ Každá kartička má ověřovat jeden fakt a každá otázka mít právě jednu
 - označí **⚠** návrh s dlouhou odpovědí (kartička nad 200 znaků nebo 30 slov, správná možnost nad 150 znaků nebo 25 slov);
 - označí **⚠** návrh, jehož otázka, odpověď nebo vysvětlení obsahuje číslo, které v poznámkách není (desetinná čárka se počítá jako tečka). Chybné možnosti mohou jiná čísla používat záměrně a nekontrolují se.
 
-Označené návrhy začínají nezaškrtnuté. Tyto kontroly jen pomáhají při čtení: neposuzují význam, proto si před **Save selected** přečtěte každý návrh.
+Označené návrhy začínají nezaškrtnuté. Tyto kontroly jen pomáhají při čtení: neposuzují význam, proto si před **Uložit vybrané** přečtěte každý návrh.
 
 ## Načtení poznámek z PDF · v0.33
 
 Vedle pole s poznámkami je tlačítko **Načíst text z PDF…**, které do pole načte text z PDF (například ze slajdů nebo skript). Pokud už v poli poznámky jsou, panel se nejdřív zeptá: **Nahradit poznámky**, nebo **Ponechat poznámky**.
 
 - Čte se jen text uložený v PDF. Naskenované stránky jsou obrázky a SOSkúška z obrázků text nečte; takové PDF odmítne se zprávou.
-- Soubory větší než 20 MiB a PDF chráněná heslem se odmítnou. Nejdřív uložte nechráněnou kopii.
+- Soubory větší než 20 MiB a PDF chráněná heslem se odmítnou. Nejdřív uložte nechráněnou kopii. PDF šifrovaná pomocí AES se odmítnou i bez hesla, protože SOSkúška nedodává volitelný kryptografický balíček, který pro ně pypdf potřebuje.
 - Zachová se jen prvních 12 000 znaků, oříznutých na hranici slova. Panel ohlásí, když se část textu vynechala.
 - Čtení probíhá na vašem počítači v samostatném pomocném procesu. **Zastavit** ho zruší a nic se nikam neodesílá. Text zkontrolujte a upravte a pak jako obvykle stiskněte **Generovat**; teprve tehdy se poznámky odešlou na server uvedený v panelu.

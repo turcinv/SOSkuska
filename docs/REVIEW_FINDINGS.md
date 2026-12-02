@@ -70,3 +70,22 @@ Read-only review of `main` at `b1591d7` (v0.31.1) requested from a different mod
 All seven were fixed with regression coverage: `tests/test_review_s27.py` (S27-02, S27-03, S27-05), `tests/test_note_generation.py` (S27-06), `tests/test_mcp_server.py` (exact lookup), and GUI checks in `check_note_generation.py` (S27-01, S27-07), `check_flashcards.py` (S27-04) and `check_practice.py` (S27-02 UI). Reverting each fix made its test fail (11 of 11 mutants killed). Linux container: 393 unit tests (two platform skips) and all 26 GUI scripts passed.
 
 Re-review of `8fbaea9` on the codex backend: S27-01 and S27-04 to S27-07 verified. Two follow-ups were fixed: when the reload after a practice conflict fails, the page now keeps its controls locked and shows a reload error instead of claiming current answers are shown; exact-ID lookups return a `version` (keyed per server process, so it cannot be used to test candidate answers) that Quiz me compares before scoring. Two suggestions were declined by design: an answer changed A → B → A, or a card edited and then restored, still matches its confirmation, because confirmations compare the content the user saw, not edit history. What gets deleted is exactly what was shown, and a revision counter would need a schema change.
+
+## v0.33 review · 2 December 2026 · Opus and Sonnet subagents
+
+Six read-only reviewers (three Opus, three Sonnet) covered v0.32.0..v0.33.0: storage and practice, UI and runtime, AI drafting, PDF and helpers, docs and translations, and test effectiveness (undo-the-fix runs in a separate worktree). Same model family as the per-step reviews; no cross-model review was possible. Each finding below was reproduced or traced in code before it was recorded. Not fixed: an unmeasured study-today query cost and a double label-wrap rule in the Tutor header.
+
+| ID | Priority | Status | Finding | Fix |
+| --- | --- | --- | --- | --- |
+| R33-01 | P2 | Fixed on `fix/v0.33-review` | The exam suggestion opens another subject's question bank and drops its open question, topic or AI drafts. | Refuse while that bank has an open form or drafts; say so there. |
+| R33-02 | P2 | Fixed on `fix/v0.33-review` | A 32 KB PDF decompressed to 735 MB in the reader (2.75 GB for 128 KB). | Cap pypdf's decoded stream output (8 MB). |
+| R33-03 | P2 | Fixed on `fix/v0.33-review` | The PDF reader checks its limit only between pages and keeps running after the app is gone. | A watchdog returns the pages read at 45 s and exits when the parent is gone. |
+| R33-04 | P2 | Fixed on `fix/v0.33-review` | The duplicate-draft key ignores accents and symbols, so different questions merge and one is dropped. | NFKC + casefold; ignore only spacing, quotes and sentence punctuation. |
+| R33-05 | P2 | Fixed on `fix/v0.33-review` | A fenced model reply backtracks for seconds to hours on a long run of spaces, on the Tk thread. | Strip the fence without a regex. |
+| R33-06 | P3 | Fixed on `fix/v0.33-review` | "Asks two things" flags the English article "a", relative clauses and quoted words, and misses some cs/sk/ru forms and two question marks. | Language groups, relative-pronoun and quote handling, more prepositions and question words. |
+| R33-07 | P3 | Fixed on `fix/v0.33-review` | A dropped minus sign and part of a decimal pass the number check; en dashes, dates and times are misread. | Offer parts only for lists and dates; read en dashes and ranges; accept a date or time whose parts are stated. |
+| R33-08 | P3 | Fixed on `fix/v0.33-review` | The exam shortcut writes the setup message over a result or a read error; a confirmed Submit of a test submitted elsewhere says "Result saved". | Write only on a visible, successfully read setup; raise PracticeCompletedError for a confirmed Submit. |
+| R33-09 | P3 | Fixed on `fix/v0.33-review` | PDF helper edge cases: FIFO blocks, no text before a limit says "scanned", non-object helper output stalls polling, notes can close their fence. | Regular-file check, own message, JSON-object check, escaped fence. |
+| R33-10 | P3 | Fixed on `fix/v0.33-review` | Translations: English button names in cs/sk/ru guides, cs/sk plural after 2–4, wrong Dashboard name, undocumented 7-day limit. | Localized labels and neutral number phrases; document the limit. |
+
+Regression tests: `tests/test_v033_review.py`, plus GUI checks in `check_question_bank.py` (original edit snapshot after Cancel) and `check_study_today.py` (exam shortcut keeps another subject's draft).

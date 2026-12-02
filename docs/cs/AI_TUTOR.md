@@ -49,4 +49,4 @@ Změna režimu obnoví přesný místní náhled a zneplatní jeho předchozí a
 
 ## Kratší odpovědi · v0.33
 
-Tutor nyní odpovídá stručně: nejdřív přímá odpověď, pak několik krátkých kroků a jeden konkrétní příklad. Když požádáte o nápovědu, dá jen další krok a počká. **Quiz me** položí vždy jednu novou otázku na jiný detail stejného tématu a před krátkou zpětnou vazbou počká na vaši odpověď. Režim **Explain answer** si ponechává dřívější prompt. Odpovědi dál závisí na zvoleném modelu; důležitá fakta si ověřte.
+Tutor nyní odpovídá stručně: nejdřív přímá odpověď, pak několik krátkých kroků a jeden konkrétní příklad. Když požádáte o nápovědu, dá jen další krok a počká. **Procvičit mě** položí vždy jednu novou otázku na jiný detail stejného tématu a před krátkou zpětnou vazbou počká na vaši odpověď. Režim **Vysvětlit odpověď** si ponechává dřívější prompt. Odpovědi dál závisí na zvoleném modelu; důležitá fakta si ověřte.

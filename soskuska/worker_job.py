@@ -24,21 +24,27 @@ class WorkerJob:
             self.output.close()
             raise
         self.started = time.monotonic()
+        self.result = None
 
     def poll(self):
         """None while running; afterwards the helper's JSON result ({'state': 'unknown'} if unreadable).
 
         A helper that runs past the timeout is killed; the next poll reports it.
         """
+        if self.result is not None:
+            return self.result  # Polling again after the result is safe.
         if self.process.poll() is None:
             if time.monotonic() - self.started > self.timeout:
                 self.process.kill()
             return None
-        self.output.seek(0); data = self.output.read(OUTPUT_LIMIT); self.output.close()
+        self.output.seek(0); data = self.output.read(OUTPUT_LIMIT + 1); self.output.close()
         try:
-            return json.loads(data)
+            result = json.loads(data) if len(data) <= OUTPUT_LIMIT else None
         except (ValueError, UnicodeError):
-            return {'state': 'unknown'}
+            result = None
+        # Only a JSON object is a helper result; null, lists and oversized output are not.
+        self.result = result if isinstance(result, dict) else {'state': 'unknown'}
+        return self.result
 
     def kill(self):
         """Stop a helper whose result is no longer wanted; reap it later with reaped()."""

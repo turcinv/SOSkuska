@@ -16,7 +16,7 @@ MODE_INSTRUCTIONS = {
                        'Do not reveal or name the correct option, eliminate choices, or give the full solution. '
                        'Stop after the hint and wait for the student to ask for the next one. '),
     'Quiz me': ('Ask one new follow-up question on a different detail of the same concept; '
-                'its answer must not be a choice above. '
+                'its answer must not be one of the choices listed below. '
                 'Ask exactly one question per reply, do not answer it yourself and do not reveal any answer yet; '
                 'the first reply is only that question. '
                 'Wait for the student response, give feedback in two or three sentences, '

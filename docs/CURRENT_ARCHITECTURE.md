@@ -2,6 +2,10 @@
 
 [English](CURRENT_ARCHITECTURE.md) · [Čeština](cs/CURRENT_ARCHITECTURE.md) · [Slovenčina](sk/CURRENT_ARCHITECTURE.md) · [Русский](ru/CURRENT_ARCHITECTURE.md)
 
+## Unreleased — v0.33 review fixes
+
+`pdf_text.py` caps pypdf's decoded stream output (8 MB) and `pdf_text_worker.py` runs a watchdog thread: at 45 s it prints the pages read so far (`assemble`), and it exits when the starting process is gone (POSIX parent pid; a held process handle on Windows). `WorkerJob.poll` accepts only a JSON object and can be polled again. `note_generation.question_key` uses NFKC + casefold and ignores only spacing, quotes and sentence punctuation; `asks_two_things` groups question words by language, skips quoted words, repeated relative pronouns and a bare final question word, and counts two question marks; `missing_numbers` reads en dashes, ranges, dates and times and no longer offers the parts of one decimal. `long_answer` also flags a correct option more than twice the longest wrong one. The Dashboard exam shortcut refuses while another subject's question bank has an open form or AI drafts. `complete_practice(expected_answers=…)` raises `PracticeCompletedError` for an attempt already completed elsewhere. v0.33.0 also made Tutor replies concise (system prompt and study-mode instructions), added draft-quality warnings (`weak_support`, `two_questions`, `long_answer`, `missing_numbers`), compacted the Dashboard focus room with one filled main action per page, and made deck counts uncapped. Schema remains 10.
+
 ## v0.33.0 — shared page building blocks
 
 `ui_kit.py` builds the parts every page shares: `page_header` (header card with title, status line and free rows for actions), `header_actions`, `section_card`, `entry`, `textbox` (always bordered), `option_menu` (raised fill, readable text), `search_entry` and `danger_button`. It only constructs widgets on the Tk thread and uses the paired roles in `theme.py`. Page-local `wrap_labels` copies were replaced by `panel_layout.wrap_labels`; the header wraps its own title and status line, so pages must not wrap them again. Schema remains 10.

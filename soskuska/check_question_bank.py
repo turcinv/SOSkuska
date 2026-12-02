@@ -111,6 +111,23 @@ def check_editor():
     assert page.prompt_entry.get("1.0", "end-1c") == "Kept draft after cancel"
     page.save_question_button.invoke()
     assert app.store.question(question["id"])["prompt"] == "Kept draft after cancel"
+    # Cancel keeps the ORIGINAL edit snapshot, so a change from another window is still caught.
+    page.show_question_form(question["id"])
+    snapshot = dict(page.question_snapshot)
+    page.prompt_entry.delete("1.0", "end"); page.prompt_entry.insert("1.0", "Draft over a stale snapshot")
+    page.ask_delete("question", question["id"])
+    page.cancel_delete()
+    assert page.question_snapshot == snapshot, (page.question_snapshot, snapshot)
+    current = app.store.question(question["id"])
+    app.store.update_question(question["id"], "Changed in another window", [current[k] for k in ("option_a", "option_b", "option_c", "option_d")],
+                              current["correct_option"], current["difficulty"], current["topic_id"], current["explanation"])
+    page.save_question_button.invoke()
+    assert app.store.question(question["id"])["prompt"] == "Changed in another window"  # Not overwritten.
+    assert page.question_form.grid_info() and page.prompt_entry.get("1.0", "end-1c") == "Draft over a stale snapshot"
+    page.hide_question_form()
+    app.store.update_question(question["id"], "Kept draft after cancel", [current[k] for k in ("option_a", "option_b", "option_c", "option_d")],
+                              current["correct_option"], current["difficulty"], current["topic_id"], current["explanation"])
+    page.refresh()
     page.show_topic_form()
     page.topic_entry.insert(0, "Topic draft")
     page.ask_delete("question", question["id"])

@@ -838,7 +838,7 @@
   "{v0} exam today": "{v0} exam today",
   "{v0} exam tomorrow": "{v0} exam tomorrow",
   "{v0} exam in {v1} days": "{v0} exam in {v1} days",
-  "Practise": "Practise",
+  "Practice": "Practice",
   "Add questions": "Add questions",
   "Save or cancel the current draft before studying.": "Save or cancel the current draft before studying.",
   "Choose the number of questions and start a test for {v0}.": "Choose the number of questions and start a test for {v0}.",
@@ -878,5 +878,8 @@
   "The PDF has no pages.": "The PDF has no pages.",
   "No text found in this PDF. Scanned pages are images; SOSkúška does not read text from images.": "No text found in this PDF. Scanned pages are images; SOSkúška does not read text from images.",
   "The PDF could not be opened.": "The PDF could not be opened.",
-  "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.": "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest."
+  "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.": "Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.",
+  "Save or cancel the open draft here first, then open the suggestion again.": "Save or cancel the open draft here first, then open the suggestion again.",
+  "No text found in the pages read before the page or time limit. Split the PDF or copy the part you need.": "No text found in the pages read before the page or time limit. Split the PDF or copy the part you need.",
+  "The PDF pages are too large to read. Copy the text you need instead.": "The PDF pages are too large to read. Copy the text you need instead."
 }

@@ -36,4 +36,4 @@ Změna režimu obnoví přesný místní náhled a zneplatní jeho předchozí a
 
 ## Opakování chybných otázek
 
-Otevřete výsledek s chybnými nebo nezodpovězenými otázkami a zvolte **Retry wrong questions**. Spustí se nový test jen s těmito otázkami, v novém pořadí a s původním časovým limitem. Používá uložené kopie, takže funguje i po úpravě nebo smazání otázek či jejich předmětu. Původní výsledek zůstane v historii beze změny a opakování se po dokončení objeví jako samostatný test. Dokud je jiný test nedokončený, tlačítko není dostupné.
+Otevřete výsledek s chybnými nebo nezodpovězenými otázkami a zvolte **Zopakovat chybné otázky**. Spustí se nový test jen s těmito otázkami, v novém pořadí a s původním časovým limitem. Používá uložené kopie, takže funguje i po úpravě nebo smazání otázek či jejich předmětu. Původní výsledek zůstane v historii beze změny a opakování se po dokončení objeví jako samostatný test. Dokud je jiný test nedokončený, tlačítko není dostupné.
