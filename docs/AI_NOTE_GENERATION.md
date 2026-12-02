@@ -42,3 +42,12 @@ Each flashcard should test one fact and each question should have exactly one co
 - marks **⚠** a draft whose question, answer or explanation contains a number that does not appear in your notes (a decimal comma counts as a point). Wrong options may use other numbers on purpose and are not checked.
 
 Marked drafts start unticked. These checks are reading aids: they do not judge meaning, so still read every draft before **Save selected**.
+
+## Load notes from a PDF · v0.33
+
+Next to the notes box, **Load text from PDF…** reads the text of a PDF (for example lecture slides or a handout) into the box. If the box already has notes, the panel asks first: **Replace notes** or **Keep notes**.
+
+- Only the text inside the PDF is read. Scanned pages are images, and SOSkúška does not read text from images; such a PDF is refused with a message.
+- Files over 20 MiB and PDFs protected with a password are refused. Save an unprotected copy first.
+- Only the first 12,000 characters are kept, cut at a word. The panel says when text was left out.
+- Reading happens on your computer in a separate helper process. **Stop** cancels it, and nothing is sent anywhere. Check and edit the text, then press **Generate** as usual; only then are the notes sent to the server shown in the panel.

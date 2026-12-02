@@ -185,6 +185,7 @@
           "Přečtěte si každý návrh. Odškrtněte vše chybné a zvolte **Uložit vybrané**."
         ]},
         {"bullets": [
+          "Máte poznámky v PDF? Zvolte **Načíst text z PDF…** vedle pole s poznámkami. Čte se jen text uložený v PDF (ne naskenované obrázky), nejvýš 12 000 znaků; nic se neodešle před **Generovat**.",
           "Návrhy označené ⚠ se ve vašich poznámkách jasně nenašly a začínají nezaškrtnuté. Zaškrtněte je až po kontrole.",
           "Návrhy, které porušují běžná pravidla, a opakované návrhy se vypíšou a přeskočí.",
           "Vše vybrané se uloží najednou, nebo se neuloží nic a problém se vypíše.",

@@ -6,7 +6,7 @@ root = Path(SPECPATH).parent
 sources = root / 'soskuska'
 data = collect_data_files('customtkinter') + [(str(sources / 'i18n'), 'i18n'),
     (str(sources / 'assets'), 'assets')]
-for dependency in ('customtkinter', 'Pillow', 'darkdetect', 'packaging'):
+for dependency in ('customtkinter', 'Pillow', 'darkdetect', 'packaging', 'pypdf'):
     data += copy_metadata(dependency)
 app = Analysis([str(sources / 'app.py')], pathex=[str(sources)], datas=data)
 helper = Analysis([str(sources / 'worker_entry.py')], pathex=[str(sources)])

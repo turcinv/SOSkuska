@@ -3,11 +3,14 @@
 Tk-owned panel. The network request runs in a TutorTask worker that never
 touches Tk or SQLite; results are reviewed here and saved on the Tk thread by
 the existing atomic Store.import_* methods, which recheck the target and
-duplicates under the write lock.
+duplicates under the write lock. Text from a PDF is read by an isolated helper
+process (pdf_text_worker.py) and only fills the notes editor; nothing is sent.
 """
 import queue
 import re
 import sqlite3
+from pathlib import Path
+from tkinter import filedialog
 
 import customtkinter as ctk
 
@@ -19,6 +22,8 @@ from ollama_client import OllamaClient, OllamaError, endpoint_url
 from panel_layout import wrap_labels, responsive_actions
 from theme import COLORS as C
 from tutor import TutorTask
+from worker_command import worker_command
+from worker_job import WorkerJob
 import ui_kit
 
 
@@ -57,6 +62,7 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.task = None; self.buffer = []; self.received = 0
         self.preview = None; self.choices = []; self.target = None; self.request = None
         self.poll_id = None; self.closed = False
+        self.pdf_job = None; self.pdf_name = ''; self.pdf_poll_id = None; self.abandoned = []
         self.shown_destination = None  # (address, model) the server label last displayed.
         self.grid_columnconfigure(0, weight=1)
         body = app.frame(self); body.grid(row=0, column=0, sticky='ew', padx=18, pady=16)
@@ -67,7 +73,22 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.status.grid(row=1, column=0, sticky='ew', pady=(0, 6))
         self.server_label = app.label(body, '', 12, 'secondary')
         self.server_label.grid(row=2, column=0, sticky='ew', pady=(0, 10))
-        app.label(body, tr(app, 'Notes (up to 12,000 characters)'), 12, 'secondary').grid(row=3, column=0, sticky='w', pady=(0, 4))
+        notes_row = app.frame(body); notes_row.grid(row=3, column=0, sticky='ew', pady=(0, 4))
+        notes_row.grid_columnconfigure(0, weight=1)
+        app.label(notes_row, tr(app, 'Notes (up to 12,000 characters)'), 12, 'secondary').grid(row=0, column=0, sticky='w')
+        self.pdf_button = app.button(notes_row, tr(app, 'Load text from PDF…'), self.load_pdf, width=170)
+        self.pdf_button.grid(row=0, column=1, sticky='e')
+        # Inline confirmation before a PDF replaces notes already in the editor.
+        self.replace_row = app.frame(notes_row); self.replace_row.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(6, 0))
+        self.replace_row.grid_columnconfigure(0, weight=1)
+        self.replace_label = app.label(self.replace_row, tr(app, 'Loading a PDF replaces the notes in the box below.'), 12, 'warning')
+        self.replace_label.grid(row=0, column=0, sticky='ew', pady=(0, 6))
+        replace_actions = app.frame(self.replace_row); replace_actions.grid(row=1, column=0, sticky='w')
+        self.replace_button = app.button(replace_actions, tr(app, 'Replace notes'), self.choose_pdf, width=140)
+        self.replace_button.pack(side='left', padx=(0, 8))
+        self.keep_button = app.button(replace_actions, tr(app, 'Keep notes'), self.keep_notes, width=120)
+        self.keep_button.pack(side='left')
+        self.replace_row.grid_remove()
         self.notes = ui_kit.textbox(app, body, 150)
         self.notes.grid(row=4, column=0, sticky='ew', pady=(0, 10))
         count_row = app.frame(body); count_row.grid(row=5, column=0, sticky='w', pady=(0, 10))
@@ -99,6 +120,10 @@ class NoteGenerationPanel(ctk.CTkFrame):
         return self.task is not None
 
     @property
+    def reading(self):
+        return self.pdf_job is not None
+
+    @property
     def target_id(self):
         return self.target['id'] if self.target else None
 
@@ -115,8 +140,11 @@ class NoteGenerationPanel(ctk.CTkFrame):
         busy = self.busy
         rows = self.preview['rows'] if self.preview else []
         selected = sum(var.get() for var in self.choices)
-        self.generate_button.configure(state='disabled' if busy else 'normal')
-        self.stop_button.configure(state='normal' if busy else 'disabled')
+        reading = self.reading
+        self.generate_button.configure(state='disabled' if busy or reading else 'normal')
+        self.stop_button.configure(state='normal' if busy or reading else 'disabled')
+        self.pdf_button.configure(state='disabled' if busy or reading else 'normal')
+        self.notes.configure(state='disabled' if reading else 'normal')
         self.count_menu.configure(state='disabled' if busy else 'normal')
         self.save_button.configure(text=tr(self.app, 'Save {v0} selected', v0=selected),
                                    state='normal' if rows and selected and not busy else 'disabled')
@@ -182,7 +210,7 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.app.scroll.scroll_to_widget(self)
 
     def generate(self):
-        if self.busy:
+        if self.busy or self.reading:
             return
         snapshot = self.host_snapshot()
         if snapshot is None or self.target_id != snapshot['id']:
@@ -228,14 +256,101 @@ class NoteGenerationPanel(ctk.CTkFrame):
         self.schedule_poll()
 
     def stop(self):
-        if self.task is not None:
+        if self.reading:
+            self.cancel_pdf()
+            self.status.configure(text=tr(self.app, 'Reading the PDF was stopped. Your notes are unchanged.'))
+        elif self.task is not None:
             self.task.cancel()
             self.status.configure(text=tr(self.app, 'Stopping…'))
+
+    # ------------------------------------------------------------------- PDF
+    def load_pdf(self):
+        """Fill the notes editor from a PDF's text layer; nothing is sent."""
+        if self.busy or self.reading:
+            return
+        if self.notes.get('1.0', 'end-1c').strip():
+            self.replace_row.grid()  # Ask first: the PDF text replaces what is in the box.
+            return
+        self.choose_pdf()
+
+    def keep_notes(self):
+        self.replace_row.grid_remove()
+
+    def choose_pdf(self):
+        self.replace_row.grid_remove()
+        if self.busy or self.reading:
+            return
+        selected = filedialog.askopenfilename(parent=self.app, title=tr(self.app, 'Choose a PDF with your notes'),
+                                              filetypes=[(tr(self.app, 'PDF file'), '*.pdf'), (tr(self.app, 'All files'), '*')])
+        if not selected:
+            return
+        try:
+            self.pdf_job = WorkerJob(worker_command('pdf', 'text', selected))
+        except OSError as exc:
+            self.status.configure(text=tr(self.app, 'Could not read the PDF: {v0}', v0=exc))
+            return
+        self.pdf_name = Path(selected).name
+        self.status.configure(text=tr(self.app, 'Reading text from {v0}… Nothing is sent anywhere.', v0=self.pdf_name))
+        self.controls()
+        if self.pdf_poll_id is None:  # A loop may still be reaping a stopped helper.
+            self.pdf_poll_id = self.after(50, self.poll_pdf)
+
+    def poll_pdf(self):
+        self.pdf_poll_id = None
+        self.abandoned = [job for job in self.abandoned if not job.reaped()]
+        job = self.pdf_job
+        if job is not None:
+            result = job.poll()
+            if result is not None:
+                self.pdf_job = None
+                self.finish_pdf(result)
+        if not self.closed and (self.pdf_job is not None or self.abandoned):
+            self.pdf_poll_id = self.after(50, self.poll_pdf)
+
+    def finish_pdf(self, result):
+        state = result.get('state'); value = result.get('value')
+        self.controls()  # Re-enable the editor before writing into it.
+        text = value.get('text') if state == 'done' and isinstance(value, dict) else None
+        if isinstance(text, str) and text and not re.search(r'[\ud800-\udfff]', text):
+            before = self.notes.get('1.0', 'end-1c')
+            try:
+                self.notes.delete('1.0', 'end'); self.notes.insert('1.0', text)
+            except Exception:
+                # Never leave the user with neither the old notes nor the PDF text.
+                self.notes.delete('1.0', 'end'); self.notes.insert('1.0', before)
+                self.status.configure(text=tr(self.app, 'Could not read the PDF: {v0}', v0=tr(self.app, 'The PDF could not be read. It may be damaged.')))
+                return
+            message = tr(self.app, 'Loaded text from {v0} ({v1} pages). Check and edit the notes; nothing is sent until you press Generate.',
+                         v0=self.pdf_name, v1=value.get('read_pages', 0))
+            if value.get('stopped') == 'characters':
+                message += ' ' + tr(self.app, 'Only the first 12,000 characters were kept; remove what you do not need or load a shorter PDF.')
+            elif value.get('stopped'):
+                message += ' ' + tr(self.app, 'Only the first {v0} of {v1} pages were read; load a shorter PDF if you need the rest.',
+                                    v0=value.get('read_pages', 0), v1=value.get('pages', 0))
+            self.status.configure(text=message)
+        elif state == 'done':
+            self.status.configure(text=tr(self.app, 'Could not read the PDF: {v0}', v0=tr(self.app, 'The PDF could not be read. It may be damaged.')))
+        elif state == 'invalid':
+            self.status.configure(text=tr(self.app, 'Could not read the PDF: {v0}', v0=tr(self.app, str(value))))
+        elif state == 'error':
+            self.status.configure(text=tr(self.app, 'Could not read the PDF: {v0}', v0=str(value)))
+        else:
+            self.status.configure(text=tr(self.app, 'Reading the PDF took too long or stopped unexpectedly. Your notes are unchanged.'))
+
+    def cancel_pdf(self):
+        self.replace_row.grid_remove()
+        if self.pdf_job is not None:
+            self.pdf_job.kill()
+            self.abandoned.append(self.pdf_job); self.pdf_job = None  # A late result can never fill the editor.
+            if self.pdf_poll_id is None and not self.closed:
+                self.pdf_poll_id = self.after(50, self.poll_pdf)
+        self.controls()
 
     def close(self, *, notify=False):
         """Hide the panel, cancel a running request and discard drafts; keep the notes."""
         discarded = self.busy or self.preview is not None
         self.cancel_task()
+        self.cancel_pdf()
         self.reset_results()
         self.target = None
         self.request = None  # Do not keep a copy of the notes once drafts are gone.
@@ -258,6 +373,11 @@ class NoteGenerationPanel(ctk.CTkFrame):
     def shutdown(self):
         self.closed = True
         self.cancel_task()
+        for job in ([self.pdf_job] if self.pdf_job is not None else []) + self.abandoned:
+            job.close()
+        self.pdf_job = None; self.abandoned = []
+        if self.pdf_poll_id is not None:
+            self.after_cancel(self.pdf_poll_id); self.pdf_poll_id = None
 
     def cancel_task(self):
         if self.task is not None:

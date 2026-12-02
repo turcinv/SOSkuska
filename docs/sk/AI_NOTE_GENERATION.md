@@ -42,3 +42,12 @@ Každá kartička má overovať jeden fakt a každá otázka mať práve jednu s
 - označí **⚠** návrh, ktorého otázka, odpoveď alebo vysvetlenie obsahuje číslo, ktoré v poznámkach nie je (desatinná čiarka sa počíta ako bodka). Nesprávne možnosti môžu iné čísla používať zámerne a nekontrolujú sa.
 
 Označené návrhy začínajú nezaškrtnuté. Tieto kontroly iba pomáhajú pri čítaní: neposudzujú význam, preto si pred **Save selected** prečítajte každý návrh.
+
+## Načítanie poznámok z PDF · v0.33
+
+Vedľa poľa s poznámkami je tlačidlo **Načítať text z PDF…**, ktoré do poľa načíta text z PDF (napríklad zo slajdov alebo skrípt). Ak už v poli poznámky sú, panel sa najprv opýta: **Nahradiť poznámky**, alebo **Ponechať poznámky**.
+
+- Číta sa len text uložený v PDF. Naskenované strany sú obrázky a SOSkúška z obrázkov text nečíta; takéto PDF odmietne so správou.
+- Súbory väčšie ako 20 MiB a PDF chránené heslom sa odmietnu. Najprv uložte nechránenú kópiu.
+- Zachová sa len prvých 12 000 znakov, orezaných na hranici slova. Panel oznámi, keď sa časť textu vynechala.
+- Čítanie prebieha na vašom počítači v samostatnom pomocnom procese. **Zastaviť** ho zruší a nič sa nikam neodosiela. Text skontrolujte a upravte a potom ako zvyčajne stlačte **Generovať**; až vtedy sa poznámky odošlú na server uvedený v paneli.
