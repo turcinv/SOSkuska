@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydáno
+## 0.33.0 — 2026-12-02
 
 - Opravy: zrušení mazání otázky nebo tématu zachová otevřený editor i rozepsaný text; zobrazení balíčku, jeho tlačítko pro studium splatných kartiček a seznam balíčků ukazují stejné počty kartiček a splatných kartiček bez omezení (jedno studium stále projde nejvýše 100 kartiček); hledání všude ignoruje diakritiku a velikost písmen, takže „cesky“ najde „Český“ (předměty, otázky, kartičky a server MCP, jako už to dělala Nápověda); test dokončený v jiném okně nyní zobrazí svůj uložený výsledek místo chyby. Schéma zůstává 10.
 - Jednotné rozvržení stránek: každá stránka začíná stejnou kartou záhlaví (nadpis, stavový řádek, akce) a formuláře používají společná pole, ohraničená textová pole, rozbalovací nabídky a červená potvrzovací tlačítka pro mazání a obnovení. Barvy, chování a uložená data se nemění.
