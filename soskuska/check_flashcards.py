@@ -4,6 +4,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import tkinter
 import traceback
 from pathlib import Path
 from unittest.mock import patch
@@ -48,11 +49,23 @@ def run_check(path, reopen=False):
         page.save_button.invoke()
         did = app.store.decks()[0]["id"]
         assert page.view == "deck"
+        app.update_idletasks()
+        search = next(w for w in page.search.winfo_children() if isinstance(w, tkinter.Entry))
+        app.focus_force()
+        app.event_generate("<Control-k>")
+        assert app.focus_get() == search
         page.new_card_button.invoke()
         page.save_button.invoke()
         assert page.view == "card_form" and app.store.flashcards(did) == []
         page.front_entry.insert("1.0", "Что такое производная?")
         page.back_entry.insert("1.0", "Предел отношения приращений.")
+        app.update_idletasks()
+        editor = next(w for w in page.front_entry.winfo_children() if isinstance(w, tkinter.Text))
+        editor.mark_set("insert", "1.0")
+        editor.focus_force()
+        editor.event_generate("<Control-k>")
+        assert app.focus_get() == editor
+        assert page.front_entry.get("1.0", "end-1c") == "Что такое производная?"
         page.all_decks_button.invoke()
         page.review_history_button.invoke()
         assert page.view == "card_form" and page.front_entry.get("1.0", "end-1c") == "Что такое производная?"

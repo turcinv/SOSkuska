@@ -168,12 +168,17 @@ class OllamaClientTests(unittest.TestCase):
             client.chat('m', [], RequestControl(), output.append)
         self.assertEqual(output, ['Hello '])
 
-    def test_generation_length_stop_keeps_partial_text_and_fails(self):
+    def test_tutor_length_stop_keeps_partial_text_and_fails(self):
         self.fixture.mode = 'length'
         output = []
         with self.assertRaisesRegex(OllamaError, 'output limit'):
             self.client.chat('m', [], RequestControl(), output.append)
         self.assertEqual(output, ['Hello ', 'partial'])
+
+    def test_drafting_length_stop_suggests_requesting_fewer_items(self):
+        self.fixture.mode = 'length'
+        with self.assertRaisesRegex(OllamaError, 'Ask for fewer items'):
+            self.client.chat('m', [], RequestControl(), lambda _: None, response_format={'type': 'object'})
 
     def test_worker_reports_done_and_error_on_background_thread(self):
         task = TutorTask('models', self.fixture.url)

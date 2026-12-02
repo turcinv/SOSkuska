@@ -122,6 +122,12 @@ def check_saved():
     page.cancel_delete()
     assert page.form.grid_info() and page.editing_id == subject_id
     assert page.name_entry.get().endswith(" unsaved")
+    temporary_id = app.store.create_subject("Subject to delete")
+    page.ask_delete(temporary_id)
+    page.delete_button.invoke()
+    assert app.store.subject(temporary_id) is None
+    assert page.form.grid_info() and page.editing_id == subject_id
+    assert page.name_entry.get().endswith(" unsaved")
     page.hide_form()
     page.query.set("physics")
     next_step(check_subject_search)
@@ -252,7 +258,16 @@ def check_compact():
     for key, variable in app.task_vars.items():
         variable.set(app.store.task(key))
     app.navigate("My Subjects")
-    app.subject_page.ask_delete(subject_id)
+    page = app.subject_page
+    page.show_form(subject_id)
+    page.name_entry.insert("end", " unsaved")
+    page.ask_delete(subject_id)
+    assert page.deleting_id == subject_id and page.delete_panel.grid_info()
+    page.cancel_delete()
+    assert page.deleting_id is None and not page.delete_panel.grid_info()
+    assert page.form.grid_info() and page.editing_id == subject_id
+    assert page.name_entry.get().endswith(" unsaved")
+    page.ask_delete(subject_id)
     next_step(check_delete)
 
 
@@ -260,6 +275,8 @@ def check_delete():
     assert app.subject_page.delete_panel.winfo_ismapped()
     app.subject_page.delete_button.invoke()
     assert app.store.subject(subject_id) is None
+    assert not app.subject_page.form.grid_info()
+    assert app.subject_page.editing_id is None and app.subject_page.editing_snapshot is None
     assert app.store.seconds() == 995
     assert app.store.recent_sessions()[0]["subject_id"] is None
     assert app.store.recent_sessions()[0]["subject_name"] == "Mathematics – skúška"

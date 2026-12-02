@@ -894,7 +894,13 @@ class Dashboard(ctk.CTk):
             self.help_page.search.focus_set()
             self.scroll.reveal_if_outside(self.help_page.search)
             return "break"
-        if self.current_page in ("Practice Tests", "Flashcards", "Statistics", "AI Tutor", "Settings"):
+        if self.current_page == "Flashcards":
+            if self.flashcard_page.view == "deck":
+                search = self.flashcard_page.search
+                search.focus_set()
+                self.scroll.reveal_if_outside(search)
+            return "break"
+        if self.current_page in ("Practice Tests", "Statistics", "AI Tutor", "Settings"):
             return "break"
         if self.current_page == "Question Bank":
             self.question_bank.search.focus_set()

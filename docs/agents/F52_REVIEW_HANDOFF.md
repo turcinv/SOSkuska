@@ -25,7 +25,7 @@ Internal working note for the branch `fix/review-f52`, first written and updated
 | 1 | Nine read-only Opus reviewers, one per unit (Store and domain; backup, restore, locks; imports and helpers; shell and lifecycle; study pages; background panels; AI, network, MCP; presentation and i18n; CI, packaging, tools), plus a scripted documentation check | Done |
 | 2 | Lead re-runs every P1/P2 reproduction, removes duplicates, records findings as Open and commits before any fix | Done (`cee0359`) |
 | 3 | Mutation runs on critical modules in isolated copies, no new dependency | Baseline totals and targeted continuation results are in the review record |
-| 4 | Fixes on this branch, failing test first; all confirmed P2, P3 where small and safe; documentation labels; changelog, safeguards and lessons; one independent re-review of the final diff | 22 of 48 fixed, including all 11 P2. Independent Opus re-review is pending |
+| 4 | Fixes on this branch, failing test first; all confirmed P2, P3 where small and safe; documentation labels; changelog, safeguards and lessons; one independent re-review of the final diff | 22 of 48 fixed, including all 11 P2. Sol 6.2 reviewed this batch and verified the three follow-up fixes |
 | 5 | Rebuild the image, full container suite, re-run surviving mutants against the new tests, documentation check, honest report of what did and did not run | Checks complete for the continuation batch. Remaining findings and surviving mutations are open |
 
 Rules for the whole run: no native GUI windows (container only; arrange a native macOS run with the user first); never the normal user database; a subagent's report is not proof until the lead has re-run it; stop and ask the user when a fix would change the schema, visible behaviour or the design.
@@ -59,7 +59,7 @@ Tests to add for the survivors:
 
 - Work through the open findings above and record each verified fix in all four languages, with a matching changelog entry.
 - Add coverage for the remaining high-value surviving mutations and rebuild the image for the next full run.
-- Get one fresh Opus re-review of the completed diff. The continuation environment had no Opus reviewer available.
+- Get a fresh independent review after the remaining fixes. The user authorized Sol 6.2 for the independent review of the continuation batch.
 - Never run and to be reported as such: native macOS and Tk 9, Windows, a real Ollama model.
 - Residual of F52-08: a database that already holds a padded exam date from an earlier restore still fails when the Dashboard reads it. Making the reader tolerant was not requested.
 

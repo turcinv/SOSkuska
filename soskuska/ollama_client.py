@@ -302,6 +302,8 @@ class OllamaClient:
                     on_text(text)
                 if data['done']:
                     if data.get('done_reason') == 'length':
+                        if response_format is not None:
+                            raise OllamaError('The generated reply was too long. Ask for fewer items or shorten the notes.')
                         raise OllamaError('The model reached its output limit. Partial text is kept.')
                     if length == 0:
                         raise OllamaError('The model returned no answer text. Try another model or question.')

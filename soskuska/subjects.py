@@ -170,6 +170,8 @@ class SubjectPage(ctk.CTkFrame):
         except (ValueError, sqlite3.Error) as exc:
             self.status.configure(text=tr(self.app,tr(self.app, str(exc)) if isinstance(exc, ValueError) else tr(self.app, 'Could not delete the subject. Please try again.')))
             return
+        if self.editing_id == self.deleting_id:
+            self.hide_form()
         self.cancel_delete()
         self.app.refresh_data()
         self.status.configure(text=tr(self.app, 'Subject deleted. Previous study time is preserved.'))
