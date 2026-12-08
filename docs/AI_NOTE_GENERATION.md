@@ -28,7 +28,7 @@ When it finishes, each draft appears with a checkbox. Questions show all four op
 
 ## Limits and accuracy
 
-AI drafts can be wrong, incomplete or not supported by your notes even though the model is told to use only them. Read every item before saving. Smaller models follow the structure less reliably; if you get "did not return valid JSON", retry or choose another model. Requests time out after 5 minutes; long notes or 20 questions take longer on slow computers. Changing AI settings and restoring a backup wait until generation finishes or is stopped.
+AI drafts can be wrong, incomplete or not supported by your notes even though the model is told to use only them. Read every item before saving. Smaller models follow the structure less reliably; if you get "did not return valid JSON", retry or choose another model. The first response byte can take up to 120 seconds. After that, the connection can be idle for up to 30 seconds at a time. The full request is limited to 5 minutes. Changing AI settings and restoring a backup wait until generation finishes or is stopped.
 
 Automated checks use a local test server. A first real-model evaluation on 26 November 2026 used `qwen3:4b-instruct-2507-q4_K_M` with short notes in English, Czech, Slovak and Russian. It produced valid drafts in every case and took about 8–35 seconds per request on an Apple Silicon Mac. Weak distractors still occur, so reviewing every draft remains necessary. Other models, long notes and slower hardware have not been evaluated.
 
@@ -50,4 +50,5 @@ Next to the notes box, **Load text from PDF…** reads the text of a PDF (for ex
 - Only the text inside the PDF is read. Scanned pages are images, and SOSkúška does not read text from images; such a PDF is refused with a message.
 - Files over 20 MiB and PDFs protected with a password are refused. Save an unprotected copy first. PDFs encrypted with AES are refused even without a password, because SOSkúška does not ship the optional crypto package pypdf needs for them.
 - Only the first 12,000 characters are kept, cut at a word. The panel says when text was left out.
+- A very complex page can stop extraction early. The panel keeps the text already read and indicates that it is incomplete.
 - Reading happens on your computer in a separate helper process. **Stop** cancels it, and nothing is sent anywhere. Check and edit the text, then press **Generate** as usual; only then are the notes sent to the server shown in the panel.

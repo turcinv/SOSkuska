@@ -88,3 +88,8 @@ Popisy v rovnako širokých stĺpcoch zalamuj podľa stabilnej šírky spoločn�
 - **Časové testy závisia od rozlíšenia hodín.** Monotónne hodiny vo Windows tikajú zhruba po 15 ms, takže test s `time_limit=0` prečítal v CI všetky strany. Použite termín, ktorý už uplynul.
 - **Test „neskorého výsledku“ musí neskorý výsledok vytvoriť.** Pomocník, ktorý nič nevypísal, nič nedokazoval; nahraďte `kill()`, aby zastavený pomocník naozaj dobehol.
 - **Pokusy s vrátením opráv nájdu medzery, ktoré čítanie nenájde.** Šesť z dvadsiatich ďalších mutácií prešlo sadou testov (hranice dní skúšky, zamiešanie opakovania, limit výstupu, kľúče názvov, skutočné duplicity, pôvodná snímka úprav); každá má teraz test.
+
+## 2026-12-02 — pokračovanie revízie F52
+
+- **Overujte poradie udalostí a hranicu opakovania.** Triedy textových polí v Tk dostanú Ctrl+K pred hlavným oknom. Testujte skutočnú udalosť s kurzorom pred textom. Úloha AI môže skončiť skôr, než Tk spracuje Zastaviť, a odstránenie kartičky môže prebehnúť pred chybou pri načítaní balíčka. Regresné kontroly obe poradia výslovne skúšajú.
+- **Obmedzujte čítanie v súčte.** Limit každého rozbaleného prúdu PDF je len časť ochrany. Počítajte text a vykreslenia objektov aj vo vnorených formulároch a pri zastavení zachovajte už načítaný text v rámci limitu.

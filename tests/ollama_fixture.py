@@ -36,6 +36,8 @@ class FakeOllama:
             def do_POST(self):
                 payload = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
                 fixture.requests.append(('POST', self.path, payload))
+                if fixture.mode == 'slow_start':
+                    fixture.gate.wait(3)
                 self.send_response(fixture.status)
                 self.send_header('Content-Type', 'application/x-ndjson')
                 self.end_headers()
@@ -84,6 +86,9 @@ class FakeOllama:
                     if mode == 'slow':
                         fixture.gate.wait(slow_timeout)
                     if mode == 'eof':
+                        return
+                    if mode == 'length':
+                        self.wfile.write(b'{"message":{"content":"partial"},"done":true,"done_reason":"length"}\n')
                         return
                     if mode == 'control':
                         self.wfile.write((json.dumps({'message':{'content':'bad\x1b'},'done':True})+'\n').encode())

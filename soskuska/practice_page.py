@@ -199,8 +199,9 @@ class PracticePage(ctk.CTkFrame):
         label.grid(row=0, column=0, sticky="ew", pady=(0, 4))
         field.bind('<Configure>', lambda event: label.configure(
             wraplength=max(160, self.app.scroll.logical_pixels(event.width))), add='+')
+        translate_values = 'named_choices' if text == "Topic" else text != "Subject"
         menu = ui_kit.option_menu(self.app, field, variable, values if text!="Subject" else [], command=command,
-            translate_values=text!="Subject", empty_text="Add a subject first" if text=="Subject" else None)
+            translate_values=translate_values, empty_text="Add a subject first" if text=="Subject" else None)
         menu.grid(row=1, column=0, sticky="ew")
         return menu
 

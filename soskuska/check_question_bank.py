@@ -69,6 +69,13 @@ def start():
 
 def check_editor():
     assert page.question_form.winfo_ismapped()
+    page.add_topic_button.invoke()
+    assert page.question_form.grid_info() and page.topic_form.grid_info()
+    page.hide_topic_form()
+    page.show_topic_form(app.store.topics(subject)[0]["id"])
+    page.hide_topic_form()
+    assert page.question_form.grid_info()
+    assert page.prompt_entry.get("1.0", "end-1c") == "Derivative of x²?"
     assert page.save_question_button.winfo_width() >= 100
     canvas = app.scroll._parent_canvas
     canvas.yview_moveto(1)

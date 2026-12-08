@@ -5,6 +5,12 @@ from repetition import deck_fields, card_fields
 from practice import practice_settings
 from storage import subject_fields
 
+# Sessions predate the three-hour focus limit, so old history may hold longer ones.
+# This bound only keeps stored totals far from SQLite's 64-bit integer limit.
+MAX_SESSION_SECONDS = 10**9
+# Revisions, review counts and ID sequences grow by one at a time. At the 64-bit limit the next
+# step overflows (a Python error, a REAL in an INTEGER column, or a failed insert).
+MAX_COUNTER = 2**62
 
 def validate_records(store, tables, check):
     db = store.db
@@ -29,9 +35,13 @@ def validate_records(store, tables, check):
                         if name not in ('subjects', 'questions') and parsed.utcoffset() is None:
                             raise ValueError('Backup study timestamps must include a time zone.')
             if name == 'subjects':
-                _, key, _, _ = subject_fields(row['name'],row['description'],row['exam_date'] or '')
+                _, key, _, exam_date = subject_fields(row['name'],row['description'],row['exam_date'] or '')
                 if key != row['name_key']:
                     raise ValueError('Invalid subject name key.')
+                # The app reads a saved exam date with date.fromisoformat, which rejects padding.
+                # Names and texts with extra spaces stay accepted (same domain as the editing API).
+                if row['exam_date'] and row['exam_date'] != exam_date:
+                    raise ValueError('Invalid exam date in backup.')
             elif name == 'topics':
                 if topic_fields(row['name'])[1] != row['name_key']:
                     raise ValueError('Invalid topic name key.')
@@ -42,14 +52,18 @@ def validate_records(store, tables, check):
                     raise ValueError('Invalid deck name key.')
             elif name == 'flashcards':
                 card_fields(row['front'],row['back'])
+                if row['revision'] > MAX_COUNTER or row['review_count'] > MAX_COUNTER:
+                    raise ValueError('Invalid card counter in backup.')
             elif name == 'review_events':
                 card_fields(row['front'],row['back'])
                 if not 0 <= row['interval_days'] <= 365 or row['card_revision'] < 0:
                     raise ValueError('Invalid card review history.')
+            elif name == 'sessions' and row['seconds'] > MAX_SESSION_SECONDS:
+                raise ValueError('Invalid study time in backup.')
             elif name == 'tasks' and row['done'] not in (0,1):
                 raise ValueError('Invalid checklist value.')
             elif name == 'sqlite_sequence':
-                if not isinstance(row['name'],str) or row['name'] not in tables or type(row['seq']) is not int or row['seq'] < 0:
+                if not isinstance(row['name'],str) or row['name'] not in tables or type(row['seq']) is not int or not 0 <= row['seq'] <= MAX_COUNTER:
                     raise ValueError('Invalid saved ID sequence.')
     for row in db.execute('SELECT * FROM practice_attempts'):
         check()
@@ -70,7 +84,7 @@ def validate_records(store, tables, check):
         if seq < db.execute(f'SELECT COALESCE(MAX(id),0) FROM "{name}"').fetchone()[0]:
             raise ValueError('Saved ID sequence is behind existing data.')
     saved = store.preferences()
-    if saved['invalid'] or type(saved['revision']) is not int or saved['revision'] < 0:
+    if saved['invalid'] or type(saved['revision']) is not int or not 0 <= saved['revision'] <= MAX_COUNTER:
         raise ValueError('The backup contains invalid preferences.')
 
     names = {r[0] for r in sequences}

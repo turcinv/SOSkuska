@@ -28,7 +28,7 @@ Po dokončení sa každý návrh zobrazí s políčkom. Pri otázkach vidíte v�
 
 ## Obmedzenia a presnosť
 
-Návrhy od AI môžu byť chybné, neúplné alebo nepodložené vašimi poznámkami, hoci model dostane pokyn použiť len ich. Pred uložením si prečítajte každú položku. Menšie modely dodržiavajú štruktúru menej spoľahlivo; ak sa zobrazí „did not return valid JSON", skúste to znova alebo zvoľte iný model. Požiadavky vypršia po 5 minútach; dlhé poznámky alebo 20 otázok trvajú na pomalých počítačoch dlhšie. Zmena nastavení AI a obnovenie zálohy počkajú, kým generovanie neskončí alebo sa nezastaví.
+Návrhy od AI môžu byť chybné, neúplné alebo nepodložené vašimi poznámkami, hoci model dostane pokyn použiť len ich. Pred uložením si prečítajte každú položku. Menšie modely dodržiavajú štruktúru menej spoľahlivo; ak sa zobrazí „did not return valid JSON", skúste to znova alebo zvoľte iný model. Na prvý bajt odpovede sa čaká najviac 120 sekúnd. Potom môže byť spojenie nečinné najviac 30 sekúnd naraz. Celá požiadavka má limit 5 minút. Zmena nastavení AI a obnovenie zálohy počkajú, kým generovanie neskončí alebo sa nezastaví.
 
 Automatické kontroly používajú miestny testovací server. Prvé vyhodnotenie so skutočným modelom prebehlo 26. novembra 2026 s modelom `qwen3:4b-instruct-2507-q4_K_M` a krátkymi poznámkami v angličtine, češtine, slovenčine a ruštine. Vo všetkých prípadoch vytvoril platné návrhy a na počítači Mac s Apple Silicon trvala jedna požiadavka asi 8–35 sekúnd. Slabé nesprávne možnosti sa stále vyskytujú, preto je kontrola každého návrhu nutná. Iné modely, dlhé poznámky a pomalší hardvér vyhodnotené neboli.
 
@@ -50,4 +50,5 @@ Vedľa poľa s poznámkami je tlačidlo **Načítať text z PDF…**, ktoré do 
 - Číta sa len text uložený v PDF. Naskenované strany sú obrázky a SOSkúška z obrázkov text nečíta; takéto PDF odmietne so správou.
 - Súbory väčšie ako 20 MiB a PDF chránené heslom sa odmietnu. Najprv uložte nechránenú kópiu. PDF šifrované pomocou AES sa odmietnu aj bez hesla, pretože SOSkúška nedodáva voliteľný kryptografický balík, ktorý pre ne pypdf potrebuje.
 - Zachová sa len prvých 12 000 znakov, orezaných na hranici slova. Panel oznámi, keď sa časť textu vynechala.
+- Príliš zložitá strana môže čítanie predčasne ukončiť. Panel ponechá doteraz načítaný text a upozorní, že je neúplný.
 - Čítanie prebieha na vašom počítači v samostatnom pomocnom procese. **Zastaviť** ho zruší a nič sa nikam neodosiela. Text skontrolujte a upravte a potom ako zvyčajne stlačte **Generovať**; až vtedy sa poznámky odošlú na server uvedený v paneli.

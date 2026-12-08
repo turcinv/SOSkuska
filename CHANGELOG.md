@@ -6,6 +6,17 @@
 
 - AI Tutor is now **AI Study Studio**, with a lavender-accented workspace, visual feedback from Mochi, distinct question and reply formatting, and quick actions for drafting study questions.
 
+## 0.33.2 — 2026-12-02
+
+- Restore validation refuses exam dates and counters that would break reads or later saves (F52-08, F52-19).
+- PDF notes keep the text already read when a page reaches the extraction limit (F52-07).
+- Ollama chat and drafting wait up to 120 seconds for the first response byte, keep a 30-second idle timeout thereafter, and treat replies cut off at the model output limit as incomplete (F52-09, F52-33).
+- Question CSV header errors and Ollama HTTP errors are translated (F52-11).
+- Ctrl+K focuses search without deleting text. Subject, question, deck and card editors keep their drafts when the affected buttons are used. AI drafting survives work in the same deck (F52-01–06).
+- Topic and subject dropdowns keep saved names verbatim. Statistics keeps the visible report's period during a failed load and retries the requested period. A committed card deletion offers a read-only refresh (F52-10, F52-14–15).
+- Topic and question creation check relationships under the write lock. Opening a database at the current schema needs no write lock. Tutor history sorts exact instants across time zones (F52-16–18).
+- Tutor Connect recovers from a worker that fails to start. Stop discards even queued AI drafts. The evaluation tool checks relative option lengths and Git ignores local agent metadata and database files (F52-28, F52-30, F52-41, F52-46).
+
 ## 0.33.1 — 2026-12-02
 
 - Review fixes for v0.33 (independent review of 2 December 2026, [record](docs/REVIEW_FINDINGS.md)):

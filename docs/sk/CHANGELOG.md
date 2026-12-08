@@ -6,6 +6,17 @@
 
 - Z AI Tutor sa stala **AI študovňa** s levanduľovými prvkami, pomocníčkou Mochi, odlíšenými otázkami a odpoveďami a rýchlymi akciami na prípravu študijných otázok.
 
+## 0.33.2 — 2026-12-02
+
+- Overenie zálohy odmietne dátumy skúšok a počítadlá, ktoré by znemožnili čítanie alebo ďalšie ukladanie (F52-08, F52-19).
+- Načítanie poznámok z PDF zachová doteraz načítaný text, keď strana dosiahne limit čítania (F52-07).
+- Chat a generovanie návrhov v Ollame čakajú na prvý bajt najviac 120 sekúnd. Potom platí limit 30 sekúnd nečinnosti. Odpovede ukončené pre limit dĺžky zostávajú neúplné (F52-09, F52-33).
+- Chyby hlavičky CSV s otázkami a chyby HTTP od Ollamy sa zobrazujú v jazyku aplikácie (F52-11).
+- Ctrl+K presunie kurzor do vyhľadávania a zachová text. Dotknuté akcie zachovajú rozpísané formuláre predmetov, otázok, balíčkov a kartičiek. Návrhy AI zostávajú k dispozícii pri práci v tom istom balíčku (F52-01–06).
+- Ponuky tém a predmetov zobrazujú uložené názvy doslova. Štatistiky pri chybe ponechajú obdobie zobrazeného prehľadu a zopakujú načítanie požadovaného obdobia. Po odstránení kartičky možno znova načítať zoznam (F52-10, F52-14–15).
+- Pri vytváraní tém a otázok sa väzby overujú pod zámkom zápisu. Otvorenie databázy s aktuálnou schémou zámok zápisu nepotrebuje. História Tutora zoraďuje rozhovory podľa skutočného času bez ohľadu na časové pásmo (F52-16–18).
+- Tutor umožní zopakovať pripojenie po zlyhaní spustenia pracovnej úlohy. Zastavenie zahodí aj návrhy AI čakajúce vo fronte. Nástroj na vyhodnotenie porovnáva dĺžky možností a Git ignoruje miestne metadáta agentov a databázy (F52-28, F52-30, F52-41, F52-46).
+
 ## 0.33.1 — 2026-12-02
 
 - Opravy z revízie v0.33 (nezávislá revízia z 2. decembra 2026, [záznam](../REVIEW_FINDINGS.md)):

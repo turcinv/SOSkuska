@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +47,56 @@ class PdfTextTests(unittest.TestCase):
         self.assertRegex(result['text'], r'word\d+$')  # Never half a word.
         self.assertLess(result['read_pages'], 10)  # Stops reading once the limit is reached.
         self.assertEqual(cut('aaa bbb', 5), 'aaa')
+
+    def test_extraction_stops_inside_page_and_keeps_extracted_text(self):
+        path = self.write(make_pdf(['first page']))
+
+        reached_end = []
+
+        def extract(*, visitor_text=lambda *_: None, visitor_operand_before=None):
+            try:  # As in pypdf's nested form handler.
+                visitor_text('first page ', None, None, None, None)
+                visitor_text('word ' * 20_000, None, None, None, None)
+            except Exception:
+                pass
+            reached_end.append(True)
+            return 'first page ' + 'word ' * 20_000
+
+        page = SimpleNamespace(extract_text=extract)
+        reader = SimpleNamespace(is_encrypted=False, pages=[page])
+        with patch.object(pdf_text, 'PdfReader', return_value=reader):
+            result = extract_text(path, limit=30)
+
+        self.assertEqual(reached_end, [])
+        self.assertEqual(result['stopped'], 'characters')
+        self.assertEqual(result['read_pages'], 1)
+        self.assertEqual(result['text'], 'first page word word word')
+
+    def test_xobject_budget_keeps_text_before_partial_page(self):
+        path = self.write(make_pdf(['first page']))
+
+        def extract(*, visitor_text=lambda *_: None, visitor_operand_before=lambda *_: None):
+            visitor_text('Introduction', None, None, None, None)
+            for _ in range(3):
+                visitor_operand_before(b'Do', [], None, None)
+            return 'Introduction and appendix'
+
+        page = SimpleNamespace(extract_text=extract)
+        reader = SimpleNamespace(is_encrypted=False, pages=[page])
+        with patch.object(pdf_text, 'PdfReader', return_value=reader), patch.object(pdf_text, 'MAX_PAGE_XOBJECTS', 2):
+            result = extract_text(path)
+
+        self.assertEqual(result['stopped'], 'complexity')
+        self.assertEqual(result['text'], 'Introduction')
+
+    def test_pypdf_keeps_text_when_stopped_inside_a_form(self):
+        text = 'These are ordinary notes from the first study session.'
+        path = self.write(make_pdf([text, 'Another page'], use_form=True))
+        self.assertEqual(extract_text(path)['text'], text + '\n\nAnother page')
+        with patch.object(pdf_text, 'MIN_PAGE_TEXT_BUDGET', 8):
+            result = extract_text(path, limit=8)
+        self.assertEqual((result['text'], result['read_pages'], result['stopped']),
+                         ('These', 1, 'characters'))
 
     def test_pages_beyond_the_page_limit_are_not_read(self):
         with patch.object(pdf_text, 'MAX_PAGES', 2):
