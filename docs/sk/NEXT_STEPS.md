@@ -1,8 +1,8 @@
-# Ďalšie kroky · 27. novembra 2026
+# Ďalšie kroky · 8. decembra 2026
 
 [English](../NEXT_STEPS.md) · [Čeština](../cs/NEXT_STEPS.md) · [Slovenčina](NEXT_STEPS.md) · [Русский](../ru/NEXT_STEPS.md)
 
-Aktuálne vydanie: **v0.33.2**, schéma **10**.
+Aktuálne vydanie: **v0.34.0**, schéma **10**.
 
 ## Od 26. novembra 2026
 
@@ -18,14 +18,15 @@ Aktuálne vydanie: **v0.33.2**, schéma **10**.
 - **v0.33.0:** jednotná hlavička a hlavná akcia na každej stránke, Čo sa dnes učiť, opakovanie nesprávnych otázok, stručnejší Tutor, kontroly kvality návrhov a poznámky z PDF ([changelog](CHANGELOG.md)).
 - **v0.33.1:** opravy z revízie v0.33 ([záznam](REVIEW_FINDINGS.md)).
 - **v0.33.2:** prvá sada opráv F52 vrátane všetkých 11 nálezov P2. Zostávajúcich 26 nálezov P3 je vedených v [zázname revízie](REVIEW_FINDINGS.md).
+- **v0.34.0:** AI študovňa s Mochi, formátovanými odpoveďami a rýchlymi akciami pre rozpísané otázky.
 - Skoršie kroky 1–5 svetlého UI sú historické; ich vizuálny smer nahrádza mačacia značka.
 
 ## Odporúčané poradie
 
-1. **Natívna vizuálna akceptácia v0.29–v0.33.2.** Dizajn a AI panely boli zatiaľ overené len na snímkach z Linuxu/Xvfb.
-   - Na Macu a ideálne na počítači s Windows pri mierke 100 % a 150 % použite dočasné dáta (`--data .local-data/acceptance.sqlite3`).
-   - Skontrolujte Light/Dark, štyri jazyky, 1440 × 900 a 1024 × 700, zbalenie bočného panela, banner na Dashboarde a **Generovať pomocou AI** v sade kartičiek a v banke otázok a pomocníka (tlačidlo **?**, F1 a Cmd+? na Macu).
-   - Zapíšte OS/build, mierku a zistenia do [zoznamu pre Windows](WINDOWS_ACCEPTANCE.md). Problémy riešte cez revidované PR.
+1. **AI študovňa na Windows a macOS.**
+   - Vyskúšajte prenosné vydanie na čistom počítači s Windows x64 a spustenie zo zdrojov na Macu určenom na prezentáciu. Použite dočasné dáta.
+   - Na Windows pri mierke 100 % a 150 % overte obe veľkosti okna, prepínanie motívu, štyri jazyky a pole otázky. Do semestrálnej správy zachyťte Mochi pri čakaní, písaní a po dokončení.
+   - S miestnym modelom Ollama overte zastavenie po časti odpovede, opätovné pripojenie a otvorenie uloženého chatu po reštarte. Do [zoznamu pre Windows](WINDOWS_ACCEPTANCE.md) zapíšte systém, mierku, model a výsledky.
 2. **Širšie hodnotenie AI.** Znova spustite `tools/evaluate_ai.py` aspoň s jedným ďalším modelom (napríklad `llama3.2:3b`) a s dlhými poznámkami a 20 položkami. Porovnajte so záznamom z 26. novembra. Tutor so streamovaním/Stop/opätovným pripojením/históriou so skutočným modelom stále potrebuje ručný prechod.
 3. **Ukážka vyučujúcemu a polročná správa.** Koncepty scenára ukážky, osnovy správy a 17 snímok obrazovky sú v [semester](../semester/README.md) (anglicky); nacvičte natívne a doplňte zástupné údaje.
    - Nacvičte ukážku natívne na prezentačnom počítači, prípadne nasnímajte natívne snímky obrazovky a doplňte zástupné údaje.

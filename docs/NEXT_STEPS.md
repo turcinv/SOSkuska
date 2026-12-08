@@ -1,8 +1,8 @@
-# Next steps · 27 November 2026
+# Next steps · 8 December 2026
 
 [English](NEXT_STEPS.md) · [Čeština](cs/NEXT_STEPS.md) · [Slovenčina](sk/NEXT_STEPS.md) · [Русский](ru/NEXT_STEPS.md)
 
-Current release: **v0.33.2**, schema **10**.
+Current release: **v0.34.0**, schema **10**.
 
 ## Since 26 November 2026
 
@@ -18,14 +18,15 @@ Current release: **v0.33.2**, schema **10**.
 - **v0.33.0:** one header and main action per page, What to study today, Retry wrong questions, concise Tutor replies, draft quality checks and notes from a PDF ([changelog](../CHANGELOG.md)).
 - **v0.33.1:** fixes from the v0.33 review ([record](REVIEW_FINDINGS.md)).
 - **v0.33.2:** first batch of F52 review fixes, including all 11 P2 findings. The remaining 26 P3 findings are tracked in the [review record](REVIEW_FINDINGS.md).
+- **v0.34.0:** AI Study Studio, with Mochi, formatted replies and quick actions for drafts.
 - The earlier bright UI Steps 1–5 are historical; the cat brand supersedes their visual direction.
 
 ## Recommended order
 
-1. **Native visual acceptance of v0.29–v0.33.2.** The design and AI panels have only been checked in Linux/Xvfb captures.
-   - On the Mac, and ideally a Windows PC at 100% and 150% scaling, use disposable data (`--data .local-data/acceptance.sqlite3`).
-   - Check Light/Dark, four languages, 1440 × 900 and 1024 × 700, sidebar collapse, the Dashboard banner, Generate with AI in a deck and a question bank, and Help (the **?** button, F1 and Cmd+? on a Mac).
-   - Record OS/build, scaling and findings in the [Windows checklist](WINDOWS_ACCEPTANCE.md). Fix problems through reviewed PRs.
+1. **AI Study Studio on Windows and macOS.**
+   - Extract and launch the portable release on a clean Windows x64 machine. Check the macOS source launch on the presentation computer. Use disposable data.
+   - At 100% and 150% scaling on Windows, check both window sizes, theme changes, the four interface languages and the composer. Capture Mochi waiting, writing and finished for the semester report.
+   - With a local Ollama model, check Stop after partial output, reconnecting and reopening the saved chat after restart. Record the OS, scaling, model and results in the [Windows checklist](WINDOWS_ACCEPTANCE.md).
 2. **Broader AI evaluation.** Re-run `tools/evaluate_ai.py` with at least one more model (for example `llama3.2:3b`) and with long notes and 20 items. Compare with the 26 November record. Tutor streaming/Stop/reconnect/history with a real model still needs a manual pass.
 3. **Teacher demo and semester report.** Drafts of the demo script, report outline and 17 screenshots are in [semester](semester/README.md); rehearse natively and fill in the placeholders.
    - Rehearse the demo natively on the presentation computer, take native screenshots if the report needs them, and fill in the placeholders.
