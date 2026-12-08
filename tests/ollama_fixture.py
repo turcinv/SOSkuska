@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 class FakeOllama:
-    def __init__(self):
+    def __init__(self, *, slow_timeout=3):
         self.mode = 'ok'
         self.status = 200
         self.model_names = ['study-model:latest']
@@ -84,7 +84,7 @@ class FakeOllama:
                     self.wfile.write((json.dumps({'message': {'content': 'Hello '}, 'done': False})+'\n').encode())
                     self.wfile.flush()
                     if mode == 'slow':
-                        fixture.gate.wait(3)
+                        fixture.gate.wait(slow_timeout)
                     if mode == 'eof':
                         return
                     if mode == 'length':

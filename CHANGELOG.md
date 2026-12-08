@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- AI Tutor is now **AI Study Studio**, with a lavender-accented workspace, visual feedback from Mochi, distinct question and reply formatting, and quick actions for drafting study questions.
+
 ## 0.33.2 — 2026-12-02
 
 - Restore validation refuses exam dates and counters that would break reads or later saves (F52-08, F52-19).

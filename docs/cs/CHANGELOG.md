@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- Z AI Tutor je **AI studovna**. Přináší levandulové akcenty, pomocnici Mochi, odlišené otázky a odpovědi a rychlé akce pro přípravu studijních otázek.
+
 ## 0.33.2 — 2026-12-02
 
 - Ověření zálohy odmítne data zkoušek a počítadla, která by znemožnila čtení nebo další ukládání (F52-08, F52-19).

@@ -108,7 +108,7 @@
         {"heading": "Výsledky a historie"},
         {"text": "Po dokončení uvidíte skóre, správné odpovědi a vysvětlení. **Dokončené testy** ukazuje všechny dokončené testy po 20 na stránku s filtry podle předmětu a data; **Zobrazit výsledek** jeden znovu otevře. Výsledky se nezmění, ani když otázky později upravíte nebo smažete."},
         {"text": "Výsledek s chybnými nebo nezodpovězenými otázkami nabízí tlačítko pro opakování: spustí nový test jen s těmito otázkami, v novém pořadí a se stejným časovým limitem. Původní výsledek zůstane v historii beze změny."},
-        {"text": "U výsledku umí **Vysvětlit tuto otázku** připravit otázku pro AI Tutor v jednom ze čtyř studijních režimů: **Vysvětlit odpověď**, **Vysvětlit jednoduše**, **Dát nápovědu** nebo **Procvičit mě**."}
+        {"text": "U výsledku umí **Vysvětlit tuto otázku** připravit otázku pro AI studovnu v jednom ze čtyř studijních režimů: **Vysvětlit odpověď**, **Vysvětlit jednoduše**, **Dát nápovědu** nebo **Procvičit mě**."}
       ],
       "related": ["questions", "statistics", "ai-tutor"]
     },
@@ -152,15 +152,16 @@
     },
     {
       "id": "ai-tutor",
-      "title": "AI Tutor (volitelný)",
+      "title": "AI studovna (volitelná)",
       "summary": "Povídejte si s modelem, který běží v Ollama na vašem počítači. Nic se neodešle, dokud to sami nezvolíte.",
       "page": "AI Tutor",
       "blocks": [
         {"heading": "První použití"},
         {"steps": [
           "Nainstalujte Ollama z ollama.com a stáhněte model, například příkazem: ollama pull llama3.2:3b",
-          "Otevřete **AI Tutor** a zvolte **Připojit / obnovit**. Výchozí server je http://127.0.0.1:11434 na vašem vlastním počítači.",
-          "Vyberte model a jazyk odpovědí, napište otázku a zvolte **Odeslat**. **Zastavit** ukončí odpověď dřív."
+          "Otevřete **AI studovna** a zvolte **Připojit / obnovit**. Výchozí server je http://127.0.0.1:11434 na vašem vlastním počítači.",
+          "Vyberte model a jazyk odpovědí, napište otázku a zvolte **Odeslat**. **Zastavit** ukončí odpověď dřív.",
+          "Pomocí **Vysvětlit jednoduše**, **Dát nápovědu** nebo **Procvičit mě** připravte rozepsanou otázku. Doplňte téma a zvolte **Odeslat**."
         ]},
         {"heading": "Soukromí a omezení"},
         {"bullets": [
@@ -262,7 +263,7 @@
         {"bullets": [
           "Ve výchozím stavu jsou data v jednom souboru SQLite: v macOS ~/Library/Application Support/SOSkuska/dashboard.sqlite3, ve Windows %LOCALAPPDATA%\\SOSkuska\\dashboard.sqlite3, v Linuxu $XDG_DATA_HOME/SOSkuska/dashboard.sqlite3 (obvykle ~/.local/share). Pokud data obsahuje jen starší složka ExamPrep, použije se tento soubor, a volba --data vybere jiný soubor.",
           "Není tu žádný účet, synchronizace s cloudem ani sledování. Učení, statistiky, zálohy i tato nápověda fungují offline.",
-          "AI Tutor a návrhy AI kontaktují jen server Ollama, který nastavíte, a jen když zvolíte Připojit, Odeslat nebo Generovat.",
+          "AI studovna a návrhy AI kontaktují jen server Ollama, který nastavíte, a jen když zvolíte Připojit, Odeslat nebo Generovat.",
           "Volitelný server MCP jen pro čtení může vašemu vlastnímu AI asistentovi zpřístupnit studijní data ke čtení. Nastavuje se mimo aplikaci; viz MCP_SERVER.md v dokumentaci."
         ]}
       ],
@@ -291,7 +292,7 @@
       "page": null,
       "blocks": [
         {"bullets": [
-          "AI není připojena: spusťte Ollama, zkontrolujte adresu serveru v Nastavení a v AI Tutoru zvolte **Připojit / obnovit**. Pokud se neobjeví žádné modely, nejdřív nějaký stáhněte v Ollama.",
+          "AI není připojena: spusťte Ollama, zkontrolujte adresu serveru v Nastavení a v AI studovně zvolte **Připojit / obnovit**. Pokud se neobjeví žádné modely, nejdřív nějaký stáhněte v Ollama.",
           "Odpověď hlásí, že model nevrátil platný JSON: zkuste to znovu, nebo vyberte jiný model.",
           "**Soustředění je třeba uložit** na postranním panelu: otevřete Přehled a zvolte **Dokončit**. Nechte aplikaci otevřenou, dokud se to nepodaří.",
           "Import CSV byl odmítnut: opravte v souboru všechny vypsané problémy a vyberte jej znovu. Nic se neuloží, dokud není platný celý soubor.",

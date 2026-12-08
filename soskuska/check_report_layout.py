@@ -38,10 +38,10 @@ def report_layout(app,scale):
     app.store.add_session(1500,sid)
     stats.load();snapshot=stats.report;cards=tuple(stats.summary_cards);bars=tuple(stats.subject_bars)
     with patch.object(app.store,'statistics',side_effect=AssertionError('Geometry queried statistics')):
-        app.geometry('1440x900');app.update_idletasks()
+        app.geometry('1440x900');app.update()
         assert [int(c.grid_info()['column']) for c in stats.summary_cards]==[0,1,2]
         assert stats.report is snapshot and tuple(stats.summary_cards)==cards and tuple(stats.subject_bars)==bars
-        app.geometry('1024x700');app.update_idletasks()
+        app.geometry('1024x700');app.update()
     horizontal([stats.period_picker,stats.refresh_button,*stats.summary_cards,*stats.subject_bars])
     for label in widgets(stats.body):
         if isinstance(label,ctk.CTkLabel):
@@ -56,28 +56,33 @@ def report_layout(app,scale):
     answer='Подробный ответ для проверки чтения. '*100
     app.store.finish_tutor_turn(saved['id'],saved['turn_id'],answer,'completed',expected_revision=saved['revision'])
     app.navigate('AI Tutor');page=app.tutor_page;app.update_idletasks()
-    horizontal([page.endpoint,page.connect_button,page.model_menu,page.language_menu,page.history_menu,page.open_button,page.history_refresh_button,page.delete_button,page.history_previous,page.history_next])
+    horizontal([page.endpoint,page.connect_button,page.model_menu,page.language_menu,page.history_menu,page.open_button,page.history_refresh_button,page.delete_button,page.history_previous,page.history_next,*page.quick_buttons])
     assert page.task is None and page.connected_endpoint is None
-    # Near the side-by-side breakpoint, a normal localized model instruction must fit.
-    app.geometry('1270x900');app.update_idletasks()
-    assert page.setup_cards[0].grid_info()['row']==page.setup_cards[1].grid_info()['row']==0
-    font=page.model_menu.cget('font')
-    instruction=app.translator.text('Connect to load models')
-    assert font.measure(instruction)+45<=page.model_menu.winfo_width()/scale,(instruction,page.model_menu.winfo_width()/scale)
+    font = page.model_menu.cget('font')
+    instruction = app.translator.text('Connect to load models')
+    for size, panel_column in (('1024x700', 0), ('1440x900', 1)):
+        app.geometry(size);app.update()
+        assert int(page.setup.grid_info()['column']) == panel_column
+        width = app.scroll.logical_pixels(page.model_menu.winfo_width())
+        assert font.measure(instruction) + 45 <= width, (instruction, width)
+    assert int(page.conversation.grid_info()['row']) == int(page.setup.grid_info()['row'])
     page.open_button.invoke();app.update_idletasks()
     assert page.conversation_id==saved['id'] and answer in page.transcript.get('1.0','end-1c')
     assert page.task is None and page.connected_endpoint is None and page.model.get()=='study-model:latest'
     draft='Следующий вопрос — '+ 'сохранить черновик '*120
     page.prompt.insert('1.0',draft)
     transcript=page.transcript;prompt=page.prompt;turns=page.turns;history=page.history_choice.get()
+    app.geometry('1024x700');app.update()
     class BusyTask:
         def __init__(self):self.events=queue.Queue();self.cancelled=False
         def cancel(self):self.cancelled=True
     task=BusyTask();page.task=task;page.controls()
     assert page.stop_button.cget('state')=='normal' and page.send_button.cget('state')=='disabled'
     with patch.object(app.store,'tutor_conversations',side_effect=AssertionError('Resize read history')):
-        app.geometry('1440x900');app.update_idletasks()
-        app.geometry('1024x700');app.update_idletasks()
+        app.geometry('1440x900');app.update()
+        assert int(page.setup.grid_info()['column']) == 1
+        app.geometry('1024x700');app.update()
+        assert int(page.setup.grid_info()['column']) == 0
     assert page.task is task and page.transcript is transcript and page.prompt is prompt and page.turns is turns
     assert page.history_choice.get()==history and page.prompt.get('1.0','end-1c')==draft
     assert page.stop_button.cget('state')=='normal'
@@ -111,7 +116,7 @@ def check(path, language, scale):
         app=Dashboard(path)
         def run():
             try:
-                app.geometry('1024x700');app.update_idletasks()
+                app.geometry('1024x700');app.update()
                 report_layout(app,scale)
                 app.close()
             except Exception as exc:
