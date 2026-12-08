@@ -35,7 +35,7 @@ def check(path,reopen=False):
         page.history_choice.set(next(k for k,v in page.history_rows.items() if v['id']==cid));page.open_button.invoke()
     def initial():
         nonlocal cid
-        app.geometry('1024x700');app.navigate('AI Tutor');app.update_idletasks()
+        app.geometry('1024x700');app.navigate('AI Tutor');app.update()
         if reopen:
             saved=app.store.tutor_conversations();assert len(saved)==2
             completed=next(v for v in saved if v['title']=='First question 日本語')
@@ -90,11 +90,14 @@ def check(path,reopen=False):
     def failed_save():
         nonlocal patcher
         assert page.unsaved_reply and page.retry_button.cget('state')=='normal'
+        assert page.mochi_state == 'waiting'
+        assert all(button.cget('state') == 'disabled' for button in page.quick_buttons)
         assert page.open_button.cget('state')=='disabled'
         app.navigate("Dashboard");app.close();assert app.winfo_exists() and page.unsaved_reply
         assert app.current_page=="AI Tutor"
         patcher.stop();patcher=None
         page.retry_button.invoke();assert not page.unsaved_reply
+        assert page.mochi_state == 'success'
         assert len(app.store.tutor_conversation(cid)['turns'])==2
         page.retry_button.invoke();assert len(app.store.tutor_conversation(cid)['turns'])==2
         sent=fixture.requests[-1][2]['messages'];assert any(m['content']=='First question 日本語' for m in sent)

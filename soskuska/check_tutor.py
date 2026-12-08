@@ -13,7 +13,7 @@ from ollama_fixture import FakeOllama
 
 
 def check(path):
-    fixture = FakeOllama()
+    fixture = FakeOllama(slow_timeout=None)
     app = Dashboard(path)
     page = app.tutor_page
     errors = []
@@ -47,12 +47,20 @@ def check(path):
         assert fixture.requests == []
         app.geometry('1024x700')
         app.navigate('AI Tutor')
-        app.update_idletasks()
+        app.update()
         assert page.winfo_ismapped()
         right = app.winfo_rootx()+app.winfo_width()
         assert page.connect_button.winfo_rootx()+page.connect_button.winfo_width() <= right
         assert page.language_menu.winfo_rootx()+page.language_menu.winfo_width() <= right
         assert page.clear_button.winfo_rootx()+page.clear_button.winfo_width() <= right
+        assert page.mochi_state == 'waiting'
+        page.quick_buttons[0].invoke()
+        quick_draft = page.prompt.get('1.0', 'end-1c')
+        assert quick_draft == 'Explain this topic in simple steps: '
+        page.quick_buttons[1].invoke()
+        assert page.prompt.get('1.0', 'end-1c') == quick_draft
+        assert fixture.requests == [] and app.store.tutor_conversations() == []
+        page.prompt.delete('1.0', 'end')
         page.prompt.insert('1.0', 'What is a limit?')
         endpoint('http://user:secret@localhost')
         page.connect_button.invoke()
@@ -67,6 +75,8 @@ def check(path):
         assert 'Ready' in page.status.cget('text')
         page.language.set('Russian')
         page.send_button.invoke()
+        assert page.mochi_state == 'generating'
+        assert all(button.cget('state') == 'disabled' for button in page.quick_buttons)
         page.prompt.insert('1.0', 'blocked while generating')
         assert page.prompt.get('1.0', 'end-1c') == ''
         assert page.send_button.cget('state') == 'disabled'
@@ -74,7 +84,10 @@ def check(path):
 
     def complete():
         assert page.turns[-1]['status'] == 'completed'
+        assert page.mochi_state == 'success'
         assert 'svět / мир' in page.transcript.get('1.0','end-1c')
+        ranges = page.transcript.tag_ranges('assistant_message')
+        assert 'svět / мир' in page.transcript.get(ranges[0], ranges[1])
         assert 'Reply in Russian' in fixture.requests[-1][2]['messages'][0]['content']
         page.new_chat()
         assert page.pending_clear
@@ -112,6 +125,7 @@ def check(path):
 
     def stopped():
         assert page.turns[-1]['status'] == 'stopped'
+        assert page.mochi_state == 'waiting'
         assert page.turns[-1]['answer'] == 'Hello '
         fixture.mode = 'eof'
         fixture.gate.set()
@@ -121,6 +135,7 @@ def check(path):
 
     def failed():
         assert page.turns[-1]['status'] == 'failed'
+        assert page.mochi_state == 'waiting'
         assert page.turns[-1]['answer'] == 'Hello '
         assert 'ended before' in page.status.cget('text')
         # Failed and cancelled partial responses never enter later model context.

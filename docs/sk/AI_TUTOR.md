@@ -2,6 +2,10 @@
 
 [English](../AI_TUTOR.md) · [Čeština](../cs/AI_TUTOR.md) · [Slovenčina](AI_TUTOR.md) · [Русский](../ru/AI_TUTOR.md)
 
+## AI študovňa
+
+Mochi ukazuje, kedy študovňa čaká, píše odpoveď alebo uložila dokončenú odpoveď. Tlačidlá **Vysvetliť jednoducho**, **Dať nápovedu** a **Precvičiť ma** pripravia rozpísanú otázku v prázdnom poli. Doplňte tému a zvoľte **Odoslať**.
+
 ## v0.23.0 — vzhľad štatistík a AI Tutora
 
 AI Tutor oddeľuje ovládanie servera/modelu/jazyka a uloženej histórie do kariet, vedľa seba v širokom okne a pod sebou v kompaktnom. Výber modelu má celý riadok. Vlastník konverzácie, prepis, otázka a Odoslať/Zastaviť zdieľajú ohraničenú plochu na čítanie a písanie. Správa o obnove sa opakuje pri tlačidlách opakovania, zahodenia a prerušenia, aby bolo potvrdenie čitateľné po posune stránky. Navigácia a zmena veľkosti zachovajú koncepty, prvky, výber histórie a bežiace úlohy. Pripojenie je výslovné; otvorenie histórie zostáva offline.

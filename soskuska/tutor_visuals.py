@@ -1,0 +1,63 @@
+"""Local artwork and transcript styles for AI Study Studio."""
+import customtkinter as ctk
+from PIL import Image, ImageDraw
+
+
+HERO = ('#EEE7FA', '#302741')
+HERO_BORDER = ('#D5C7EC', '#56476D')
+CHAT = '#24212D'
+CHAT_TEXT = '#F2EDF8'
+
+MOCHI_LABELS = {
+    'waiting': 'Mochi is ready',
+    'generating': 'Mochi is writing…',
+    'success': 'Mochi finished the reply',
+}
+
+
+def mochi_image(state):
+    """Draw a small, high-DPI cat portrait in the existing brand palette."""
+    image = Image.new('RGBA', (192, 192))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((6, 6, 185, 185), fill='#3C3152', outline='#78649C', width=3)
+    fur, inner, ink = '#DCCDF4', '#EBAFD0', '#3C2C53'
+    draw.polygon(((43, 99), (47, 42), (85, 67), (110, 67), (146, 42), (150, 99)), fill=fur)
+    draw.polygon(((53, 78), (55, 55), (73, 70)), fill=inner)
+    draw.polygon(((120, 71), (138, 55), (140, 78)), fill=inner)
+    draw.ellipse((36, 65, 156, 151), fill=fur)
+    draw.ellipse((49, 112, 67, 122), fill=inner)
+    draw.ellipse((125, 112, 143, 122), fill=inner)
+    for x in (74, 118):
+        if state == 'success':
+            draw.arc((x - 9, 97, x + 9, 115), 190, 350, fill=ink, width=4)
+        else:
+            draw.ellipse((x - 4, 97, x + 4, 109), fill=ink)
+    draw.polygon(((90, 112), (102, 112), (96, 118)), fill=ink)
+    draw.arc((84, 111, 96, 124), 0, 155, fill=ink, width=3)
+    draw.arc((96, 111, 108, 124), 25, 180, fill=ink, width=3)
+    if state == 'generating':
+        draw.rounded_rectangle((123, 123, 178, 159), radius=16, fill='#AF9BDD')
+        for x in (136, 150, 164):
+            draw.ellipse((x - 3, 138, x + 3, 144), fill=ink)
+    elif state == 'success':
+        draw.ellipse((127, 119, 175, 167), fill='#BAE8D4')
+        draw.line(((139, 143), (148, 151), (162, 134)), fill='#234D43', width=5, joint='curve')
+    else:
+        draw.polygon(((151, 29), (156, 40), (167, 45), (156, 50),
+                      (151, 61), (146, 50), (135, 45), (146, 40)), fill='#C9B6F2')
+    return ctk.CTkImage(light_image=image, dark_image=image, size=(72, 72))
+
+
+def style_transcript(widget):
+    """Use native Text tags so streamed and saved replies stay selectable."""
+    widget.tag_config('user_heading', foreground='#E4D4FE', background='#44365A',
+                      lmargin1=16, lmargin2=16, rmargin=24, spacing1=12, spacing3=4)
+    widget.tag_config('user_message', foreground=CHAT_TEXT, background='#382E49',
+                      lmargin1=16, lmargin2=16, rmargin=24, spacing3=10)
+    widget.tag_config('assistant_heading', foreground='#D2BCF8', background='#343044',
+                      lmargin1=16, lmargin2=16, rmargin=24, spacing1=12, spacing3=4)
+    widget.tag_config('assistant_message', foreground=CHAT_TEXT,
+                      lmargin1=16, lmargin2=16, rmargin=24, spacing2=3)
+    widget.tag_config('reply_status', foreground='#C5B9D2', lmargin1=16, lmargin2=16,
+                      rmargin=24, spacing1=5, spacing3=10)
+    widget.tag_raise('sel')

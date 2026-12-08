@@ -108,7 +108,7 @@
         {"heading": "Results and history"},
         {"text": "After finishing, you see your score, the correct answers and explanations. **Completed tests** lists all finished tests, 20 per page, with filters by subject and date; **View result** reopens one. Results never change when you later edit or delete questions."},
         {"text": "A result with wrong or unanswered questions offers a retry button: it starts a new test with only those questions, in a new order and with the same time limit. The original result stays in history unchanged."},
-        {"text": "On a result, **Explain this question** can prepare a question for the AI Tutor in one of four study modes: **Explain answer**, **Explain simply**, **Give me a hint** or **Quiz me**."}
+        {"text": "On a result, **Explain this question** can prepare a question for the AI Study Studio in one of four study modes: **Explain answer**, **Explain simply**, **Give me a hint** or **Quiz me**."}
       ],
       "related": ["questions", "statistics", "ai-tutor"]
     },
@@ -152,15 +152,16 @@
     },
     {
       "id": "ai-tutor",
-      "title": "AI Tutor (optional)",
+      "title": "AI Study Studio (optional)",
       "summary": "Chat with a model running in Ollama on your computer. Nothing is sent until you choose to.",
       "page": "AI Tutor",
       "blocks": [
         {"heading": "First use"},
         {"steps": [
           "Install Ollama from ollama.com and download a model, for example by running: ollama pull llama3.2:3b",
-          "Open **AI Tutor** and choose **Connect / refresh**. The default server is http://127.0.0.1:11434 on your own computer.",
-          "Choose a model and an answer language, type your question and choose **Send**. **Stop** ends a reply early."
+          "Open **AI Study Studio** and choose **Connect / refresh**. The default server is http://127.0.0.1:11434 on your own computer.",
+          "Choose a model and an answer language, type your question and choose **Send**. **Stop** ends a reply early.",
+          "Use **Explain simply**, **Give me a hint** or **Quiz me** to start a draft. Add your topic and choose **Send** when ready."
         ]},
         {"heading": "Privacy and limits"},
         {"bullets": [
@@ -262,7 +263,7 @@
         {"bullets": [
           "By default, data is stored in one SQLite file: on macOS ~/Library/Application Support/SOSkuska/dashboard.sqlite3, on Windows %LOCALAPPDATA%\\SOSkuska\\dashboard.sqlite3, on Linux $XDG_DATA_HOME/SOSkuska/dashboard.sqlite3 (usually ~/.local/share). If only an older ExamPrep folder holds your data, that file is used instead, and the --data option chooses another file.",
           "There is no account, cloud sync or tracking. Studying, statistics, backups and this help all work offline.",
-          "The AI Tutor and AI drafts contact only the Ollama server you set, and only when you choose Connect, Send or Generate.",
+          "The AI Study Studio and AI drafts contact only the Ollama server you set, and only when you choose Connect, Send or Generate.",
           "An optional read-only MCP server can let your own AI assistant read your study data. It is set up outside the app; see MCP_SERVER.md in the documentation."
         ]}
       ],
@@ -291,7 +292,7 @@
       "page": null,
       "blocks": [
         {"bullets": [
-          "AI not connected: start Ollama, check the server address in Settings and choose **Connect / refresh** in the AI Tutor. If no models appear, download one in Ollama first.",
+          "AI not connected: start Ollama, check the server address in Settings and choose **Connect / refresh** in the AI Study Studio. If no models appear, download one in Ollama first.",
           "A reply says the model did not return valid JSON: try again, or choose a different model.",
           "**Focus needs saving** in the sidebar: open the Dashboard and choose **Finish** to retry. Keep the app open until it succeeds.",
           "A CSV import is rejected: fix every listed problem in the file and choose it again. Nothing is saved until the whole file is valid.",

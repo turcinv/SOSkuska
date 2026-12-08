@@ -7,7 +7,16 @@ import customtkinter as ctk
 from ollama_client import OllamaError, endpoint_url
 from tutor import LANGUAGES, TutorTask, chat_messages
 from panel_layout import wrap_labels
+from theme import COLORS as C
+from tutor_visuals import CHAT, CHAT_TEXT, HERO, HERO_BORDER, MOCHI_LABELS, mochi_image, style_transcript
 import ui_kit
+
+
+QUICK_ACTIONS = (
+    ('Explain simply', 'Explain this topic in simple steps:'),
+    ('Give me a hint', 'Give me one hint, without revealing the answer:'),
+    ('Quiz me', 'Ask me one practice question at a time about:'),
+)
 
 
 class TutorPage(ctk.CTkFrame):
@@ -27,15 +36,30 @@ class TutorPage(ctk.CTkFrame):
         self.conversation_id = None; self.conversation_revision = 0
         self.conversation_endpoint = None; self.conversation_model = None
         self.unsaved_reply = False; self.pending_discard = False; self.pending_delete = None; self.pending_recover = False
-        self.setup_columns=None; self.recovery_columns=None
+        self.layout_mode = None
+        self.recovery_columns = None
         self.history_offset = 0; self.history_rows = {}; self.history_has_next = False
         self.grid_columnconfigure(0, weight=1)
-        header=ui_kit.page_header(app,self,tr(app,'AI Tutor'),tr(app,'Not connected. Start Ollama, then connect to load its models.'))
-        self.status=header.status
-        self.status.grid_configure(pady=(0,12))
-        self.info=app.label(header.card,tr(app,'Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.'),12,'secondary')
-        self.info.grid(row=2,column=0,sticky='ew',padx=18,pady=(0,16))
-        wrap_labels(header.card,app)  # Adds the info line; the resize is idempotent.
+        hero = ctk.CTkFrame(self, fg_color=HERO, border_color=HERO_BORDER,
+                            border_width=1, corner_radius=18)
+        hero.grid(row=0, column=0, columnspan=2, sticky='ew', pady=(0, 14))
+        hero.grid_columnconfigure(1, weight=1)
+        self.mochi_images = {state: mochi_image(state) for state in MOCHI_LABELS}
+        self.mochi_avatar = ctk.CTkLabel(hero, text='', width=72, height=72)
+        self.mochi_avatar.grid(row=0, column=0, padx=(18, 14), pady=(16, 10), sticky='n')
+        heading = app.frame(hero)
+        heading.grid(row=0, column=1, sticky='ew', padx=(0, 18), pady=(14, 8))
+        heading.grid_columnconfigure(0, weight=1)
+        app.label(heading, tr(app, 'AI Tutor'), 30, bold=True).grid(row=0, column=0, sticky='ew')
+        self.mochi_label = app.label(heading, '', 13, 'accent', bold=True)
+        self.mochi_label.grid(row=1, column=0, sticky='ew')
+        self.set_mochi('waiting')
+        self.status = app.label(heading, tr(app, 'Not connected. Start Ollama, then connect to load its models.'), 13, 'secondary')
+        self.status.grid(row=2, column=0, sticky='ew', pady=(2, 0))
+        wrap_labels(heading, app, inset=0)
+        self.info = app.label(hero, tr(app, 'Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.'), 12, 'secondary')
+        self.info.grid(row=1, column=0, columnspan=2, sticky='ew', padx=18, pady=(0, 12))
+        wrap_labels(hero, app)
 
         self.setup=app.frame(self)
         self.setup.grid(row=1,column=0,sticky='ew')
@@ -59,8 +83,7 @@ class TutorPage(ctk.CTkFrame):
         self.language_menu=ui_kit.option_menu(app,options,self.language,list(LANGUAGES),width=125)
         app.label(options,tr(app,'Answer language'),12,'secondary').grid(row=2,column=0,sticky='w',pady=(12,0))
         self.language_menu.grid(row=3,column=0,sticky='w')
-        setup_columns=lambda available:2 if available>=950 else 1
-        wrap_labels(connection,app,source=self.setup,columns=setup_columns)
+        wrap_labels(connection, app)
 
         history=app.frame(self.setup,card=True)
         history.grid_columnconfigure(0,weight=1)
@@ -77,34 +100,55 @@ class TutorPage(ctk.CTkFrame):
         pages.grid(row=3,column=0,sticky='w',padx=18,pady=(0,16))
         self.history_previous=app.button(pages,tr(app,'Previous chats'),lambda:self.history_page(-1),width=125);self.history_previous.pack(side='left',padx=(0,8))
         self.history_next=app.button(pages,tr(app,'Next chats'),lambda:self.history_page(1),width=110);self.history_next.pack(side='left')
-        wrap_labels(history,app,source=self.setup,columns=setup_columns)
-        self.setup_cards=(connection,history)
-        self.setup.bind('<Configure>',self.resize,add='+')
+        wrap_labels(history, app)
+        self.setup_cards = (connection, history)
+        model_width = app.font().measure(tr(app, 'Connect to load models')) + 90
+        history_width = sum(button.cget('width') for button in
+                            (self.open_button, self.history_refresh_button, self.delete_button)) + 56
+        paging_width = self.history_previous.cget('width') + self.history_next.cget('width') + 48
+        self.setup_width = max(340, model_width, history_width, paging_width)
 
-        conversation=app.frame(self,card=True)
+        self.conversation = conversation = app.frame(self,card=True)
         conversation.grid(row=2,column=0,sticky='ew')
         conversation.grid_columnconfigure(0,weight=1)
         self.owner=app.label(conversation,tr(app,'New chat — saved locally when you Send.'),13,'secondary')
         self.owner.grid(row=0,column=0,sticky='ew',padx=18,pady=(16,8))
-        self.transcript=ui_kit.textbox(app,conversation,330,state='disabled')
-        self.transcript.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,16))
+        self.transcript = ctk.CTkTextbox(
+            conversation, height=300, font=app.font(15), wrap='word', state='disabled',
+            fg_color=CHAT, text_color=CHAT_TEXT, border_width=1, border_color='#655777',
+            scrollbar_button_color='#74628D', scrollbar_button_hover_color='#9C83BD',
+            corner_radius=12,
+        )
+        style_transcript(self.transcript)
+        self.transcript.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,12))
         app.label(conversation,tr(app,'Your question (up to 4,000 characters)'),12,'secondary').grid(row=2,column=0,sticky='ew',padx=18)
         self.prompt=ui_kit.textbox(app,conversation,100)
-        self.prompt.grid(row=3,column=0,sticky='ew',padx=18,pady=(4,12))
+        self.prompt.configure(border_color=C['outline'])
+        self.prompt.grid(row=4,column=0,sticky='ew',padx=18,pady=(4,12))
+        shortcuts = app.frame(conversation)
+        shortcuts.grid(row=3, column=0, sticky='ew', padx=18, pady=(4, 2))
+        self.quick_buttons = []
+        for column, (label, template) in enumerate(QUICK_ACTIONS):
+            button = app.button(shortcuts, tr(app, label), lambda text=template: self.quick_draft(text))
+            button.configure(width=app.font(13).measure(tr(app, label)) + 26, height=30,
+                             corner_radius=14, font=app.font(13), fg_color=C['selected'])
+            button.grid(row=0, column=column, sticky='w', padx=(0, 8))
+            self.quick_buttons.append(button)
         actions=app.frame(conversation)
-        actions.grid(row=4,column=0,sticky='ew',padx=18,pady=(0,12))
+        actions.grid(row=5,column=0,sticky='ew',padx=18,pady=(0,12))
         self.send_button=app.button(actions,tr(app,'Send'),self.send,primary=True,width=95);self.send_button.pack(side='left',padx=(0,8))
         self.stop_button=app.button(actions,tr(app,'Stop'),self.stop,width=85);self.stop_button.pack(side='left',padx=(0,8))
         self.clear_button=app.button(actions,tr(app,'New chat'),self.new_chat,width=120);self.clear_button.pack(side='left')
         self.recovery=app.frame(conversation)
-        self.recovery.grid(row=5,column=0,sticky='ew',padx=18,pady=(0,16))
+        self.recovery.grid(row=6,column=0,sticky='ew',padx=18,pady=(0,16))
         self.retry_button=app.button(self.recovery,tr(app,'Retry save reply'),self.retry_save,width=145)
         self.discard_button=app.button(self.recovery,tr(app,'Discard unsaved'),self.discard_unsaved,width=155)
         self.recover_button=app.button(self.recovery,tr(app,'Mark interrupted'),self.recover_pending,width=155)
         self.recovery.bind('<Configure>',self.layout_recovery,add='+')
         self.feedback=app.label(conversation,self.status.cget("text"),12,"secondary")
-        self.feedback.grid(row=6,column=0,sticky="ew",padx=18,pady=(0,16))
+        self.feedback.grid(row=7,column=0,sticky="ew",padx=18,pady=(0,16))
         wrap_labels(conversation,app)
+        self.bind('<Configure>', self.resize, add='+')
         self.controls()
         self.poll_job = self.after(50, self.poll)
 
@@ -112,11 +156,38 @@ class TutorPage(ctk.CTkFrame):
         self.status.configure(text=text)
         self.feedback.configure(text=text)
 
-    def resize(self,event):
-        columns=2 if self.app.scroll.logical_pixels(event.width)>=950 else 1
-        if columns==self.setup_columns:
+    def set_mochi(self, state):
+        self.mochi_state = state
+        self.mochi_avatar.configure(image=self.mochi_images[state])
+        self.mochi_label.configure(text=tr(self.app, MOCHI_LABELS[state]))
+
+    def quick_draft(self, template):
+        if self.closed or self.task is not None or self.unsaved_reply:
             return
-        self.setup_columns=columns
+        if self.prompt.get('1.0', 'end-1c'):
+            self.set_status(tr(self.app, 'Your draft is kept. Clear the question to use a quick action.'))
+        else:
+            self.pending_clear = False
+            self.clear_button.configure(text=tr(self.app, 'New chat'))
+            self.prompt.insert('1.0', tr(self.app, template) + ' ')
+            self.set_status(tr(self.app, 'Add your topic, then select Send.'))
+        self.prompt.focus_set()
+        self.prompt.see('insert')
+
+    def resize(self, event):
+        available = self.app.scroll.logical_pixels(event.width)
+        side_panel = available >= max(950, self.setup_width + 540)
+        columns = 2 if not side_panel and available >= 2 * self.setup_width + 12 else 1
+        panel_pixels = self.app.scroll.native_pixels(self.setup_width) if side_panel else 0
+        layout = (side_panel, columns, panel_pixels)
+        if layout == self.layout_mode:
+            return
+        self.layout_mode = layout
+        self.grid_columnconfigure(1, minsize=panel_pixels)
+        self.setup.grid(row=1, column=int(side_panel), sticky='new')
+        self.conversation.grid(row=1 if side_panel else 2, column=0, sticky='new',
+                               padx=(0, 12) if side_panel else 0)
+        self.transcript.configure(height=300 if side_panel else 220)
         for col in range(2):
             self.setup.grid_columnconfigure(col,weight=1 if col<columns else 0,uniform='tutor-setup' if col<columns else '')
         for index,card in enumerate(self.setup_cards):
@@ -198,14 +269,30 @@ class TutorPage(ctk.CTkFrame):
         self.discard_button.configure(state='normal' if self.unsaved_reply and not busy else 'disabled')
         self.recover_button.configure(state='normal' if self.turns and self.turns[-1]['status']=='pending' and not busy and not self.unsaved_reply else 'disabled')
         if self.unsaved_reply:self.send_button.configure(state='disabled')
+        for button in self.quick_buttons:
+            button.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
         self.prompt.configure(state='disabled' if busy else 'normal')
 
-    def append(self, text):
+    def append(self, *sections):
         self.transcript.configure(state='normal')
-        self.transcript.insert('end', text)
-        self.transcript.configure(state='disabled')
+        try:
+            for text, style in sections:
+                self.transcript.insert('end', text, (style,))
+        finally:
+            self.transcript.configure(state='disabled')
         if self.app.current_page == 'AI Tutor':
             self.transcript.see('end')
+
+    def show_turn(self, question, model):
+        self.append(
+            (tr(self.app, 'You') + '\n', 'user_heading'),
+            (question + '\n', 'user_message'),
+            (tr(self.app, 'Mochi · {v0}', v0=model) + '\n', 'assistant_heading'),
+        )
+
+    def show_reply_status(self, notice):
+        self.append(('\n', 'assistant_message'),
+                    (tr(self.app, '\n[{v0}]\n', v0=notice), 'reply_status'))
 
     def connect(self):
         if self.task is not None:
@@ -256,13 +343,16 @@ class TutorPage(ctk.CTkFrame):
         self.owner.configure(text=tr(self.app, '{v0} · {v1} · {v2}', v0=saved['title'], v1=self.conversation_endpoint, v2=self.conversation_model))
         self.turns.append({'id':saved['turn_id'],'prompt':question,'answer':'','status':'pending'})
         self.prompt.delete('1.0', 'end')
-        self.append(tr(self.app, '\nYou\n{v0}\n\nTutor ({v1})\n', v0=question, v1=self.model.get()))
+        self.show_turn(question, self.model.get())
         self.task = task
+        self.set_mochi('generating')
         self.set_status(tr(self.app, 'Generating… You can Stop or use another screen.'))
         self.controls()
         try:task.start()
         except RuntimeError:
             self.task=None;self.turns[-1]['status']='failed';self.unsaved_reply=True
+            self.set_mochi('waiting')
+            self.show_reply_status(tr(self.app, 'Could not start the request.'))
             self.set_status(tr(self.app, 'Could not start the request.'));self.persist_reply();self.controls()
 
     def stop(self):
@@ -281,6 +371,7 @@ class TutorPage(ctk.CTkFrame):
             return
         self.pending_clear = False
         self.turns.clear()
+        self.set_mochi('waiting')
         self.conversation_id=None;self.conversation_revision=0;self.conversation_endpoint=None;self.conversation_model=None
         self.prompt.delete('1.0','end');self.owner.configure(text=tr(self.app, 'New chat — saved locally when you Send.'))
         self.cancel_delete()
@@ -304,7 +395,7 @@ class TutorPage(ctk.CTkFrame):
                         break
                     if kind == 'text':
                         self.turns[-1]['answer'] += value
-                        self.append(value)
+                        self.append((value, 'assistant_message'))
                     else:
                         stopped = kind == 'stopped' or (kind == 'done' and task.control.cancelled.is_set())
                         if task.kind == 'models':
@@ -333,10 +424,11 @@ class TutorPage(ctk.CTkFrame):
                             state = 'stopped' if stopped else ('completed' if kind == 'done' else 'failed')
                             self.turns[-1]['status'] = state
                             notice = 'Reply complete.' if state == 'completed' else ('Stopped. Partial text is kept.' if stopped else value)
-                            self.append(tr(self.app, '\n[{v0}]\n', v0=tr(self.app,notice)))
+                            self.show_reply_status(tr(self.app, notice))
                             self.set_status(tr(self.app, notice))
                             self.unsaved_reply=True
-                            self.persist_reply()
+                            saved = self.persist_reply()
+                            self.set_mochi('success' if saved and state == 'completed' else 'waiting')
                         self.task = None
                         self.controls()
                         if task.kind=="chat":self.refresh_history()
@@ -390,7 +482,10 @@ class TutorPage(ctk.CTkFrame):
         self.owner.configure(text=tr(self.app, '{v0} · {v1} · {v2}', v0=saved['title'], v1=saved['endpoint'], v2=saved['model']))
         self.transcript.configure(state='normal');self.transcript.delete('1.0','end');self.transcript.configure(state='disabled')
         for turn in self.turns:
-            self.append(tr(self.app, '\nYou\n{v0}\n\nTutor ({v1})\n{v2}\n[{v3}]\n', v0=turn['prompt'], v1=saved['model'], v2=turn['answer'], v3=tr(self.app,turn['status'])))
+            self.show_turn(turn['prompt'], saved['model'])
+            self.append((turn['answer'], 'assistant_message'))
+            self.show_reply_status(tr(self.app, turn['status']))
+        self.set_mochi('waiting')
         self.set_status(tr(self.app, 'Saved chat opened offline. Connect to its server/model to continue. An unfinished reply may belong to another window; Mark interrupted only if you intend to abandon it.'))
         self.controls()
 
@@ -410,6 +505,7 @@ class TutorPage(ctk.CTkFrame):
             self.turns=[];self.conversation_id=None;self.conversation_revision=0;self.conversation_endpoint=None;self.conversation_model=None
             self.transcript.configure(state='normal');self.transcript.delete('1.0','end');self.transcript.configure(state='disabled')
             self.owner.configure(text=tr(self.app, 'New chat — saved locally when you Send.'))
+            self.set_mochi('waiting')
         self.refresh_history();self.set_status(tr(self.app, 'Conversation deleted. Other chats and any prompt draft are kept.'))
 
     def persist_reply(self):
@@ -424,7 +520,11 @@ class TutorPage(ctk.CTkFrame):
 
     def retry_save(self):
         if self.task is not None:return
-        if self.persist_reply():self.set_status(tr(self.app, 'Reply saved locally.'));self.refresh_history()
+        if self.unsaved_reply and self.persist_reply():
+            if self.turns[-1]['status'] == 'completed':
+                self.set_mochi('success')
+            self.set_status(tr(self.app, 'Reply saved locally.'))
+            self.refresh_history()
         self.controls()
 
     def discard_unsaved(self):

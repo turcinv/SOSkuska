@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- AI Tutor is now **AI Study Studio**, with a lavender-accented workspace, visual feedback from Mochi, distinct question and reply formatting, and quick actions for drafting study questions.
+
 ## 0.33.1 — 2026-12-02
 
 - Review fixes for v0.33 (independent review of 2 December 2026, [record](docs/REVIEW_FINDINGS.md)):
