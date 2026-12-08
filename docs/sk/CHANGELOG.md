@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydané
+## 0.34.0 — 2026-12-08
 
 - Z AI Tutor sa stala **AI študovňa** s levanduľovými prvkami, pomocníčkou Mochi, odlíšenými otázkami a odpoveďami a rýchlymi akciami na prípravu študijných otázok.
 
