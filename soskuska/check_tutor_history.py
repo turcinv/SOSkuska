@@ -59,7 +59,8 @@ def check(path,reopen=False):
             assert '[pending]' in page.transcript.get('1.0','end-1c')
             recovered_choice = page.history_choice.get()
             page.recover_button.invoke()
-            page.history_choice.set(next(k for k,v in page.history_rows.items() if v['id']==other_pending['id']))
+            other_choice = next(key for key, row in page.history_rows.items() if row['id'] == other_pending['id'])
+            page.history_menu.selected(other_choice)
             page.delete_button.invoke()
             assert page.pending_delete[0] == other_pending['id']
             with patch.object(app.store,'finish_tutor_turn',side_effect=sqlite3.OperationalError('full')):
@@ -68,13 +69,17 @@ def check(path,reopen=False):
             assert page.pending_delete is None and page.delete_button.cget('text') == 'Delete'
             assert '[pending]' in page.transcript.get('1.0','end-1c')
             assert app.store.tutor_conversation(pending['id'])['turns'][-1]['status']=='pending'
-            page.history_choice.set(recovered_choice)
+            assert page.history_menu.cget('state') == 'disabled'
             page.retry_button.invoke()
             assert '[interrupted]' in page.transcript.get('1.0','end-1c')
             assert '[pending]' not in page.transcript.get('1.0','end-1c')
             assert app.store.tutor_conversation(pending['id'])['turns'][-1]['status']=='interrupted'
             assert page.history_offset == 20
-            assert page.history_rows[page.history_choice.get()]['id'] == pending['id']
+            assert page.history_choice.get() == other_choice, 'Retry changed the selected chat'
+            selected = page.history_rows[page.history_choice.get()]
+            assert (selected['id'], selected['revision']) == (other_pending['id'], other_pending['revision'])
+            assert page.history_menu.cget('state') == 'normal'
+            page.history_menu.selected(recovered_choice)
             page.delete_button.invoke();page.delete_button.invoke()
             assert_deleted(pending['id'])
 
