@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydané
+## 0.34.1 — 2026-12-09
 
 - AI študovňa po uložení prerušenej odpovede aktualizuje prepis, aj po opakovanom uložení. Prerušený chat možno odstrániť bez obnovenia histórie. Správy v Nastaveniach a návrhoch AI používajú popisy zvoleného jazyka rozhrania (F52-38).
 
