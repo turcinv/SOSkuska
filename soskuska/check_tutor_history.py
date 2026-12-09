@@ -33,6 +33,12 @@ def check(path,reopen=False):
         app.after(50,guarded(poll))
     def choose(cid):
         page.history_choice.set(next(k for k,v in page.history_rows.items() if v['id']==cid));page.open_button.invoke()
+    def assert_deleted(cid):
+        try:
+            app.store.tutor_conversation(cid)
+        except ValueError:
+            return
+        raise AssertionError(f'Chat {cid} still exists after confirmed deletion')
     def initial():
         nonlocal cid
         app.geometry('1024x700');app.navigate('AI Tutor');app.update()
@@ -43,11 +49,43 @@ def check(path,reopen=False):
             assert page.turns[-1]['status']=='interrupted' and page.turns[-1]['answer']=='Hello '
             assert 'First question 日本語' in page.transcript.get('1.0','end')
             pending=next(v for v in saved if v['id']!=completed['id'])
+            other_pending=app.store.begin_tutor_turn(None,'http://127.0.0.1:11434','study-model:latest','Another interrupted chat','English')
+            for index in range(20):
+                app.store.begin_tutor_turn(None,'http://127.0.0.1:11434','study-model:latest',f'Newer chat {index}','English')
+            page.refresh_history()
+            page.history_next.invoke()
+            assert page.history_offset == 20
             choose(pending['id']);assert page.turns[-1]['status']=='pending'
-            page.recover_button.invoke();assert page.turns[-1]['status']=='pending'
+            assert '[pending]' in page.transcript.get('1.0','end-1c')
+            recovered_choice = page.history_choice.get()
+            page.recover_button.invoke()
+            page.history_choice.set(next(k for k,v in page.history_rows.items() if v['id']==other_pending['id']))
+            page.delete_button.invoke()
+            assert page.pending_delete[0] == other_pending['id']
+            with patch.object(app.store,'finish_tutor_turn',side_effect=sqlite3.OperationalError('full')):
+                page.recover_button.invoke()
+            assert page.unsaved_reply
+            assert page.pending_delete is None and page.delete_button.cget('text') == 'Delete'
+            assert '[pending]' in page.transcript.get('1.0','end-1c')
+            assert app.store.tutor_conversation(pending['id'])['turns'][-1]['status']=='pending'
+            page.history_choice.set(recovered_choice)
+            page.retry_button.invoke()
+            assert '[interrupted]' in page.transcript.get('1.0','end-1c')
+            assert '[pending]' not in page.transcript.get('1.0','end-1c')
+            assert app.store.tutor_conversation(pending['id'])['turns'][-1]['status']=='interrupted'
+            assert page.history_offset == 20
+            assert page.history_rows[page.history_choice.get()]['id'] == pending['id']
+            page.delete_button.invoke();page.delete_button.invoke()
+            assert_deleted(pending['id'])
+
+            choose(other_pending['id'])
+            page.recover_button.invoke()
             page.recover_button.invoke();assert page.turns[-1]['status']=='interrupted'
-            page.refresh_history();page.delete_button.invoke();page.delete_button.invoke()
-            assert len(app.store.tutor_conversations())==1
+            assert '[interrupted]' in page.transcript.get('1.0','end-1c')
+            assert page.history_offset == 20
+            assert page.history_rows[page.history_choice.get()]['id'] == other_pending['id']
+            page.delete_button.invoke();page.delete_button.invoke()
+            assert_deleted(other_pending['id'])
             app.close();return
         assert fixture.requests==[] and page.history_rows=={}
         app.scroll._parent_canvas.yview_moveto(1);app.update_idletasks()

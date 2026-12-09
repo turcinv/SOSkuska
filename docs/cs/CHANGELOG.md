@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- AI studovna po uložení přerušené odpovědi aktualizuje přepis, a to i po opakovaném uložení. Přerušený chat lze smazat bez obnovení historie. Zprávy v Nastavení a v návrzích AI používají popisky zvoleného jazyka rozhraní (F52-38).
+
 ## 0.34.0 — 2026-12-08
 
 - Z AI Tutor je **AI studovna**. Přináší levandulové akcenty, pomocnici Mochi, odlišené otázky a odpovědi a rychlé akce pro přípravu studijních otázek.

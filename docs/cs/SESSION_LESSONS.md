@@ -93,3 +93,7 @@ Popisky ve stejně širokých sloupcích zalamuj podle stabilní šířky spole�
 
 - **Ověřujte pořadí událostí a hranici opakování.** Třídy textových polí v Tk dostanou Ctrl+K před hlavním oknem. Testujte skutečnou událost s kurzorem před textem. Úloha AI může skončit dřív, než Tk zpracuje Zastavit, a smazání kartičky může proběhnout před chybou při načtení balíčku. Regresní kontroly obě pořadí výslovně zkoušejí.
 - **Omezujte čtení v součtu.** Limit každého rozbaleného proudu PDF je jen část ochrany. Počítejte text a vykreslení objektů i ve vnořených formulářích a při zastavení zachovejte už načtený text v mezích limitu.
+
+## 2026-12-09 — stabilita AI studovny
+
+- **Po zápisu zachovejte vybraný řádek historie.** Obnovení odpovědi změní její pořadí v SQLite. Po úspěšném zápisu aktualizujte zobrazený stav a revizi příslušného řádku. Načtení stejné stránky může tiše změnit vybranou konverzaci.

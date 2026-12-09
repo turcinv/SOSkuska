@@ -113,3 +113,7 @@ Use a stable shared-container width to wrap labels inside equal-width columns. D
 
 - **Test the event order and the retry boundary.** Tk text classes receive Ctrl+K before root handlers. Test the real event with a cursor before the text. An AI request can finish before Tk handles Stop, and a card can be deleted before its deck reload fails. The regression checks exercise those orders explicitly.
 - **Limit aggregate extraction.** A limit on each decoded PDF stream is only one part of the bound. Count the text and object draws across nested forms and keep the bounded text when extraction stops.
+
+## 2026-12-09 — AI Study Studio stability
+
+- **Keep the selected history row after a write.** Recovering a reply changes its sort order in SQLite. Update the displayed status and the matching row’s revision after the write succeeds. Re-paginating on the same offset can silently switch the selected conversation.

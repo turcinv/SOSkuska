@@ -75,6 +75,14 @@ def check(path, language):
         assert fixture.requests == []  # Opening never connects.
         flash.generate_button.invoke(); app.update_idletasks()
         assert gen.winfo_ismapped() and gen.target_id == deck
+        with patch.object(gen, 'destination', return_value=(fixture.url, '')):
+            gen.describe_server()
+            instruction = gen.server_label.cget('text')
+            settings = app.settings_page
+            assert app.translator.text('AI Tutor') in instruction
+            assert settings.copy_button.cget('text') in instruction
+            assert settings.save_button.cget('text') in instruction
+        gen.describe_server()
         assert fixture.url in gen.server_label.cget('text')
         for button in (gen.generate_button, gen.stop_button, gen.close_button):
             inside(button, gen)
