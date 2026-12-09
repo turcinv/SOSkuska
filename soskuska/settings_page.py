@@ -159,4 +159,6 @@ class SettingsPage(ctk.CTkFrame):
         self.ui_language.set(saved['ui_language'])
         self.appearance_mode.set(saved['appearance_mode'])
         self.baseline = self.values()
-        self.set_status(tr(self.app, 'Settings saved. Appearance applied. Restart the app to apply an interface language change. Active focus duration is unchanged; Ollama connects only after Connect.'))
+        self.set_status(tr(self.app,
+            'Settings saved. Appearance applied. Restart the app to apply an interface language change. Active focus duration stays the same. Select {v0} to connect to Ollama.',
+            v0=tr(self.app, 'Connect / refresh')))

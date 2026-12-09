@@ -137,7 +137,7 @@ Every P2 below was reproduced by the reviewer and run again by the lead session,
 | F52-35 | P3 | Open | Draft checks: a year followed by a three-digit count is read as one number, and Russian "а" is not treated as a conjunction (`note_generation.py:109,208`). R33-06 is incomplete for Russian. | Offer the space-separated parts; add the conjunction. |
 | F52-36 | P3 | Open | MCP: the resource turns busy, missing and schema errors into a generic resource error, an id beyond 64 bits becomes "internal error", and Quiz me is offered under `--no-answers` although it needs answers (`mcp_server.py:164,180`). | Raise clear errors; do not offer the prompt. |
 | F52-37 | P3 | Open | The notes fence escape misses full-width, Cyrillic and zero-width look-alikes of the closing tag (`note_generation.py:91`). Effect on a model not run. | Normalize before matching or use a per-request tag. |
-| F52-38 | P3 | Open | Two translated messages name buttons by their English labels ("Use Tutor choices", "Connect"). R33-10 fixed the guides, not the catalogs. | Use the localized labels. |
+| F52-38 | P3 | Released in v0.34.1 | Two translated messages name buttons by their English labels ("Use Tutor choices", "Connect"). R33-10 fixed the guides, not the catalogs. | Use the localized labels. |
 | F52-39 | P3 | Open | Counts use one noun form, so Czech, Slovak and Russian read wrongly after 2–4 and 21–24 ("3 témat", "21 вопросов"). | Use neutral count phrasing. |
 | F52-40 | P3 | Open | The Czech exam badge shows "ČER" for both June and July (`app.py:517`). | Use distinct abbreviations. |
 | F52-41 | P3 | Released in v0.33.2 | `tools/compare_ai_eval.py` calls `long_answer` without the wrong options, so it never counts long answers for questions. Recorded evaluation runs are unaffected. | Pass the wrong options. |
@@ -166,4 +166,4 @@ F52-07 bounds the text collected and XObject draws on a page. An interrupted pag
 
 Continuation verification on Linux: 487 unit tests with two platform skips, and all 32 GUI scripts under Xvfb. The local test server exercised Ollama protocol handling. Native macOS GUI, Tk 9 input, Windows and a real Ollama model remain unverified. Sol 6.2 reviewed `3b16262`. The follow-up closes the editor after deletion of the edited subject, gives drafting its own length-limit feedback, and focuses the active deck search with Ctrl/Cmd+K.
 
-The 22 fixes in this batch were merged through [PR #101](https://github.com/turcinv/SOSkuska/pull/101) and released in v0.33.2. The remaining 26 P3 findings stay open.
+The 22 fixes in this batch were merged through [PR #101](https://github.com/turcinv/SOSkuska/pull/101) and released in v0.33.2. The table tracks the remaining P3 findings.

@@ -137,7 +137,7 @@ Každý nález P2 níže revizor reprodukoval a hlavní relace ho spustila znovu
 | F52-35 | P3 | Otevřeno | Kontroly návrhů: rok následovaný trojciferným počtem se čte jako jedno číslo a ruské „а“ se nebere jako spojka (`note_generation.py:109,208`). R33-06 je pro ruštinu neúplný. | Nabídnout části oddělené mezerou; přidat spojku. |
 | F52-36 | P3 | Otevřeno | MCP: zdroj mění chyby obsazeno, chybí a schéma na obecnou chybu zdroje, id nad 64 bitů se stane „internal error“ a Procvičit mě se nabízí pod `--no-answers`, ačkoli odpovědi potřebuje (`mcp_server.py:164,180`). | Hlásit jasné chyby; prompt nenabízet. |
 | F52-37 | P3 | Otevřeno | Únik z ohrazení poznámek nezachytí plnošířkové, cyrilické ani nulové šířky podobné znaky uzavírací značky (`note_generation.py:91`). Vliv na model nespuštěn. | Před porovnáním normalizovat, nebo použít značku pro každý požadavek. |
-| F52-38 | P3 | Otevřeno | Dvě přeložené zprávy jmenují tlačítka anglicky („Use Tutor choices“, „Connect“); správně Použít volby Tutor a Připojit / obnovit. R33-10 opravil průvodce, ne katalogy. | Použít lokalizované popisky. |
+| F52-38 | P3 | Vydáno ve v0.34.1 | Dvě přeložené zprávy jmenují tlačítka anglicky („Use Tutor choices“, „Connect“); správně Použít volby Tutor a Připojit / obnovit. R33-10 opravil průvodce, ne katalogy. | Použít lokalizované popisky. |
 | F52-39 | P3 | Otevřeno | Počty používají jeden tvar podstatného jména, takže čeština, slovenština a ruština čtou špatně po 2–4 a 21–24 („3 témat“, „21 вопросов“). | Použít neutrální formulaci počtů. |
 | F52-40 | P3 | Otevřeno | Český štítek zkoušky ukazuje „ČER“ pro červen i červenec (`app.py:517`). | Použít odlišné zkratky. |
 | F52-41 | P3 | Vydáno ve v0.33.2 | `tools/compare_ai_eval.py` volá `long_answer` bez špatných možností, takže u otázek nikdy nepočítá dlouhé odpovědi. Zaznamenané evaluace tím nejsou dotčeny. | Předat špatné možnosti. |
@@ -166,4 +166,4 @@ F52-07 omezuje množství načteného textu a počet vykreslení objektů XObjec
 
 Ověření pokračování v Linuxu zahrnulo 487 jednotkových testů se dvěma přeskočenými platformními testy a všech 32 skriptů GUI pod Xvfb. Protokol Ollamy ověřil lokální testovací server. Nativní GUI v macOS, vstup Tk 9, Windows a skutečný model Ollama zůstávají neověřené. Sol 6.2 nezávisle zkontroloval `3b16262`. Následná oprava zavře formulář po smazání editovaného předmětu, upraví hlášku o limitu v návrzích a přidá fokus vyhledávání v otevřeném balíčku na Ctrl/Cmd+K.
 
-Těchto 22 oprav bylo sloučeno přes [PR #101](https://github.com/turcinv/SOSkuska/pull/101) a vydáno ve v0.33.2. Zbývajících 26 nálezů P3 zůstává otevřených.
+Těchto 22 oprav bylo sloučeno přes [PR #101](https://github.com/turcinv/SOSkuska/pull/101) a vydáno ve v0.33.2. Zbývající nálezy P3 eviduje tabulka.

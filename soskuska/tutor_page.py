@@ -294,6 +294,19 @@ class TutorPage(ctk.CTkFrame):
         self.append(('\n', 'assistant_message'),
                     (tr(self.app, '\n[{v0}]\n', v0=notice), 'reply_status'))
 
+    def show_saved_interruption(self):
+        bounds = self.transcript.tag_prevrange('reply_status', 'end')
+        pending = tr(self.app, '\n[{v0}]\n', v0=tr(self.app, 'pending'))
+        if not bounds or self.transcript.get(*bounds) != pending:
+            return
+        interrupted = tr(self.app, '\n[{v0}]\n', v0=tr(self.app, 'interrupted'))
+        self.transcript.configure(state='normal')
+        try:
+            self.transcript.delete(*bounds)
+            self.transcript.insert(bounds[0], interrupted, ('reply_status',))
+        finally:
+            self.transcript.configure(state='disabled')
+
     def connect(self):
         if self.task is not None:
             return
@@ -519,6 +532,14 @@ class TutorPage(ctk.CTkFrame):
             reason=str(exc) if isinstance(exc,ValueError) else 'Could not save the reply.'
             self.set_status(tr(self.app,tr(self.app,reason) + tr(self.app,' Unsaved text is kept. Retry save reply, or copy it before Discard unsaved.')));return False
         self.conversation_revision=revision;self.unsaved_reply=False;self.pending_discard=False
+        if turn['status'] == 'interrupted':
+            self.show_saved_interruption()
+            # Saving moves the chat in SQLite's sort order. Keep the current
+            # history page and selection until the user next refreshes it.
+            for row in self.history_rows.values():
+                if row['id'] == self.conversation_id:
+                    row['revision'] = revision
+                    break
         self.discard_button.configure(text=tr(self.app, 'Discard unsaved'));return True
 
     def retry_save(self):
@@ -527,7 +548,8 @@ class TutorPage(ctk.CTkFrame):
             if self.turns[-1]['status'] == 'completed':
                 self.set_mochi('success')
             self.set_status(tr(self.app, 'Reply saved locally.'))
-            self.refresh_history()
+            if self.turns[-1]['status'] != 'interrupted':
+                self.refresh_history()
         self.controls()
 
     def discard_unsaved(self):
@@ -543,11 +565,13 @@ class TutorPage(ctk.CTkFrame):
 
     def recover_pending(self):
         if self.task is not None or self.unsaved_reply or not self.turns or self.turns[-1]['status']!='pending':return
+        self.cancel_delete()
         if not self.pending_recover:
             self.pending_recover=True;self.recover_button.configure(text=tr(self.app, 'Confirm interruption'))
             self.set_status(tr(self.app, 'This reply might be running in another window. Confirm interruption to abandon its saved pending turn; a late response cannot overwrite it.'));return
         self.turns[-1]['status']='interrupted';self.unsaved_reply=True
-        if self.persist_reply():self.set_status(tr(self.app, 'Marked interrupted. Connect to continue; incomplete turns are excluded from context.'))
+        if self.persist_reply():
+            self.set_status(tr(self.app, 'Marked interrupted. Connect to continue; incomplete turns are excluded from context.'))
         self.pending_recover=False;self.recover_button.configure(text=tr(self.app, 'Mark interrupted'));self.controls()
 
     def prepare_close(self):

@@ -309,7 +309,10 @@ def check(path,language,reopen=False,scale=1.0):
                 assert settings.entries['focus_minutes'].get()=='27' and settings.ui_language.get()==next_language
                 settings.save();assert app.store.preferences()['ui_language']==next_language
                 assert app.translator.language==language and app.preferences['answer_language']=='Russian'
-                assert settings.status.cget('text')==tr('Settings saved. Appearance applied. Restart the app to apply an interface language change. Active focus duration is unchanged; Ollama connects only after Connect.')
+                assert tutor.connect_button.cget('text') in settings.status.cget('text')
+                assert settings.status.cget('text') == tr(
+                    'Settings saved. Appearance applied. Restart the app to apply an interface language change. Active focus duration stays the same. Select {v0} to connect to Ollama.',
+                    v0=tr('Connect / refresh'))
                 app.update_idletasks();right=app.winfo_rootx()+app.winfo_width()
                 for button in (settings.save_button,settings.reload_button,settings.copy_button):
                     assert button.winfo_rootx()+button.winfo_width()<=right

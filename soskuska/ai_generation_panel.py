@@ -188,7 +188,9 @@ class NoteGenerationPanel(ctk.CTkFrame):
     def describe_server(self):
         endpoint, model = self.shown_destination = self.destination()
         if not model:
-            self.server_label.configure(text=tr(self.app, 'No preferred AI model is saved. Choose one in Settings (or AI Tutor → Use Tutor choices, then Save).'))
+            self.server_label.configure(text=tr(self.app,
+                'No preferred AI model is saved. Choose and save one in Settings, or copy your {v0} selection there with {v1} and {v2}.',
+                v0=tr(self.app, 'AI Tutor'), v1=tr(self.app, 'Use Tutor choices'), v2=tr(self.app, 'Save settings')))
         else:
             self.server_label.configure(text=tr(self.app, 'Server: {v0} · Model: {v1}', v0=endpoint, v1=model))
 
