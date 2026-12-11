@@ -21,6 +21,7 @@ GUI_CHECKS = (
     'check_state_fixes.py',
     'check_astra026_fixes.py',
     'check_tutor.py',
+    'check_oral_exam.py',
     'check_question_explanation.py',
     'check_study_modes.py',
     'check_settings.py',
