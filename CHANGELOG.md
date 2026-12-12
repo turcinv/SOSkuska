@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Mochi’s oral-exam feedback now gives a clear assessment for complete, partial, incorrect or uncertain answers. Uncertain assessments direct you to the answer from the question bank.
+
 - AI Study Studio adds an **Oral exam** with up to three questions from a selected subject. Write answers in your own words and get feedback from the selected Ollama model on what was right, what was missing and what to review. Exam practice stays in the current window.
 
 ## 0.34.1 — 2026-12-09

@@ -99,7 +99,8 @@ def check(app, fixture):
     assert 'timed out' in exam.notice.cget('text') and not exam.feedback_ready
 
     fixture.mode = 'content'
-    fixture.content = json.dumps({'correct': 'Correct concept.', 'missing': 'Add a reason.', 'review': 'Review FIFO.'})
+    fixture.content = json.dumps(dict(assessment='correct', strength='Correct concept.',
+                                      gap='', review='Review FIFO.'))
     exam.submit_button.invoke()
     assert tutor.mochi_state == 'generating'
     tutor.task.thread.join(3)
@@ -115,10 +116,13 @@ def check(app, fixture):
     assert exam.feedback_ready and tutor.mochi_state == 'success'
     app.navigate('AI Tutor')
     assert exam.feedback_sections[0].cget('text') == 'Correct concept.'
+    assert exam.feedback_sections[1].cget('text') == 'No missing points identified.'
+    assert exam.assessment.cget('text') == 'Mochi’s assessment: Correct'
     assert exam.reference.cget('text') == 'FIFO\n' + exam.questions[0]['explanation']
     first = posts()[-1]
     assert first['model'] == 'study-model:latest'
-    assert set(first['format']['required']) == {'correct', 'missing', 'review'}
+    assert first['think'] is False
+    assert set(first['format']['required']) == {'assessment', 'strength', 'gap', 'review'}
     sent = json.loads(first['messages'][-1]['content'])
     assert sent['question'] == exam.questions[0]['prompt']
     assert sent['reference_answer'] == 'FIFO'
@@ -128,8 +132,18 @@ def check(app, fixture):
         assert exam.index == index and not exam.feedback_ready
         assert not exam.answer.get('1.0', 'end-1c')
         exam.answer.insert('1.0', 'It follows arrival order.')
+        assessment = 'correct' if index == 1 else 'partial'
+        fixture.content = json.dumps(dict(assessment=assessment, strength='FIFO.', gap='Add LIFO.', review='Both orders.'))
         exam.submit_button.invoke()
         wait_for_idle()
+        if index == 1:
+            assert 'Compare with the answer key' in exam.assessment.cget('text')
+            assert all(not label.winfo_manager() for label in exam.feedback_sections[:2])
+            assert 'question bank' in exam.feedback_sections[2].cget('text')
+        else:
+            assert exam.feedback_sections[1].cget('text') == 'Add LIFO.'
+            assert exam.feedback_sections[0].cget('text') == 'FIFO.'
+            assert all(label.winfo_manager() for label in exam.feedback_sections)
     exam.next_button.invoke()
     assert exam.finished and 'complete' in exam.notice.cget('text')
     assert not app.store.tutor_conversations()
@@ -138,6 +152,12 @@ def check(app, fixture):
     exam.start_button.invoke()
     assert len(exam.questions) == 1
     assert exam.question.cget('text') == 'Explain binary search.'
+    exam.answer.insert('1.0', 'Linear scan.')
+    fixture.content = json.dumps(dict(assessment='incorrect', strength='', gap='Halve the interval.', review='Search order.'))
+    exam.submit_button.invoke()
+    wait_for_idle()
+    assert 'Needs correction' in exam.assessment.cget('text')
+    assert exam.feedback_sections[0].cget('text') == 'No correct points identified.'
 
 
 if __name__ == '__main__':

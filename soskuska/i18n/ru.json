@@ -1,4 +1,10 @@
 {
+  "Partly correct": "Частично верно",
+  "Needs correction": "Нужно исправить",
+  "Compare with the answer key": "Сверьте с эталоном",
+  "Mochi’s assessment: {v0}": "Разбор Моти: {v0}",
+  "Compare your answer with the answer from the question bank.": "Сравните свой ответ с ответом из банка вопросов.",
+  "Your answer matches the reference.": "Ваш ответ совпадает с эталоном по смыслу.",
   "Answer from the question bank": "Ответ из банка вопросов",
   "No correct points identified.": "Моти не нашла верных утверждений.",
   "No missing points identified.": "Моти не нашла пробелов в ответе.",

@@ -5,7 +5,7 @@ import sqlite3
 import customtkinter as ctk
 
 from localization import tr
-from oral_exam import EXAM_LENGTH, FIELDS, reference_answer
+from oral_exam import ASSESSMENTS, EXAM_LENGTH, FIELDS, reference_answer
 from panel_layout import wrap_labels
 from tutor_visuals import HERO, HERO_BORDER
 import ui_kit
@@ -69,17 +69,21 @@ class OralExamPanel(ctk.CTkFrame):
         self.feedback_card = feedback_card = app.frame(practice, card=True)
         feedback_card.grid(row=9, column=0, sticky='ew', padx=16)
         feedback_card.grid_columnconfigure(0, weight=1)
+        self.assessment = app.label(feedback_card, '', 16, 'accent', bold=True)
+        self.assessment.grid(row=0, column=0, sticky='ew', pady=(8, 2))
+        self.feedback_headings = []
         self.feedback_sections = []
         for index, (_, label) in enumerate(FIELDS):
-            app.label(feedback_card, tr(app, label), 14, 'accent', bold=True).grid(
-                row=2 * index, column=0, sticky='ew', pady=(8, 2))
+            heading = app.label(feedback_card, tr(app, label), 14, 'accent', bold=True)
+            heading.grid(row=2 * index + 1, column=0, sticky='ew', pady=(8, 2))
             section = app.label(feedback_card, '', 14)
-            section.grid(row=2 * index + 1, column=0, sticky='ew', pady=(0, 8))
+            section.grid(row=2 * index + 2, column=0, sticky='ew', pady=(0, 8))
+            self.feedback_headings.append(heading)
             self.feedback_sections.append(section)
         app.label(feedback_card, tr(app, 'Answer from the question bank'), 14, 'accent', bold=True).grid(
-            row=6, column=0, sticky='ew', pady=(8, 2))
+            row=7, column=0, sticky='ew', pady=(8, 2))
         self.reference = app.label(feedback_card, '', 14)
-        self.reference.grid(row=7, column=0, sticky='ew', pady=(0, 8))
+        self.reference.grid(row=8, column=0, sticky='ew', pady=(0, 8))
         self.next_button = app.button(practice, tr(app, 'Next exam question'), self.next_question, primary=True)
         self.next_button.grid(row=10, column=0, sticky='w', padx=16, pady=(8, 0))
         self.end_button = app.button(practice, tr(app, 'End exam'), self.end)
@@ -159,9 +163,22 @@ class OralExamPanel(ctk.CTkFrame):
 
     def show_feedback(self, feedback):
         self.feedback_ready = True
-        placeholders = (tr(self.app, 'No correct points identified.'), tr(self.app, 'No missing points identified.'), '')
-        for label, section, placeholder in zip(self.feedback_sections, feedback, placeholders):
-            label.configure(text=placeholder if section is None else section)
+        self.assessment.configure(text=tr(self.app, 'Mochi’s assessment: {v0}',
+                                          v0=tr(self.app, ASSESSMENTS[feedback.assessment])))
+        if feedback.assessment == 'uncertain':
+            sections = ('', '', tr(self.app, 'Compare your answer with the answer from the question bank.'))
+        else:
+            strength = 'Your answer matches the reference.' if feedback.assessment == 'correct' else 'No correct points identified.'
+            sections = (feedback.strength or tr(self.app, strength),
+                        feedback.gap or tr(self.app, 'No missing points identified.'), feedback.review)
+        for heading, label, section in zip(self.feedback_headings, self.feedback_sections, sections):
+            label.configure(text=section)
+            if section:
+                heading.grid()
+                label.grid()
+            else:
+                heading.grid_remove()
+                label.grid_remove()
         question = self.questions[self.index]
         reference = reference_answer(question)
         if question['explanation']:

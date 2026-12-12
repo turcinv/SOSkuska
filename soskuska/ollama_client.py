@@ -256,16 +256,18 @@ class OllamaClient:
                 raise OllamaError('The server returned an invalid Ollama model list.') from None
             return sorted(names)[:200]
 
-    def chat(self, model, messages, control, on_text, *, response_format=None, options=None, max_reply=MAX_REPLY):
+    def chat(self, model, messages, control, on_text, *,
+             response_format=None, options=None, max_reply=MAX_REPLY, think=None):
         if not isinstance(model, str) or not model.strip() or len(model) > 200:
             raise OllamaError('Choose an available model.')
         payload = {'model': model, 'messages': messages, 'stream': True}
-        # Optional structured output (JSON schema) and sampling options; ordinary
-        # Tutor chat sends neither, keeping its payload unchanged.
+        # Ordinary Tutor chat keeps its payload unchanged when these options are omitted.
         if response_format is not None:
             payload['format'] = response_format
         if options:
             payload['options'] = options
+        if think is not None:
+            payload['think'] = think
         length = 0
         with self._request('/api/chat', control, payload) as response:
             while True:
