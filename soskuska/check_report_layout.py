@@ -74,6 +74,8 @@ def report_layout(app,scale):
     transcript=page.transcript;prompt=page.prompt;turns=page.turns;history=page.history_choice.get()
     app.geometry('1024x700');app.update()
     class BusyTask:
+        kind = 'chat'
+
         def __init__(self):self.events=queue.Queue();self.cancelled=False
         def cancel(self):self.cancelled=True
     task=BusyTask();page.task=task;page.controls()

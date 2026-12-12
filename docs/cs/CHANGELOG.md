@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- AI studovna přidává **ústní zkoušku** až se třemi otázkami z vybraného předmětu. Odpovězte vlastními slovy a vybraný model Ollama vám řekne, co bylo správně, co chybělo a co si zopakovat. Trénink zůstane v aktuálním okně.
+
 ## 0.34.1 — 2026-12-09
 
 - AI studovna po uložení přerušené odpovědi aktualizuje přepis, a to i po opakovaném uložení. Přerušený chat lze smazat bez obnovení historie. Zprávy v Nastavení a v návrzích AI používají popisky zvoleného jazyka rozhraní (F52-38).

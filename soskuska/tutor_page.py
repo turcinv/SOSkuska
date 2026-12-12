@@ -5,6 +5,8 @@ import sqlite3
 
 import customtkinter as ctk
 from ollama_client import OllamaError, endpoint_url
+from oral_exam import FEEDBACK_FORMAT, exam_messages, parse_feedback
+from oral_exam_panel import OralExamPanel
 from tutor import LANGUAGES, TutorTask, chat_messages
 from panel_layout import wrap_labels
 from theme import COLORS as C
@@ -29,6 +31,9 @@ class TutorPage(ctk.CTkFrame):
         self.app = app
         self.turns = []
         self.task = None
+        self.oral_exam = None
+        self.oral_active = False
+        self.exam_chunks = []
         self.closed = False
         self.connected_endpoint = None
         self.models = []
@@ -56,8 +61,11 @@ class TutorPage(ctk.CTkFrame):
         self.set_mochi('waiting')
         self.status = app.label(heading, tr(app, 'Not connected. Start Ollama, then connect to load its models.'), 13, 'secondary')
         self.status.grid(row=2, column=0, sticky='ew', pady=(2, 0))
+        self.exam_toggle = app.button(heading, tr(app, 'Oral exam'), self.toggle_exam)
+        self.exam_toggle.grid(row=3, column=0, sticky='w', pady=(8, 2))
         wrap_labels(heading, app, inset=0)
-        self.info = app.label(hero, tr(app, 'Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.'), 12, 'secondary')
+        self.chat_info = tr(app, 'Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.')
+        self.info = app.label(hero, self.chat_info, 12, 'secondary')
         self.info.grid(row=1, column=0, columnspan=2, sticky='ew', padx=18, pady=(0, 12))
         wrap_labels(hero, app)
 
@@ -66,11 +74,16 @@ class TutorPage(ctk.CTkFrame):
         connection=app.frame(self.setup,card=True)
         connection.grid_columnconfigure(0,weight=1)
         app.label(connection,tr(app,'Ollama server URL'),12,'secondary').grid(row=0,column=0,sticky='ew',padx=18,pady=(16,4))
-        self.endpoint=ui_kit.entry(app,connection)
-        self.endpoint.insert(0,app.preferences['ollama_endpoint'])
+        self.endpoint_text = ctk.StringVar(master=self, value=app.preferences['ollama_endpoint'])
+        self.endpoint=ui_kit.entry(app,connection,textvariable=self.endpoint_text)
         self.endpoint.grid(row=1,column=0,sticky='ew',padx=18)
-        self.connect_button=app.button(connection,tr(app,'Connect / refresh'),self.connect,width=155)
-        self.connect_button.grid(row=2,column=0,sticky='w',padx=18,pady=(8,12))
+        connect_actions = app.frame(connection)
+        connect_actions.grid(row=2, column=0, sticky='w', padx=18, pady=(8,12))
+        self.connect_button=app.button(connect_actions,tr(app,'Connect / refresh'),self.connect,width=155)
+        self.connect_button.grid(row=0,column=0)
+        self.connect_stop = app.button(connect_actions, tr(app, 'Stop'), self.stop, width=70)
+        self.connect_stop.grid(row=0, column=1, padx=(8, 0))
+        self.connect_stop.grid_remove()
         options=app.frame(connection)
         options.grid(row=3,column=0,sticky='ew',padx=18,pady=(0,16))
         options.grid_columnconfigure(0,weight=1)
@@ -149,6 +162,8 @@ class TutorPage(ctk.CTkFrame):
         self.feedback.grid(row=7,column=0,sticky="ew",padx=18,pady=(0,16))
         wrap_labels(conversation,app)
         self.bind('<Configure>', self.resize, add='+')
+        self.endpoint_trace = self.endpoint_text.trace_add('write', self.update_exam_destination)
+        self.model_trace = self.model.trace_add('write', self.update_exam_destination)
         self.controls()
         self.poll_job = self.after(50, self.poll)
 
@@ -175,23 +190,68 @@ class TutorPage(ctk.CTkFrame):
         self.prompt.see('insert')
 
     def resize(self, event):
-        available = self.app.scroll.logical_pixels(event.width)
+        self.layout_workspace(event.width)
+
+    def layout_workspace(self, width):
+        available = self.app.scroll.logical_pixels(width)
         side_panel = available >= max(950, self.setup_width + 540)
-        columns = 2 if not side_panel and available >= 2 * self.setup_width + 12 else 1
+        columns = 2 if not side_panel and not self.oral_active and available >= 2 * self.setup_width + 12 else 1
         panel_pixels = self.app.scroll.native_pixels(self.setup_width) if side_panel else 0
-        layout = (side_panel, columns, panel_pixels)
+        layout = (side_panel, columns, panel_pixels, self.oral_active)
         if layout == self.layout_mode:
             return
         self.layout_mode = layout
         self.grid_columnconfigure(1, minsize=panel_pixels)
         self.setup.grid(row=1, column=int(side_panel), sticky='new')
-        self.conversation.grid(row=1 if side_panel else 2, column=0, sticky='new',
-                               padx=(0, 12) if side_panel else 0)
+        panel = self.oral_exam if self.oral_active else self.conversation
+        panel.grid(row=1 if side_panel else 2, column=0, sticky='new',
+                   padx=(0, 12) if side_panel else 0)
         self.transcript.configure(height=300 if side_panel else 220)
         for col in range(2):
             self.setup.grid_columnconfigure(col,weight=1 if col<columns else 0,uniform='tutor-setup' if col<columns else '')
         for index,card in enumerate(self.setup_cards):
-            card.grid(row=index//columns,column=index%columns,sticky='nsew',padx=(0,12) if columns==2 and index==0 else 0,pady=(0,16))
+            if self.oral_active and index == 1:
+                card.grid_remove()
+            else:
+                card.grid(row=index//columns,column=index%columns,sticky='nsew',padx=(0,12) if columns==2 and index==0 else 0,pady=(0,16))
+
+    def toggle_exam(self):
+        if self.task is not None or self.unsaved_reply:
+            return
+        self.oral_active = not self.oral_active
+        if self.oral_active:
+            if self.oral_exam is None:
+                self.oral_exam = OralExamPanel(self)
+            self.conversation.grid_remove()
+            self.info.configure(text=tr(self.app, 'Chat and Oral exam share the Ollama settings below. AI feedback can be wrong. Check it against your course materials.'))
+            self.chat_mochi_state = self.mochi_state
+            self.oral_exam.refresh_subjects()
+            self.set_mochi('success' if self.oral_exam.feedback_ready else 'waiting')
+        else:
+            self.oral_exam.cancel_end()
+            self.oral_exam.grid_remove()
+            self.info.configure(text=self.chat_info)
+            self.set_mochi(self.chat_mochi_state)
+        self.exam_toggle.configure(text=tr(self.app, 'Back to chat' if self.oral_active else 'Oral exam'))
+        self.layout_workspace(self.winfo_width())
+        self.controls()
+
+    def update_exam_destination(self, *_):
+        if self.oral_active:
+            self.oral_exam.update_destination()
+
+    def exam_is_visible(self):
+        return self.oral_active and self.app.current_page == 'AI Tutor'
+
+    def exam_destination(self):
+        try:
+            endpoint = endpoint_url(self.endpoint_text.get())
+        except OllamaError:
+            return None, None
+        model = self.model.get()
+        if endpoint == self.connected_endpoint and model in self.models:
+            return endpoint, model
+        return None, None
 
     def layout_recovery(self,event):
         columns=3 if self.app.scroll.logical_pixels(event.width)>=850 else 2
@@ -210,6 +270,8 @@ class TutorPage(ctk.CTkFrame):
     def prepare_question_draft(self, prompt):
         if not self.can_prepare_question() or not prompt or len(prompt) > 4000:
             return False
+        if self.oral_active:
+            self.toggle_exam()
         self.prompt.insert('1.0', prompt)
         self.set_status(tr(self.app, 'Question draft prepared. Review the server, model and answer language. Connect if needed; only Send generates an answer.'))
         self.prompt.focus_set()
@@ -228,6 +290,10 @@ class TutorPage(ctk.CTkFrame):
         self.cancel_delete()
         self.pending_recover=False;self.recover_button.configure(text=tr(self.app, 'Mark interrupted'))
         self.refresh_history()
+        if self.oral_active:
+            self.oral_exam.cancel_end()
+            self.oral_exam.refresh_subjects()
+            self.oral_exam.controls()
 
     def apply_preferences(self, saved, previous):
         # Called only after explicit Settings Save; never starts networking.
@@ -254,6 +320,14 @@ class TutorPage(ctk.CTkFrame):
 
     def controls(self):
         busy = self.task is not None
+        self.exam_toggle.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
+        if self.oral_active:
+            self.oral_exam.controls()
+        if self.oral_active and busy and self.task.kind == 'models':
+            self.connect_stop.grid()
+            self.connect_stop.configure(state='disabled' if self.task.control.cancelled.is_set() else 'normal')
+        else:
+            self.connect_stop.grid_remove()
         self.endpoint.configure(state='disabled' if busy else 'normal')
         self.connect_button.configure(state='disabled' if busy else 'normal')
         self.model_menu.configure(state='normal' if self.models and not busy else 'disabled')
@@ -371,11 +445,66 @@ class TutorPage(ctk.CTkFrame):
             self.show_reply_status(tr(self.app, 'Could not start the request.'))
             self.set_status(tr(self.app, 'Could not start the request.'));self.persist_reply();self.controls()
 
+    def submit_exam(self):
+        exam = self.oral_exam
+        if not self.exam_is_visible() or self.task is not None or not exam.active or exam.feedback_ready:
+            return
+        exam.cancel_end()
+        endpoint, model = self.exam_destination()
+        if endpoint is None:
+            exam.notice.configure(text=tr(self.app, 'Connect to Ollama and choose a model to get feedback.'))
+            return
+        try:
+            messages = exam_messages(exam.questions[exam.index], exam.answer.get('1.0', 'end-1c'), self.language.get())
+            task = TutorTask('oral', endpoint, model=model, messages=messages,
+                             chat_options={'response_format': FEEDBACK_FORMAT, 'options': {'temperature': 0}})
+            task.start()
+        except ValueError as exc:
+            exam.notice.configure(text=tr(self.app, str(exc)))
+            return
+        except RuntimeError:
+            exam.notice.configure(text=tr(self.app, 'Could not start the request.'))
+            return
+        self.exam_chunks.clear()
+        self.task = task
+        self.set_mochi('generating')
+        exam.notice.configure(text=tr(self.app, 'Mochi is reviewing your answer…'))
+        self.controls()
+
+    def finish_exam_request(self, kind, value, stopped):
+        exam = self.oral_exam
+        successful = False
+        if stopped:
+            notice = 'Feedback stopped. Your answer is kept.'
+        elif kind == 'done':
+            try:
+                exam.show_feedback(parse_feedback(''.join(self.exam_chunks)))
+            except ValueError as exc:
+                notice = str(exc)
+            else:
+                successful = True
+        else:
+            notice = 'Could not get feedback. Your answer is kept. Check Ollama and try again.'
+            if value and not any(part in value for part in ('Partial text is kept', 'shorten the notes')):
+                notice = tr(self.app, '{v0} Your answer is kept.', v0=tr(self.app, value))
+        self.exam_chunks.clear()
+        self.set_mochi('success' if successful else 'waiting')
+        if not successful:
+            exam.notice.configure(text=tr(self.app, notice))
+        elif self.exam_is_visible():
+            self.app.scroll.reveal_if_outside(exam.feedback_card)
+
     def stop(self):
         if self.task is not None:
             self.task.cancel()
-            self.set_status(tr(self.app, 'Stopping… Partial text will remain visible.'))
-            self.stop_button.configure(state='disabled')
+            if self.task.kind == 'oral':
+                self.oral_exam.notice.configure(text=tr(self.app, 'Stopping feedback…'))
+                self.oral_exam.stop_button.configure(state='disabled')
+            else:
+                key = 'Stopping connection…' if self.task.kind == 'models' else 'Stopping… Partial text will remain visible.'
+                self.set_status(tr(self.app, key))
+                self.stop_button.configure(state='disabled')
+                self.connect_stop.configure(state='disabled')
 
     def new_chat(self):
         if self.task is not None or self.unsaved_reply:
@@ -410,11 +539,17 @@ class TutorPage(ctk.CTkFrame):
                     except queue.Empty:
                         break
                     if kind == 'text':
-                        self.turns[-1]['answer'] += value
-                        self.append((value, 'assistant_message'))
+                        if task.kind == 'oral':
+                            self.exam_chunks.append(value)
+                        else:
+                            self.turns[-1]['answer'] += value
+                            self.append((value, 'assistant_message'))
                     else:
                         stopped = kind == 'stopped' or (kind == 'done' and task.control.cancelled.is_set())
-                        if task.kind == 'models':
+                        if task.kind == 'oral':
+                            user_stopped = task.control.cancelled.is_set() and not task.control.timed_out
+                            self.finish_exam_request(kind, value, kind == 'stopped' or user_stopped)
+                        elif task.kind == 'models':
                             if kind == 'done' and not stopped:
                                 same_server = self.connected_endpoint == self.request_endpoint
                                 self.connected_endpoint = self.request_endpoint
@@ -592,4 +727,6 @@ class TutorPage(ctk.CTkFrame):
 
     def destroy(self):
         self.shutdown()
+        self.endpoint_text.trace_remove('write', self.endpoint_trace)
+        self.model.trace_remove('write', self.model_trace)
         super().destroy()

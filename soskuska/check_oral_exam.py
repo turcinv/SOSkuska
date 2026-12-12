@@ -1,0 +1,150 @@
+"""Verify oral practice through the Studio UI and a loopback Ollama fixture."""
+import json
+import sys
+import tempfile
+import time
+from contextlib import closing
+from pathlib import Path
+
+from app import Dashboard
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests'))
+from ollama_fixture import FakeOllama
+
+
+def check(app, fixture):
+    tutor = app.tutor_page
+    app.geometry('1024x700')
+    subject = app.store.create_subject('Data structures')
+    for index in range(4):
+        app.store.create_question(subject, f'Explain queue {index}.', ('FIFO', 'LIFO', 'Random', 'None'), 0,
+                                  explanation=f'Use arrival order {index}.')
+    other = app.store.create_subject('Other subject')
+    app.store.create_question(other, 'Explain binary search.', ('A', 'B', 'C', 'D'), 0)
+    app.store.create_subject('Empty subject')
+
+    def wait_for_idle():
+        deadline = time.monotonic() + 5
+        while tutor.task is not None and time.monotonic() < deadline:
+            app.update()
+            time.sleep(0.01)
+        assert tutor.task is None, 'Ollama task did not finish'
+
+    def posts():
+        return [payload for method, _, payload in fixture.requests if method == 'POST']
+
+    app.navigate('AI Tutor')
+    app.update()
+    tutor.prompt.insert('1.0', 'Keep this chat draft.')
+    assert tutor.oral_exam is None
+    tutor.exam_toggle.invoke()
+    exam = tutor.oral_exam
+    assert set(exam.subjects) == {'Data structures', 'Other subject'}
+    exam.subject.set('Data structures')
+    exam.start_button.invoke()
+    app.update()
+    assert len({item['id'] for item in exam.questions}) == 3
+    assert all(item['subject_id'] == subject for item in exam.questions)
+    assert exam.progress.cget('text') == 'Question 1 of 3'
+    assert tutor.mochi_state == 'waiting' and fixture.requests == []
+    assert not exam.choices.winfo_manager()
+    exam.choices_button.invoke()
+    assert 'A. FIFO' in exam.choices.cget('text')
+    exam.choices_button.invoke()
+    assert not exam.choices.winfo_manager()
+
+    tutor.endpoint_text.set(fixture.url)
+    fixture.mode = 'slow_models'
+    tutor.connect_button.invoke()
+    assert tutor.connect_stop.winfo_manager()
+    tutor.connect_stop.invoke()
+    fixture.gate.set()
+    wait_for_idle()
+    assert not tutor.models and not tutor.connect_stop.winfo_manager()
+    fixture.mode = 'ok'
+    tutor.connect_button.invoke()
+    wait_for_idle()
+    assert fixture.url in exam.destination.cget('text')
+    exam.submit_button.invoke()
+    assert '2,000' in exam.notice.cget('text') and not posts()
+    exam.answer.insert('1.0', 'The oldest item is removed first.')
+    tutor.endpoint_text.set('http://127.0.0.1:42')
+    assert fixture.url not in exam.destination.cget('text')
+    exam.submit_button.invoke()
+    assert not posts()
+    tutor.endpoint_text.set(fixture.url)
+    app.navigate('Dashboard')
+    tutor.submit_exam()
+    assert not posts()
+    app.navigate('AI Tutor')
+    tutor.exam_toggle.invoke()
+    assert tutor.prompt.get('1.0', 'end-1c') == 'Keep this chat draft.'
+    tutor.exam_toggle.invoke()
+    assert exam.answer.get('1.0', 'end-1c') == 'The oldest item is removed first.'
+
+    fixture.mode = 'content'
+    fixture.content = 'not a feedback JSON object'
+    exam.submit_button.invoke()
+    wait_for_idle()
+    assert not exam.feedback_ready and tutor.mochi_state == 'waiting'
+    assert 'Your answer is kept' in exam.notice.cget('text')
+    assert exam.answer.get('1.0', 'end-1c') == 'The oldest item is removed first.'
+
+    fixture.mode = 'slow_start'
+    fixture.gate.clear()
+    exam.submit_button.invoke()
+    tutor.task.control.cancel(timeout=True)
+    fixture.gate.set()
+    wait_for_idle()
+    assert 'timed out' in exam.notice.cget('text') and not exam.feedback_ready
+
+    fixture.mode = 'content'
+    fixture.content = json.dumps({'correct': 'Correct concept.', 'missing': 'Add a reason.', 'review': 'Review FIFO.'})
+    exam.submit_button.invoke()
+    assert tutor.mochi_state == 'generating'
+    tutor.task.thread.join(3)
+    assert not tutor.task.thread.is_alive()
+    exam.stop_button.invoke()
+    wait_for_idle()
+    assert not exam.feedback_ready and tutor.mochi_state == 'waiting'
+    assert 'stopped' in exam.notice.cget('text')
+
+    exam.submit_button.invoke()
+    app.navigate('Dashboard')
+    wait_for_idle()
+    assert exam.feedback_ready and tutor.mochi_state == 'success'
+    app.navigate('AI Tutor')
+    assert exam.feedback_sections[0].cget('text') == 'Correct concept.'
+    assert exam.reference.cget('text') == 'FIFO\n' + exam.questions[0]['explanation']
+    first = posts()[-1]
+    assert first['model'] == 'study-model:latest'
+    assert set(first['format']['required']) == {'correct', 'missing', 'review'}
+    sent = json.loads(first['messages'][-1]['content'])
+    assert sent['question'] == exam.questions[0]['prompt']
+    assert sent['reference_answer'] == 'FIFO'
+    assert 'Keep this chat draft.' not in json.dumps(first)
+    for index in (1, 2):
+        exam.next_button.invoke()
+        assert exam.index == index and not exam.feedback_ready
+        assert not exam.answer.get('1.0', 'end-1c')
+        exam.answer.insert('1.0', 'It follows arrival order.')
+        exam.submit_button.invoke()
+        wait_for_idle()
+    exam.next_button.invoke()
+    assert exam.finished and 'complete' in exam.notice.cget('text')
+    assert not app.store.tutor_conversations()
+    assert len(app.store.questions(subject)) == 4
+    exam.subject.set('Other subject')
+    exam.start_button.invoke()
+    assert len(exam.questions) == 1
+    assert exam.question.cget('text') == 'Explain binary search.'
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as tmp, closing(FakeOllama()) as fixture:
+        app = Dashboard(Path(tmp) / 'oral.sqlite3')
+        try:
+            check(app, fixture)
+        finally:
+            app.close()
+    print('PASS: Oral exam with isolated feedback, draft retention, cancellation and three-question progress')

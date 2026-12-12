@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- AI Study Studio adds an **Oral exam** with up to three questions from a selected subject. Write answers in your own words and get feedback from the selected Ollama model on what was right, what was missing and what to review. Exam practice stays in the current window.
+
 ## 0.34.1 — 2026-12-09
 
 - AI Study Studio updates the transcript after saving a reply as interrupted, including after a save retry. The interrupted chat can be deleted without refreshing history. Settings and AI draft messages use the labels shown in the selected interface language (F52-38).
