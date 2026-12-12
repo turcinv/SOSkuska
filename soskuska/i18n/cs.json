@@ -1,4 +1,10 @@
 {
+  "Partly correct": "Částečně správně",
+  "Needs correction": "Vyžaduje opravu",
+  "Compare with the answer key": "Porovnejte se vzorovou odpovědí",
+  "Mochi’s assessment: {v0}": "Hodnocení od Mochi: {v0}",
+  "Compare your answer with the answer from the question bank.": "Porovnejte svou odpověď s odpovědí z banky otázek.",
+  "Your answer matches the reference.": "Vaše odpověď odpovídá vzoru.",
   "Answer from the question bank": "Odpověď z banky otázek",
   "No correct points identified.": "Rozbor nenašel žádný správný bod.",
   "No missing points identified.": "Rozbor nenašel žádné chybějící body.",
