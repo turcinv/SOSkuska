@@ -1,4 +1,10 @@
 {
+  "Partly correct": "Partly correct",
+  "Needs correction": "Needs correction",
+  "Compare with the answer key": "Compare with the answer key",
+  "Mochi’s assessment: {v0}": "Mochi’s assessment: {v0}",
+  "Compare your answer with the answer from the question bank.": "Compare your answer with the answer from the question bank.",
+  "Your answer matches the reference.": "Your answer matches the reference.",
   "Answer from the question bank": "Answer from the question bank",
   "No correct points identified.": "No correct points identified.",
   "No missing points identified.": "No missing points identified.",

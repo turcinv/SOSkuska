@@ -457,7 +457,8 @@ class TutorPage(ctk.CTkFrame):
         try:
             messages = exam_messages(exam.questions[exam.index], exam.answer.get('1.0', 'end-1c'), self.language.get())
             task = TutorTask('oral', endpoint, model=model, messages=messages,
-                             chat_options={'response_format': FEEDBACK_FORMAT, 'options': {'temperature': 0}})
+                             chat_options={'response_format': FEEDBACK_FORMAT, 'options': {'temperature': 0},
+                                           'think': False})
             task.start()
         except ValueError as exc:
             exam.notice.configure(text=tr(self.app, str(exc)))

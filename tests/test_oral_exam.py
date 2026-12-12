@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'soskuska'))
-from oral_exam import exam_messages, parse_feedback
+from oral_exam import OralFeedback, exam_messages, parse_feedback
 
 
 class OralExamTests(unittest.TestCase):
@@ -26,24 +26,45 @@ class OralExamTests(unittest.TestCase):
         self.assertEqual(data['reference_answer'], self.question['option_a'])
         self.assertEqual(data['reference_explanation'], self.question['explanation'])
         self.assertEqual(data['student_answer'], answer.strip())
-        self.assertIn('in Slovak', exam_messages(self.question, answer, 'Slovak')[0]['content'])
+        self.assertIn('po slovensky', exam_messages(self.question, answer, 'Slovak')[0]['content'])
 
     def test_rejects_empty_overlong_or_unsafe_answers(self):
         for answer in ('  ', 'a' * 2001, 'text\x1b'):
             with self.subTest(answer=answer[:10]), self.assertRaises(ValueError):
                 exam_messages(self.question, answer, 'English')
 
-    def test_feedback_requires_three_nonempty_bounded_sections(self):
-        self.assertEqual(parse_feedback('{"review":" FIFO ","missing":"Nothing.","correct":"Correct."}'),
-                         ('Correct.', 'Nothing.', 'FIFO'))
-        self.assertEqual(parse_feedback('{"review":" FIFO ","missing":null,"correct":"Correct."}'),
-                         ('Correct.', None, 'FIFO'))
-        self.assertEqual(parse_feedback('{"review":" FIFO ","missing":"Wrong order.","correct":null}'),
-                         (None, 'Wrong order.', 'FIFO'))
-        for feedback in ([], {'correct': 'Yes'}, {'correct': None, 'missing': None, 'review': 'FIFO'},
-                         {'correct': 'Yes', 'missing': 'No.', 'review': None},
-                         {'correct': 'A' * 1001, 'missing': 'No.', 'review': 'FIFO'},
-                         {'correct': 'Yes', 'missing': ' ', 'review': 'FIFO'},
-                         {'correct': 'Yes', 'missing': 'No.', 'review': 'FIFO', 'grade': 'A'}):
+    def test_consistent_assessments_keep_their_feedback(self):
+        examples = (
+            ('correct', ' Correct.', ' '),
+            ('correct', '', ''),
+            ('partial', 'FIFO.', 'Missing LIFO.'),
+            ('incorrect', '', 'Wrong order.'),
+        )
+        for assessment, strength, gap in examples:
+            with self.subTest(assessment=assessment):
+                reply = json.dumps(dict(assessment=assessment, strength=strength, gap=gap, review=' FIFO '))
+                self.assertEqual(parse_feedback(reply), OralFeedback(assessment, strength.strip(), gap.strip(), 'FIFO'))
+
+    def test_conflicting_assessment_defers_to_the_question_bank(self):
+        examples = (
+            ('correct', 'FIFO.', 'Contradictory gap.'),
+            ('incorrect', 'Contradictory praise.', 'Wrong order.'),
+            ('partial', '', 'Missing LIFO.'),
+            ('partial', 'FIFO.', ''),
+            ('uncertain', 'Praise.', 'Wrong order.'),
+        )
+        for assessment, strength, gap in examples:
+            with self.subTest(assessment=assessment):
+                reply = json.dumps(dict(assessment=assessment, strength=strength, gap=gap, review=''))
+                self.assertEqual(parse_feedback(reply), OralFeedback('uncertain', '', '', ''))
+
+    def test_feedback_rejects_unknown_assessments_and_incomplete_comments(self):
+        valid = dict(assessment='partial', strength='FIFO.', gap='Missing LIFO.', review='Both orders.')
+        for feedback in ([], {'strength': 'Yes'}, {**valid, 'assessment': 'maybe'}, {**valid, 'assessment': []},
+                         {**valid, 'review': None}, {**valid, 'review': '  '},
+                         {**valid, 'strength': 'A' * 401}, {**valid, 'strength': 'A' + ' ' * 400},
+                         {**valid, 'grade': 'A'}):
             with self.subTest(feedback=feedback), self.assertRaises(ValueError):
                 parse_feedback(json.dumps(feedback))
+        with self.assertRaisesRegex(ValueError, 'Your answer is kept'):
+            parse_feedback('[' * 6000 + ']' * 6000)
