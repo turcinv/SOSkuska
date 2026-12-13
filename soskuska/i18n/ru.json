@@ -1,4 +1,11 @@
 {
+  "Save as flashcard": "Сохранить как карточку",
+  "Choose a deck": "Выберите колоду",
+  "Refresh decks": "Обновить колоды",
+  "Could not load decks. Your card draft is kept.": "Не удалось загрузить колоды. Черновик остался в форме.",
+  "Create a deck in Flashcards, then return here and refresh the decks.": "Создайте колоду в разделе «Карточки», затем вернитесь и обновите список колод.",
+  "The chosen deck changed. Refresh the decks and choose again.": "Выбранная колода изменилась. Обновите список колод и выберите снова.",
+  "Could not save the card. Your draft is kept.": "Не удалось сохранить карточку. Черновик остался в форме.",
   "Partly correct": "Частично верно",
   "Needs correction": "Нужно исправить",
   "Compare with the answer key": "Сверьте с эталоном",

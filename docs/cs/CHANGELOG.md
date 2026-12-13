@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Z rozboru ústní zkoušky od Mochi lze uložit upravitelnou kartičku do vybraného balíčku.
+
 - Mochi při ústní zkoušce rozliší úplnou, částečnou, nesprávnou nebo nejistou odpověď. Při nejistotě odkáže na odpověď z banky otázek.
 
 - AI studovna přidává **ústní zkoušku** až se třemi otázkami z vybraného předmětu. Odpovězte vlastními slovy a vybraný model Ollama vám řekne, co bylo správně, co chybělo a co si zopakovat. Trénink zůstane v aktuálním okně.

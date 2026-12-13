@@ -1,10 +1,12 @@
 """Verify oral practice through the Studio UI and a loopback Ollama fixture."""
 import json
+import sqlite3
 import sys
 import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 from app import Dashboard
 
@@ -127,6 +129,56 @@ def check(app, fixture):
     assert sent['question'] == exam.questions[0]['prompt']
     assert sent['reference_answer'] == 'FIFO'
     assert 'Keep this chat draft.' not in json.dumps(first)
+
+    requests_before_card = len(fixture.requests)
+    exam.card_button.invoke()
+    draft = exam.card_draft
+    assert 'Create a deck' in draft.status.cget('text')
+    assert draft.save_button.cget('state') == 'disabled'
+    assert draft.front.get('1.0', 'end-1c') == sent['question']
+    assert draft.back.get('1.0', 'end-1c').endswith('Review FIFO.')
+    assert len(fixture.requests) == requests_before_card
+    draft.front.insert('end', ' (edited)')
+    exam.next_question()
+    assert exam.index == 0
+    app.navigate('Flashcards')
+    deck = app.store.create_deck(subject, 'Queue review')
+    draft.refresh()
+    assert not draft.decks
+    app.navigate('AI Tutor')
+    assert exam.card_draft is draft
+    draft.refresh()
+    draft.deck_menu.selected('Queue review')
+    app.store.update_deck(deck, 'Queue and stack review')
+    draft.save_button.invoke()
+    assert not app.store.flashcards(deck) and 'chosen deck changed' in draft.status.cget('text')
+    draft.refresh()
+    assert draft.save_button.cget('state') == 'disabled'
+    draft.deck_menu.selected('Queue and stack review')
+    assert app.store.delete_deck(deck)
+    deck = app.store.create_deck(subject, 'Queue and stack review')
+    draft.save_button.invoke()
+    assert not app.store.flashcards(deck) and 'chosen deck changed' in draft.status.cget('text')
+    draft.refresh()
+    assert draft.save_button.cget('state') == 'disabled'
+    draft.deck_menu.selected('Queue and stack review')
+    with patch.object(app.store, 'create_flashcard', side_effect=sqlite3.OperationalError('busy')):
+        draft.save_button.invoke()
+    assert 'draft is kept' in draft.status.cget('text') and not app.store.flashcards(deck)
+    back = draft.back.get('1.0', 'end-1c')
+    draft.save_button.invoke()
+    draft.save()  # A second invocation of the closed draft cannot write.
+    saved, = app.store.flashcards(deck)
+    assert saved['front'] == sent['question'] + ' (edited)' and saved['back'] == back
+    assert exam.card_draft is None and 'Card saved' in exam.card_notice.cget('text')
+    assert exam.card_button.cget('state') == 'disabled'
+    app.navigate('Flashcards')
+    app.flashcard_page.open_deck(deck)
+    assert app.flashcard_page.count_summary.cget('text') == '1 matching cards'
+    assert app.flashcard_page.study_button.cget('state') == 'normal'
+    assert len(fixture.requests) == requests_before_card
+    app.navigate('AI Tutor')
+
     for index in (1, 2):
         exam.next_button.invoke()
         assert exam.index == index and not exam.feedback_ready
@@ -140,6 +192,11 @@ def check(app, fixture):
             assert 'Compare with the answer key' in exam.assessment.cget('text')
             assert all(not label.winfo_manager() for label in exam.feedback_sections[:2])
             assert 'question bank' in exam.feedback_sections[2].cget('text')
+            exam.card_button.invoke()
+            draft = exam.card_draft
+            assert draft.back.get('1.0', 'end-1c') == exam.reference.cget('text')
+            draft.cancel()
+            assert not exam.card_draft and len(app.store.flashcards(deck)) == 1
         else:
             assert exam.feedback_sections[1].cget('text') == 'Add LIFO.'
             assert exam.feedback_sections[0].cget('text') == 'FIFO.'
@@ -167,4 +224,4 @@ if __name__ == '__main__':
             check(app, fixture)
         finally:
             app.close()
-    print('PASS: Oral exam with isolated feedback, draft retention, cancellation and three-question progress')
+    print('PASS: Oral exam with isolated feedback, card draft and save, cancellation and three-question progress')

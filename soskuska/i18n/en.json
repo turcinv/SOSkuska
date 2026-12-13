@@ -1,4 +1,11 @@
 {
+  "Save as flashcard": "Save as flashcard",
+  "Choose a deck": "Choose a deck",
+  "Refresh decks": "Refresh decks",
+  "Could not load decks. Your card draft is kept.": "Could not load decks. Your card draft is kept.",
+  "Create a deck in Flashcards, then return here and refresh the decks.": "Create a deck in Flashcards, then return here and refresh the decks.",
+  "The chosen deck changed. Refresh the decks and choose again.": "The chosen deck changed. Refresh the decks and choose again.",
+  "Could not save the card. Your draft is kept.": "Could not save the card. Your draft is kept.",
   "Partly correct": "Partly correct",
   "Needs correction": "Needs correction",
   "Compare with the answer key": "Compare with the answer key",

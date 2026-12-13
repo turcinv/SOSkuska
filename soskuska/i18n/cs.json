@@ -1,4 +1,11 @@
 {
+  "Save as flashcard": "Uložit jako kartičku",
+  "Choose a deck": "Vyberte balíček",
+  "Refresh decks": "Obnovit balíčky",
+  "Could not load decks. Your card draft is kept.": "Balíčky se nepodařilo načíst. Rozepsaná kartička zůstala zachována.",
+  "Create a deck in Flashcards, then return here and refresh the decks.": "Vytvořte balíček v Kartičkách, pak se vraťte a obnovte balíčky.",
+  "The chosen deck changed. Refresh the decks and choose again.": "Vybraný balíček se změnil. Obnovte balíčky a vyberte znovu.",
+  "Could not save the card. Your draft is kept.": "Kartičku se nepodařilo uložit. Rozepsaná kartička zůstala zachována.",
   "Partly correct": "Částečně správně",
   "Needs correction": "Vyžaduje opravu",
   "Compare with the answer key": "Porovnejte se vzorovou odpovědí",

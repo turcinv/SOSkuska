@@ -911,11 +911,14 @@ class Store(FocusStoreMixin):
                                 [(deck_id, *row['fields'], due) for row in normalized])
         return {'cards': len(normalized), 'deck': expected_deck_name}
 
-    def create_flashcard(self, deck_id, front, back):
+    def create_flashcard(self, deck_id, front, back, *, expected_deck_name=None):
         front, back = card_fields(front, back)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
-            if self.deck(deck_id) is None:
+            deck = self.deck(deck_id)
+            if expected_deck_name is not None and (deck is None or deck["name"] != expected_deck_name):
+                raise ValueError("The chosen deck changed. Refresh the decks and choose again.")
+            if deck is None:
                 raise ValueError("This deck no longer exists.")
             cursor = self.db.execute("INSERT INTO flashcards(deck_id,front,back,due_at) VALUES (?,?,?,?)", (deck_id, front, back, utc_now().isoformat()))
         return cursor.lastrowid
