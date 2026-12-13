@@ -1,4 +1,12 @@
 {
+  "Knowledge map": "Mapa znalostí",
+  "Statistics overview": "Prehľad štatistiky",
+  "Topics from completed practice tests in the selected period.": "Témy z dokončených cvičných testov za vybrané obdobie.",
+  "Complete a practice test to see topic results here.": "Dokončite cvičný test, aby sa tu zobrazili výsledky podľa tém.",
+  "Page {v0} / {v1} · {v2} topic results": "Strana {v0} / {v1} · výsledkov podľa tém: {v2}",
+  "{v0} correct · {v1} wrong · {v2} unanswered": "Správne: {v0} · Nesprávne: {v1} · Bez odpovede: {v2}",
+  "Review test with mistakes": "Otvoriť test s chybami",
+  "Finish or discard the current test, then open the result again.": "Dokončite alebo zahoďte aktuálny test a potom otvorte výsledok znova.",
   "Save as flashcard": "Uložiť ako kartičku",
   "Choose a deck": "Vyberte balíček",
   "Refresh decks": "Obnoviť balíčky",

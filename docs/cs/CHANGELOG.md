@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Statistika přidává mapu znalostí s počty správných, chybných a nezodpovězených otázek podle témat a odkazem na poslední test s chybami.
+
 - Z rozboru ústní zkoušky od Mochi lze uložit upravitelnou kartičku do vybraného balíčku.
 
 - Mochi při ústní zkoušce rozliší úplnou, částečnou, nesprávnou nebo nejistou odpověď. Při nejistotě odkáže na odpověď z banky otázek.

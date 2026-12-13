@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Statistics adds a knowledge map with per-topic correct, wrong and unanswered counts and a shortcut to the latest relevant test with mistakes.
+
 - Save an editable flashcard to a chosen deck from Mochi’s oral-exam feedback.
 
 - Mochi’s oral-exam feedback now gives a clear assessment for complete, partial, incorrect or uncertain answers. Uncertain assessments direct you to the answer from the question bank.

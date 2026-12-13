@@ -62,6 +62,7 @@ class StatisticsTests(unittest.TestCase):
         self.assertIsNone(report["practice_accuracy"])
         self.assertEqual(report["reviews"], 0)
         self.assertEqual(report["focus_by_subject"], [])
+        self.assertEqual(report["practice_by_topic"], [])
         self.assertEqual(len(report["daily"]), 7)
         self.assertTrue(all(row["seconds"] == row["practice"] == row["reviews"] == 0 for row in report["daily"]))
 
@@ -178,6 +179,48 @@ class StatisticsTests(unittest.TestCase):
                                   (local_noon(TODAY - timedelta(days=60)).isoformat(), aid))
         self.assertEqual(self.report()["practice_completed"], 1)
 
+    def test_topic_counts_and_latest_missed_result_follow_selected_period(self):
+        self.practice(TODAY - timedelta(days=8), 1, 0)
+        skipped = self.practice(TODAY - timedelta(days=1), 2, 0, answered=0)
+        self.practice(TODAY - timedelta(days=2), 1, 0)  # Higher ID, earlier completion.
+        self.practice(TODAY, 1, 1)
+        self.practice(TODAY + timedelta(days=1), 1, 0)
+        self.store.start_practice(self.sid, 1)
+        row, = self.report()["practice_by_topic"]
+        self.assertEqual((row["topic_name"], row["correct"], row["wrong"], row["unanswered"]),
+                         (None, 1, 1, 2))
+        self.assertEqual(row["review_attempt_id"], skipped)
+        all_time, = self.report("All time")["practice_by_topic"]
+        self.assertEqual(all_time["wrong"], 2)
+
+    def test_topic_map_uses_item_snapshots_and_separates_recreated_subject(self):
+        subject = self.store.create_subject("Data structures")
+        stack = self.store.create_topic(subject, "Stack")
+        queue = self.store.create_topic(subject, "Queue")
+        for topic in (stack, queue):
+            self.store.create_question(subject, f"Question {topic}?", ["yes", "no", "maybe", "never"], 0,
+                                       topic_id=topic)
+        with patch("storage.utc_now", return_value=local_noon(TODAY)):
+            attempt = self.store.start_practice(subject, 2)
+            for item in self.store.practice_items(attempt):
+                self.store.save_practice_answer(attempt, item["position"], int(item["topic_name"] == "Stack"))
+            self.store.complete_practice(attempt)
+        self.store.update_topic(stack, "Renamed stack")
+        self.store.delete_subject(subject)
+        replacement = self.store.create_subject("Data structures")
+        replacement_topic = self.store.create_topic(replacement, "Stack")
+        self.store.create_question(replacement, "New question?", ["yes", "no", "maybe", "never"], 0,
+                                   topic_id=replacement_topic)
+        with patch("storage.utc_now", return_value=local_noon(TODAY)):
+            new_attempt = self.store.start_practice(replacement, 1)
+            self.store.save_practice_answer(new_attempt, 0, 0)
+            self.store.complete_practice(new_attempt)
+        rows = {(row["subject_id"], row["topic_name"]): row for row in self.report()["practice_by_topic"]}
+        self.assertEqual(set(rows), {(None, "Stack"), (None, "Queue"), (replacement, "Stack")})
+        self.assertEqual(rows[None, "Stack"]["review_attempt_id"], attempt)
+        self.assertEqual(rows[None, "Queue"]["correct"], 1)
+        self.assertIsNone(rows[replacement, "Stack"]["review_attempt_id"])
+
     def test_report_is_read_only_and_schema_unchanged(self):
         self.review(TODAY)
         changes = self.store.db.total_changes
@@ -200,6 +243,9 @@ class StatisticsTests(unittest.TestCase):
                 fired.append(True)
                 with other.db:
                     other.db.execute("INSERT INTO sessions(day,seconds) VALUES (?,?)", (TODAY.isoformat(), 90))
+                with patch("storage.utc_now", return_value=local_noon(TODAY)):
+                    added_attempt = other.start_practice(self.sid, 1)
+                    other.complete_practice(added_attempt)
         self.store.db.set_trace_callback(trace)
         try:
             report = self.report()
@@ -208,7 +254,10 @@ class StatisticsTests(unittest.TestCase):
         self.assertTrue(fired)
         self.assertEqual(report["focus_seconds"], 60)
         self.assertEqual(sum(row["seconds"] for row in report["focus_by_subject"]), 60)
-        self.assertEqual(self.report()["focus_seconds"], 150)
+        self.assertEqual(report["practice_by_topic"], [])
+        latest = self.report()
+        self.assertEqual(latest["focus_seconds"], 150)
+        self.assertEqual(latest["practice_by_topic"][0]["unanswered"], 1)
 
     def test_query_failure_rolls_back_read_transaction_and_can_retry(self):
         self.store.db.set_authorizer(lambda action, *_: sqlite3.SQLITE_DENY if action == sqlite3.SQLITE_READ else sqlite3.SQLITE_OK)

@@ -30,8 +30,8 @@ English instructions for development agents, referenced by [AGENTS.md](../../AGE
 
 ## Branch and pull-request policy
 
-- For implementation work, create a feature branch and open a pull request for review.
-- Never commit or push directly to `main`. Merge through a pull request only after the user explicitly authorizes merging that PR and its review findings are resolved and validated. Passing tests alone is not merge authorization.
+- Start each update on a new branch, get an independent Sol review, and open a pull request. Explain the problem, the implementation decisions, and the verification in the PR so the programmer can learn from the change.
+- Never commit or push directly to `main`. Merge through a pull request only after review findings are resolved, CI is green for the current PR head, and the user explicitly approves that PR after the green result.
 - Keep review fixes on the existing feature branch. Start a new feature branch for subsequent work after a PR is merged.
 
 ## Continuous integration
@@ -50,7 +50,7 @@ English instructions for development agents, referenced by [AGENTS.md](../../AGE
 - A new feature normally increments the minor version while the project is 0.x; a fix-only release increments the patch. Check existing tags/releases before choosing the next number. Never invent historical release tags.
 - Align `APP_VERSION` and the footer in `soskuska/app.py`, all four READMEs, changelog headings and architecture status. Preserve previous release entries. Make release-label changes through a branch/PR, then tag the exact merged commit and publish release notes for that tag. Do not publish a tag with stale footer/unreleased labels.
 - Release-label pattern used since v0.28.0: replace current-version labels such as "Published/Released version is …" and release links in all four languages. Keep historical `## <version>` headings and "first released in" notes. Turn each language's Unreleased heading (Unreleased / Nevydáno / Nevydané / Не выпущено) into the version heading. Verify that no unreleased labels remain before tagging. Feature work and fixes add their Unreleased entries in all four languages as part of the feature PR.
-- For label/documentation-only release alignment, the user has preferred focused local checks without waiting for the entire hosted suite again; this does not waive failing checks or apply to feature changes.
+- Keep local checks proportionate to the change. The same review, green CI, and user approval workflow applies to label and documentation updates.
 - After publication verify the release URL, tag target, clean local main and synchronization with origin. Branch cleanup is a separate request; preserve unmerged work, main and release tags.
 - Keep AGENTS.md concise. Put durable decisions in these topic files and dated lessons in `docs/SESSION_LESSONS.md`; do not copy the full chat or duplicate entire guides into the startup instructions.
 
