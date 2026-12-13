@@ -163,9 +163,11 @@
           "Choose a model and an answer language, type your question and choose **Send**. **Stop** ends a reply early.",
           "Use **Explain simply**, **Give me a hint** or **Quiz me** to start a draft. Add your topic and choose **Send** when ready."
         ]},
+        {"text": "From the **Oral exam** feedback, choose **Save as flashcard**. Pick a deck, edit the front and back, then choose **Save card**."},
         {"heading": "Privacy and limits"},
         {"bullets": [
-          "Only **Connect / refresh** and **Send** contact the server. Your subjects, questions and results are never attached automatically.",
+          "**Connect / refresh** loads models, and **Send** sends the current chat.",
+          "**Get feedback** sends the current exam question, its answer key and saved explanation, and your typed answer.",
           "Chats are saved on this computer and included in backups. **New chat** starts a fresh conversation.",
           "If a reply could not be saved, use **Retry save reply** or **Discard unsaved**.",
           "AI answers can be wrong. Check them against your study materials."

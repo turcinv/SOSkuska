@@ -163,9 +163,11 @@
           "Vyberte model a jazyk odpovědí, napište otázku a zvolte **Odeslat**. **Zastavit** ukončí odpověď dřív.",
           "Pomocí **Vysvětlit jednoduše**, **Dát nápovědu** nebo **Procvičit mě** připravte rozepsanou otázku. Doplňte téma a zvolte **Odeslat**."
         ]},
+        {"text": "V rozboru režimu **Ústní zkouška** vyberte **Uložit jako kartičku**. Vyberte balíček, upravte obě strany a zvolte **Uložit kartičku**."},
         {"heading": "Soukromí a omezení"},
         {"bullets": [
-          "Server kontaktují jen **Připojit / obnovit** a **Odeslat**. Vaše předměty, otázky a výsledky se nikdy nepřikládají automaticky.",
+          "**Připojit / obnovit** načte seznam modelů a **Odeslat** odešle aktuální chat.",
+          "Tlačítko **Získat rozbor** odešle aktuální zkušební otázku, správnou odpověď, uložené vysvětlení a vaši odpověď.",
           "Chaty se ukládají v tomto počítači a jsou součástí záloh. **Nový chat** zahájí novou konverzaci.",
           "Pokud se odpověď nepodařilo uložit, použijte **Znovu uložit odpověď** nebo **Zahodit neuložené**.",
           "Odpovědi AI mohou být chybné. Ověřte si je ve svých studijních materiálech."
