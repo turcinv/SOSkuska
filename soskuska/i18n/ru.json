@@ -1,4 +1,12 @@
 {
+  "Knowledge map": "Карта знаний",
+  "Statistics overview": "Обзор статистики",
+  "Topics from completed practice tests in the selected period.": "Темы из завершённых пробных тестов за выбранный период.",
+  "Complete a practice test to see topic results here.": "Завершите пробный тест, чтобы увидеть результаты по темам.",
+  "Page {v0} / {v1} · {v2} topic results": "Страница {v0} / {v1} · тем в результатах: {v2}",
+  "{v0} correct · {v1} wrong · {v2} unanswered": "Верно: {v0} · Ошибок: {v1} · Без ответа: {v2}",
+  "Review test with mistakes": "Открыть тест с ошибками",
+  "Finish or discard the current test, then open the result again.": "Завершите или отмените текущий тест и снова откройте результат.",
   "Save as flashcard": "Сохранить как карточку",
   "Choose a deck": "Выберите колоду",
   "Refresh decks": "Обновить колоды",

@@ -636,13 +636,13 @@ class PracticePage(ctk.CTkFrame):
         self.status.configure(text=tr(self.app, 'Retry started with {v0} questions from your earlier test. The original result stays in history.',
                                       v0=len(self.items)))
 
-    def view_result(self, attempt_id):
+    def view_result(self, attempt_id, *, prefer_active=False):
         try:
-            self.render_result(attempt_id)
+            self.render_result(attempt_id, prefer_active=prefer_active)
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
 
-    def render_result(self, attempt_id):
+    def render_result(self, attempt_id, *, prefer_active=False):
         # Complete all reads before replacing the current screen. A retry can then
         # load a committed result without performing another submission.
         attempt = self.app.store.practice_attempt(attempt_id)
@@ -652,6 +652,11 @@ class PracticePage(ctk.CTkFrame):
         if attempt["status"] != "completed":
             raise ValueError("This test has not been completed.")
         active = self.app.store.active_practice()
+        if prefer_active and active is not None:
+            if self.active_id != active["id"]:
+                self.load_attempt(active)
+            self.status.configure(text=tr(self.app, 'Finish or discard the current test, then open the result again.'))
+            return
         self.cancel_explanation()
         self.result_id = attempt_id
         for child in self.results.winfo_children():

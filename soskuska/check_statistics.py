@@ -22,6 +22,67 @@ def texts(widget):
     return result
 
 
+def check_knowledge_map(app):
+    page = app.statistics_page
+    app.geometry('1024x700')
+    sid = app.store.create_subject('Data structures')
+    for index in range(13):
+        name = f'Topic {index:02}'
+        tid = app.store.create_topic(sid, name)
+        app.store.create_question(sid, f'Question {index}?', ['one', 'two', 'three', 'four'], 0,
+                                  topic_id=tid)
+    test = app.store.start_practice(sid, 13)
+    for item in app.store.practice_items(test):
+        if item['topic_name'] != 'Topic 02':
+            app.store.save_practice_answer(test, item['position'], int(item['topic_name'] == 'Topic 01'))
+    app.store.complete_practice(test)
+    page.load('Last 7 days')
+    with patch.object(app.store, 'statistics', side_effect=AssertionError('Map toggle re-read the database')):
+        page.map_button.invoke()
+    app.update_idletasks()
+    knowledge = page.knowledge_map
+    assert knowledge.winfo_ismapped() and not page.body.winfo_ismapped()
+    assert knowledge.page_label.cget('text') == 'Page 1 / 2 · 14 topic results'
+    assert '0 correct · 1 wrong · 0 unanswered' in texts(knowledge.cards)
+    assert '0 correct · 0 wrong · 1 unanswered' in texts(knowledge.cards)
+    assert len(knowledge.cards.winfo_children()) == 12
+
+    def review_button():
+        return next(button for card in knowledge.cards.winfo_children() for button in card.winfo_children()
+                    if isinstance(button, ctk.CTkButton) and button.cget('text') == 'Review test with mistakes')
+
+    stale = review_button().cget('command')
+    knowledge.next.invoke()
+    assert knowledge.page == 1 and len(knowledge.cards.winfo_children()) == 2
+    stale()
+    assert app.current_page == 'Statistics'
+    with patch.object(app.store, 'statistics', side_effect=sqlite3.OperationalError('locked')):
+        page.load('All time')
+    assert knowledge.page == 1 and page.period.get() == 'Last 7 days'
+    page.refresh_button.invoke()
+    assert knowledge.page == 0 and page.period.get() == 'All time'
+
+    navigate = app.navigate
+    active = []
+    def concurrent_start(name):
+        navigate(name)
+        if name == 'Practice Tests':
+            active.append(app.store.start_practice(sid, 1))
+
+    with patch.object(app, 'navigate', side_effect=concurrent_start):
+        review_button().invoke()
+    assert app.practice_page.active_id == active[0]
+    assert app.practice_page.run.winfo_manager()
+    app.store.discard_practice(active[0])
+    app.navigate('Statistics')
+    review_button().invoke()
+    assert app.practice_page.result_visible(test)
+    app.navigate('Statistics')
+    page.map_button.invoke()
+    app.update_idletasks()
+    assert not knowledge.winfo_ismapped() and page.body.winfo_ismapped()
+
+
 def run_check(path, reopen=False):
     app = Dashboard(path)
     page = app.statistics_page
@@ -53,6 +114,9 @@ def run_check(path, reopen=False):
         assert page.report["focus_seconds"] == page.report["reviews"] == 0
         assert "No completed tests" in texts(page.body)
         assert len(page.daily_bars) == 7
+        page.map_button.invoke()
+        assert 'Complete a practice test to see topic results here.' in texts(page.knowledge_map)
+        page.map_button.invoke()
         sid = app.store.create_subject("Математика — " + "dlhý názov " * 9)
         app.store.add_session(75, sid)
         with app.store.db:
@@ -142,6 +206,7 @@ def run_check(path, reopen=False):
         assert page.report["practice_accuracy"] == 100
         assert page.report["reviews"] == 1
         assert len(page.daily_bars) == 30
+        check_knowledge_map(app)
         app.close()
 
     def callback_error(kind, value, tb):
@@ -175,4 +240,4 @@ if __name__ == "__main__":
             path = Path(directory) / "statistics.sqlite3"
             run_check(path)
             subprocess.run([sys.executable, "-u", str(Path(__file__).resolve()), "--reopen", str(path)], check=True, timeout=30)
-            print("PASS: empty state, all period controls, weighted results, saved ratings, failure/retry, retained history, navigation/search isolation, compact layout, scrolling and process reopen", flush=True)
+            print("PASS: period controls, saved results, topic map and practice shortcuts, fresh process and compact layout", flush=True)

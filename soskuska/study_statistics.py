@@ -53,6 +53,32 @@ def statistics_report(db, period="Last 7 days", *, today=None):
             WHERE s.seconds>0 AND s.day BETWEEN ? AND ?
             GROUP BY s.subject_id, CASE WHEN s.subject_id IS NULL THEN s.subject_name END
             ORDER BY seconds DESC, name COLLATE NOCASE""", params)]
+        # Use the topic saved with each practice item. Renaming or deleting a bank item
+        # should not change what an earlier test covered.
+        topics = [dict(row) for row in db.execute("""
+            WITH topic_attempts AS (
+                SELECT a.subject_id, a.subject_name, i.topic_name, a.id AS attempt_id,
+                       study_utc_key(a.completed_at) AS completed_key,
+                       SUM(CASE WHEN i.selected_option=i.correct_option THEN 1 ELSE 0 END) AS correct,
+                       SUM(CASE WHEN i.selected_option<>i.correct_option THEN 1 ELSE 0 END) AS wrong,
+                       COUNT(*) - COUNT(i.selected_option) AS unanswered
+                FROM practice_attempts a JOIN practice_items i ON i.attempt_id=a.id
+                WHERE a.status='completed' AND study_local_day(a.completed_at) BETWEEN ? AND ?
+                GROUP BY a.id, i.topic_name
+            ), ranked AS (
+                SELECT *, ROW_NUMBER() OVER (
+                    PARTITION BY subject_id, subject_name, topic_name
+                    ORDER BY (wrong + unanswered > 0) DESC, completed_key DESC, attempt_id DESC
+                ) AS position
+                FROM topic_attempts
+            )
+            SELECT subject_id, subject_name, topic_name, SUM(correct) AS correct,
+                   SUM(wrong) AS wrong, SUM(unanswered) AS unanswered,
+                   MAX(CASE WHEN position=1 AND wrong + unanswered > 0 THEN attempt_id END) AS review_attempt_id
+            FROM ranked
+            GROUP BY subject_id, subject_name, topic_name
+            ORDER BY SUM(wrong + unanswered) DESC, subject_name COLLATE NOCASE,
+                     topic_name COLLATE NOCASE, subject_id, subject_name, topic_name""", params)]
     rating_counts = {rating: 0 for rating in RATINGS}
     for row in reviews:
         rating_counts[row["rating"]] += row["count"]
@@ -82,7 +108,7 @@ def statistics_report(db, period="Last 7 days", *, today=None):
         "practice_answered": sum(row["answered"] for row in practice),
         "practice_accuracy": correct / questions * 100 if questions else None,
         "reviews": sum(rating_counts.values()), "rating_counts": rating_counts,
-        "focus_by_subject": subjects, "daily": list(by_day.values()),
+        "focus_by_subject": subjects, "daily": list(by_day.values()), "practice_by_topic": topics,
     }
 
 

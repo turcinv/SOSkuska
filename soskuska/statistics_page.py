@@ -4,6 +4,7 @@ from localization import tr, duration_text
 import sqlite3
 
 import customtkinter as ctk
+from knowledge_map import KnowledgeMap
 from study_statistics import PERIODS, RATINGS, duration
 import ui_kit
 
@@ -16,6 +17,8 @@ class StatisticsPage(ctk.CTkFrame):
         self.pending_period = None
         self.summary_cards = []
         self.summary_columns = None
+        self.map_visible = False
+        self.knowledge_map = None
         self.grid_columnconfigure(0, weight=1)
         header = ui_kit.page_header(app, self, tr(app,'Statistics'),
                                     tr(app,'Saved activity only. Choose a period or refresh the report.'))
@@ -29,6 +32,8 @@ class StatisticsPage(ctk.CTkFrame):
         self.period_picker.grid(row=0,column=0,sticky='w',padx=(0,12))
         self.refresh_button=app.button(toolbar,tr(app,'Refresh'),self.load,width=95)
         self.refresh_button.grid(row=0,column=1)
+        self.map_button = app.button(toolbar, tr(app, 'Knowledge map'), self.toggle_map)
+        self.map_button.grid(row=1, column=0, columnspan=2, sticky='w', pady=(8, 0))
         self.body = app.frame(self)
         self.body.grid(row=3, column=0, sticky="ew")
         self.body.grid_columnconfigure(0, weight=1)
@@ -48,6 +53,7 @@ class StatisticsPage(ctk.CTkFrame):
             self.status.configure(text=tr(self.app, 'Could not refresh statistics. Previous report, if any, is unchanged. Press Refresh to retry.'))
             return
         # Replace the visible snapshot only after every query succeeds.
+        period_changed = self.report is None or self.report['period'] != report['period']
         self.pending_period = None
         self.period.set(report["period"])
         self.report = report
@@ -58,8 +64,26 @@ class StatisticsPage(ctk.CTkFrame):
         start = report["start_day"] or tr(self.app,"First saved activity")
         self.status.configure(text=tr(self.app, '{v0} → {v1} · Local calendar days · Refresh or reopen to update', v0=start, v1=report['end_day']))
         self.render(report)
+        if self.map_visible:
+            self.knowledge_map.update_report(report['practice_by_topic'], reset=period_changed)
         if self.app.current_page == "Statistics":
             self.app.scroll.scroll_to_top()
+
+    def toggle_map(self):
+        if self.app.current_page != 'Statistics' or self.report is None or self.app.data_restoring:
+            return
+        self.map_visible = not self.map_visible
+        if self.map_visible:
+            if self.knowledge_map is None:
+                self.knowledge_map = KnowledgeMap(self)
+            self.knowledge_map.update_report(self.report['practice_by_topic'], reset=True)
+            self.body.grid_remove()
+            self.knowledge_map.grid(row=3, column=0, sticky='ew')
+        else:
+            self.knowledge_map.grid_remove()
+            self.body.grid()
+        self.map_button.configure(text=tr(self.app, 'Statistics overview' if self.map_visible else 'Knowledge map'))
+        self.app.scroll.scroll_to_top()
 
     def card(self, title, row, parent=None):
         card = self.app.frame(parent or self.body, card=True)
