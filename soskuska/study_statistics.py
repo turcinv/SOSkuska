@@ -53,7 +53,7 @@ def statistics_report(db, period="Last 7 days", *, today=None):
             WHERE s.seconds>0 AND s.day BETWEEN ? AND ?
             GROUP BY s.subject_id, CASE WHEN s.subject_id IS NULL THEN s.subject_name END
             ORDER BY seconds DESC, name COLLATE NOCASE""", params)]
-        # Use the topic saved with each answer. Renaming or deleting a bank item
+        # Use the topic saved with each practice item. Renaming or deleting a bank item
         # should not change what an earlier test covered.
         topics = [dict(row) for row in db.execute("""
             WITH topic_attempts AS (
