@@ -1,4 +1,13 @@
 {
+  "Focus Room": "Комната фокуса",
+  "Open Focus Room": "Открыть комнату фокуса",
+  "Back to Dashboard": "Вернуться к обзору",
+  "Mochi is studying with you": "Моти учится вместе с вами",
+  "Mochi is taking a breather": "Моти тоже отдыхает",
+  "Mochi celebrates your saved session": "Моти поздравляет с сохранённым занятием",
+  "Check the Dashboard for your saved session.": "Сохранённое занятие доступно в обзоре.",
+  "Break": "Перерыв",
+  "Skip break": "Пропустить перерыв",
   "Knowledge map": "Карта знаний",
   "Statistics overview": "Обзор статистики",
   "Topics from completed practice tests in the selected period.": "Темы из завершённых пробных тестов за выбранный период.",

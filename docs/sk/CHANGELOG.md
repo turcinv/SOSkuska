@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Miestnosť na sústredenie ponúka pokojný pohľad na časovač s Mochi, ukazovateľom priebehu a päťminútovou prestávkou po uložení celého sedenia.
+
 - Štatistika pridáva mapu znalostí s počtami správnych, nesprávnych a nezodpovedaných otázok podľa tém a odkazom na posledný test s chybami.
 
 - Z rozboru ústnej skúšky od Mochi možno uložiť upraviteľnú kartičku do vybraného balíčka.

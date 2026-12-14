@@ -28,6 +28,7 @@
       "summary": "Merajte si čas učenia časovačom a sledujte svoj deň, sériu dní a blížiace sa skúšky.",
       "page": "Dashboard",
       "blocks": [
+        {"text": "Vyberte **Otvoriť miestnosť na sústredenie** a zobrazte ten istý časovač s Mochi. Po dosiahnutí cieľa v miestnosti a uložení sedenia začne päťminútová prestávka. Prestávku ukončí odchod z miestnosti alebo voľba **Preskočiť prestávku**."},
         {"heading": "Spustenie sústredenia"},
         {"steps": [
           "V Priestore na sústredenie vyberte predmet. Sústredenie vždy patrí k jednému predmetu.",

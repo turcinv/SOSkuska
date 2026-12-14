@@ -12,6 +12,7 @@ GUI_CHECKS = (
     ('check_studio_layout.py', '--languages', 'Slovak', 'Russian'),
     'check_study_today.py',
     'check_focus_recovery.py',
+    'check_focus_room.py',
     'check_question_bank.py',
     'check_review_fixes.py',
     'check_practice.py',
