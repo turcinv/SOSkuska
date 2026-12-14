@@ -28,6 +28,7 @@ from subjects import SubjectPage
 from question_bank import QuestionBankPage
 from practice_page import PracticePage
 from flashcard_page import FlashcardPage
+from focus_room import FocusRoom
 from statistics_page import StatisticsPage
 from tutor_page import TutorPage
 from settings_page import SettingsPage
@@ -95,6 +96,7 @@ class Dashboard(ctk.CTk):
         self.resize_job = None
         self.notice_job = None
         self.focus_reveal_job = None
+        self.focus_room = None  # The quiet view is built only when requested.
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(1, weight=1)
         self.build_sidebar()
@@ -294,10 +296,12 @@ class Dashboard(ctk.CTk):
         hero_copy.grid(row=0,column=0,sticky='ew',pady=(10,0))
         hero_copy.grid_columnconfigure(0,weight=1)
         self.label(hero_copy,tr(self,'FOCUS ROOM'),10,'focus_secondary',bold=True).grid(row=0,column=0,sticky='w',pady=(0,6))
+        self.focus_room_button=self.button(hero_copy,tr(self,'Open Focus Room'),self.open_focus_room)
+        self.focus_room_button.grid(row=0,column=1,sticky='e',pady=(0,6))
         self.hero_title=self.label(hero_copy,tr(self,'Continue studying'),21,'focus_text',bold=True,wraplength=360)
-        self.hero_title.grid(row=1,column=0,sticky='ew')
+        self.hero_title.grid(row=1,column=0,columnspan=2,sticky='ew')
         self.hero_subject=self.label(hero_copy,'',12,'focus_secondary',wraplength=360)
-        self.hero_subject.grid(row=2,column=0,sticky='ew',pady=(6,0))
+        self.hero_subject.grid(row=2,column=0,columnspan=2,sticky='ew',pady=(6,0))
         self.scene_image=study_scene('focus_bg',size=(264,110))  # Compact room, same artwork.
         self.focus_scene=ctk.CTkLabel(self.focus_hero,text='',image=self.scene_image,fg_color='transparent',text_color=C['focus_text'])
         self.focus_scene.grid(row=0,column=1,sticky='e')
@@ -662,6 +666,8 @@ class Dashboard(ctk.CTk):
         if name not in ("Dashboard", "My Subjects", "Practice Tests", "Flashcards", "Statistics", "AI Tutor", "Settings", "Help"):
             self.show_notice(tr(self, '{v0} will be available in a later version.', v0=name))
             return
+        if name != 'Dashboard' and self.focus_room_visible():
+            self.focus_room.hide()
         self.practice_page.cancel_explanation()
         self.cancel_focus_reveal()
         self.cancel_focus_discard()
@@ -721,7 +727,8 @@ class Dashboard(ctk.CTk):
             self.subject_page.render()
         else:
             self.subject_page.grid_remove()
-            self.content.grid()
+            if not self.focus_room_visible():
+                self.content.grid()
             self.refresh_data()
         self.scroll._parent_canvas.yview_moveto(0)
 
@@ -743,6 +750,8 @@ class Dashboard(ctk.CTk):
             self.show_notice(tr(self, 'This subject no longer exists.'))
             return
         self.subject_page.cancel_delete()
+        if self.focus_room_visible():
+            self.focus_room.hide()
         self.content.grid_remove()
         self.subject_page.grid_remove()
         self.practice_page.grid_remove()
@@ -890,6 +899,8 @@ class Dashboard(ctk.CTk):
 
     def focus_search(self, _event=None):
         self.cancel_focus_reveal()
+        if self.focus_room_visible():
+            return "break"
         if self.current_page == "Help":
             self.help_page.search.focus_set()
             self.scroll.reveal_if_outside(self.help_page.search)
@@ -911,6 +922,9 @@ class Dashboard(ctk.CTk):
         return "break"
 
     def clear_search(self, _event=None):
+        if self.focus_room_visible():
+            self.close_focus_room()
+            return "break"
         if self.pending_focus_discard:
             self.cancel_focus_discard()
             return "break"
@@ -926,6 +940,33 @@ class Dashboard(ctk.CTk):
 
     def elapsed(self):
         return self.session_seconds + (time.monotonic() - self.running_since if self.running_since is not None else 0)
+
+    def focus_room_visible(self):
+        return (self.current_page == 'Dashboard' and self.focus_room is not None
+                and bool(self.focus_room.winfo_manager()))
+
+    def open_focus_room(self):
+        if self.current_page != 'Dashboard' or self.data_restoring:
+            return
+        if self.focus_room is None:
+            self.focus_room = FocusRoom(self)
+        self.cancel_focus_reveal()
+        self.cancel_focus_discard()
+        self.content.grid_remove()
+        self.focus_room.grid(row=0, column=0, sticky='ew', padx=28, pady=28)
+        self.focus_room.render()
+        self.scroll.scroll_to_top()
+
+    def close_focus_room(self):
+        if not self.focus_room_visible():
+            return
+        self.focus_room.hide()
+        self.content.grid()
+        self.scroll.scroll_to_top()
+        if self.session_save_failed:
+            self.schedule_focus_reveal(self.timer_frame, idle=True)
+        elif self.recovery_panel.winfo_manager():
+            self.schedule_focus_reveal(self.recovery_panel, idle=True)
 
     def focus_error(self,exc):
         return tr(self,'Could not access saved focus. Retry the action or Refresh recovery.') if isinstance(exc,(sqlite3.Error,OSError)) else tr(self,str(exc))
@@ -944,7 +985,10 @@ class Dashboard(ctk.CTk):
             row=self.store.start_focus_checkpoint(subject_id,self.preferences['focus_minutes']*60)
         except (sqlite3.Error,ValueError,OSError) as exc:
             self.refresh_focus_recovery()
-            self.show_notice(self.focus_error(exc))
+            error = self.focus_error(exc)
+            self.show_notice(error)
+            if self.focus_room_visible():
+                self.focus_room.show_start_error(error)
             return
         self.activate_focus(row,recovered=False)
         if self.refresh_pending:return
@@ -966,6 +1010,8 @@ class Dashboard(ctk.CTk):
         self.focus_clock.set(remaining,self.focus_target,tr(self,'Paused' if recovered else 'Focus'))
         self.pause_button.configure(text=tr(self,'Resume' if recovered else 'Pause'),state='normal')
         self.timer_frame.grid();self.start_button.configure(state='disabled');self.subject_picker.configure(state='disabled')
+        if self.focus_room_visible():
+            self.focus_room.render()
         try:self.navigate('Dashboard')
         except sqlite3.Error:self.defer_refresh()
 
@@ -1026,7 +1072,8 @@ class Dashboard(ctk.CTk):
         try:self.navigate('Dashboard')
         except sqlite3.Error:self.defer_refresh()
         self.show_notice(SAVE_RETRY_NOTICE)
-        self.schedule_focus_reveal(self.timer_frame,idle=True)
+        controls = self.focus_room.finish if self.focus_room_visible() else self.timer_frame
+        self.schedule_focus_reveal(controls,idle=True)
 
     def cancel_focus_reveal(self):
         if self.focus_reveal_job is not None:
@@ -1051,6 +1098,8 @@ class Dashboard(ctk.CTk):
         self.focus_alert.grid(row=2,column=0,sticky='ew',padx=12,pady=(8,0))
         self.fit_sidebar_decor()
         self.show_notice(SAVE_RETRY_NOTICE)
+        if self.focus_room_visible():
+            self.focus_room.render()
 
     def checkpoint_focus(self):
         elapsed=min(int(self.elapsed()),self.focus_target)
@@ -1072,6 +1121,8 @@ class Dashboard(ctk.CTk):
             if int(self.session_seconds)>=self.focus_target:self.finish_focus();return
             self.running_since=time.monotonic();self.last_checkpoint=time.monotonic()
             self.pause_button.configure(text=tr(self,'Pause'))
+        if self.focus_room_visible():
+            self.focus_room.render()
 
     def finish_focus(self):
         if not self.session_open:
@@ -1098,6 +1149,8 @@ class Dashboard(ctk.CTk):
         self.focus_alert.grid_remove()
         self.focus_retry_label.configure(text="")
         self.start_button.configure(state="normal")
+        if self.focus_room_visible():
+            self.focus_room.session_saved(elapsed, self.focus_target)
         if elapsed:
             try:
                 self.store.set_task("focus", True)
@@ -1166,6 +1219,8 @@ class Dashboard(ctk.CTk):
                     self.finish_focus()
                 elif self.running_since is not None and time.monotonic()-self.last_checkpoint>=5:
                     self.checkpoint_focus()
+            if self.focus_room_visible():
+                self.focus_room.render()
             today = date.today()
             day_changed = today != self.active_day
             if day_changed or self.refresh_pending:

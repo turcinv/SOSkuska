@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Open Focus Room for a quieter view of the study timer with Mochi, a progress ring and a five-minute break after a saved full session.
+
 - Statistics adds a knowledge map with per-topic correct, wrong and unanswered counts and a shortcut to the latest relevant test with mistakes.
 
 - Save an editable flashcard to a chosen deck from Mochi’s oral-exam feedback.

@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Místnost pro soustředění nabízí klidný pohled na časovač s Mochi, ukazatelem průběhu a pětiminutovou přestávkou po uložení celého sezení.
+
 - Statistika přidává mapu znalostí s počty správných, chybných a nezodpovězených otázek podle témat a odkazem na poslední test s chybami.
 
 - Z rozboru ústní zkoušky od Mochi lze uložit upravitelnou kartičku do vybraného balíčku.

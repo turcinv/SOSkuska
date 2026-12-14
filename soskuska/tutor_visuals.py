@@ -28,7 +28,7 @@ def mochi_image(state):
     draw.ellipse((49, 112, 67, 122), fill=inner)
     draw.ellipse((125, 112, 143, 122), fill=inner)
     for x in (74, 118):
-        if state == 'success':
+        if state in ('success', 'resting'):
             draw.arc((x - 9, 97, x + 9, 115), 190, 350, fill=ink, width=4)
         else:
             draw.ellipse((x - 4, 97, x + 4, 109), fill=ink)
@@ -42,7 +42,11 @@ def mochi_image(state):
     elif state == 'success':
         draw.ellipse((127, 119, 175, 167), fill='#BAE8D4')
         draw.line(((139, 143), (148, 151), (162, 134)), fill='#234D43', width=5, joint='curve')
-    else:
+    elif state == 'studying':
+        draw.polygon(((110, 125), (132, 117), (153, 125), (173, 117), (173, 151),
+                      (153, 159), (132, 151), (110, 159)), fill='#C9B6F2', outline=ink, width=3)
+        draw.line(((153, 126), (153, 155)), fill=ink, width=3)
+    elif state != 'resting':
         draw.polygon(((151, 29), (156, 40), (167, 45), (156, 50),
                       (151, 61), (146, 50), (135, 45), (146, 40)), fill='#C9B6F2')
     return ctk.CTkImage(light_image=image, dark_image=image, size=(72, 72))
