@@ -351,7 +351,8 @@ class TutorPage(ctk.CTkFrame):
         for button in self.quick_buttons:
             button.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
         self.prompt.configure(state='disabled' if busy else 'normal')
-        if self.chat_cards is None and any(turn['status'] == 'completed' for turn in self.turns):
+        if (self.chat_cards is None and self.conversation_id is not None and not self.unsaved_reply
+                and any(turn['status'] == 'completed' for turn in self.turns)):
             self.chat_cards = ChatFlashcards(self)
             self.chat_cards.grid(row=2, column=0, sticky='ew', padx=18, pady=(0, 12))
         if self.chat_cards is not None:

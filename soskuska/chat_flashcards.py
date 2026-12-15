@@ -45,7 +45,7 @@ class ChatFlashcards(ctk.CTkFrame):
             self.saved_cards.clear()
         replies = {}
         for index, turn in enumerate(self.tutor.turns, 1):
-            if turn['status'] != 'completed' or not turn['answer'].strip():
+            if turn.get('id') is None or turn['status'] != 'completed' or not turn['answer'].strip():
                 continue
             prompt = ' '.join(turn['prompt'].split())
             preview = prompt if len(prompt) <= 32 else prompt[:31] + '…'
