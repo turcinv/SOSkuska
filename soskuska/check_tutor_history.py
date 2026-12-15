@@ -48,6 +48,40 @@ def check(path,reopen=False):
             choose(completed['id']);assert page.models==[] and page.connected_endpoint is None
             assert page.turns[-1]['status']=='interrupted' and page.turns[-1]['answer']=='Hello '
             assert 'First question 日本語' in page.transcript.get('1.0','end')
+            app.store.begin_tutor_turn(completed['id'], page.conversation_endpoint, page.conversation_model,
+                                       'Pending elsewhere', 'English', expected_revision=page.conversation_revision)
+            page.refresh_history()
+            choose(completed['id'])
+            page.recover_button.invoke()
+            assert page.pending_recover
+            chat_cards = page.chat_cards
+            assert list(chat_cards.replies) == ['Reply 1 · First question 日本語', 'Reply 2 · Continue']
+            assert chat_cards.choice.get() == 'Reply 2 · Continue'
+            chat_cards.reply_menu.selected('Reply 1 · First question 日本語')
+            chat_cards.draft_button.invoke()
+            draft = chat_cards.draft
+            assert draft.front.get('1.0', 'end-1c') == 'First question 日本語'
+            assert draft.back.get('1.0', 'end-1c') == page.turns[0]['answer']
+            assert not page.pending_recover and page.recover_button.cget('state') == 'disabled'
+            page.recover_pending()
+            assert not page.pending_recover and page.turns[-1]['status'] == 'pending'
+            page.toggle_exam()
+            draft.cancel()
+            assert chat_cards.draft is draft
+            page.toggle_exam()
+            assert chat_cards.draft is draft
+            subject = app.store.create_subject('Offline study')
+            deck_id = app.store.create_deck(subject, 'From history')
+            draft.refresh()
+            draft.deck_menu.selected('From history')
+            draft.front.insert('end', ' (edited offline)')
+            draft.save_button.invoke()
+            stored_card, = app.store.flashcards(deck_id)
+            assert chat_cards.draft is None
+            assert stored_card['front'] == 'First question 日本語 (edited offline)'
+            assert stored_card['back'] == page.turns[0]['answer']
+            assert page.connected_endpoint is None and page.models == []
+            assert app.store.tutor_conversation(completed['id'])['turns'][-1]['status'] == 'pending'
             pending=next(v for v in saved if v['id']!=completed['id'])
             other_pending=app.store.begin_tutor_turn(None,'http://127.0.0.1:11434','study-model:latest','Another interrupted chat','English')
             for index in range(20):
@@ -57,6 +91,7 @@ def check(path,reopen=False):
             assert page.history_offset == 20
             choose(pending['id']);assert page.turns[-1]['status']=='pending'
             assert '[pending]' in page.transcript.get('1.0','end-1c')
+            assert not chat_cards.winfo_manager()
             recovered_choice = page.history_choice.get()
             page.recover_button.invoke()
             other_choice = next(key for key, row in page.history_rows.items() if row['id'] == other_pending['id'])
@@ -133,6 +168,7 @@ def check(path,reopen=False):
     def failed_save():
         nonlocal patcher
         assert page.unsaved_reply and page.retry_button.cget('state')=='normal'
+        assert page.chat_cards.draft_button.cget('state') == 'disabled'
         assert page.mochi_state == 'waiting'
         assert all(button.cget('state') == 'disabled' for button in page.quick_buttons)
         assert page.open_button.cget('state')=='disabled'

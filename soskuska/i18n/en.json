@@ -17,6 +17,8 @@
   "Review test with mistakes": "Review test with mistakes",
   "Finish or discard the current test, then open the result again.": "Finish or discard the current test, then open the result again.",
   "Save as flashcard": "Save as flashcard",
+  "Reply for flashcard": "Reply for flashcard",
+  "Reply {v0} · {v1}": "Reply {v0} · {v1}",
   "Choose a deck": "Choose a deck",
   "Refresh decks": "Refresh decks",
   "Could not load decks. Your card draft is kept.": "Could not load decks. Your card draft is kept.",

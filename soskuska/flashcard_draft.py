@@ -1,4 +1,4 @@
-"""Editable card draft attached to one oral-exam reply."""
+"""Shared editor for flashcards copied from a chat or oral-exam reply."""
 import sqlite3
 
 import customtkinter as ctk
@@ -6,15 +6,16 @@ import customtkinter as ctk
 from csv_import import safe_text
 from localization import tr
 from panel_layout import wrap_labels
+from repetition import card_fields
 import ui_kit
 
 
-class OralFlashcardDraft(ctk.CTkFrame):
-    def __init__(self, exam, front, back):
-        app = exam.app
-        super().__init__(exam.practice, fg_color="transparent")
-        self.exam = exam
+class FlashcardDraft(ctk.CTkFrame):
+    def __init__(self, parent, app, front, back, *, is_active, on_close):
+        super().__init__(parent, fg_color="transparent")
         self.app = app
+        self.is_active = is_active
+        self.on_close = on_close
         self.decks = {}
         self.grid_columnconfigure(0, weight=1)
         self.selected = ctk.StringVar(master=self)
@@ -41,8 +42,7 @@ class OralFlashcardDraft(ctk.CTkFrame):
         wrap_labels(self, app, inset=0)
 
     def visible(self):
-        return (self.exam.card_draft is self and self.exam.tutor.exam_is_visible()
-                and not self.app.data_restoring)
+        return not self.app.data_restoring and self.is_active(self)
 
     def refresh(self):
         if not self.visible():
@@ -58,8 +58,16 @@ class OralFlashcardDraft(ctk.CTkFrame):
         self.deck_menu.configure(values=list(self.decks), state='normal' if self.decks else 'disabled')
         if previous_id is None or self.decks.get(previous) != previous_id:
             self.selected.set('')
-        self.status.configure(text='' if self.decks else tr(
-            self.app, 'Create a deck in Flashcards, then return here and refresh the decks.'))
+        if self.decks:
+            try:
+                # Show length problems without throwing away any of the source text.
+                card_fields(self.front.get('1.0', 'end-1c'), self.back.get('1.0', 'end-1c'))
+                notice = ''
+            except ValueError as exc:
+                notice = str(exc)
+        else:
+            notice = 'Create a deck in Flashcards, then return here and refresh the decks.'
+        self.status.configure(text=tr(self.app, notice) if notice else '')
         self.update_save()
 
     def update_save(self):
@@ -81,8 +89,8 @@ class OralFlashcardDraft(ctk.CTkFrame):
         except sqlite3.Error:
             self.status.configure(text=tr(self.app, 'Could not save the card. Your draft is kept.'))
         else:
-            self.exam.close_card_draft(saved_card=(deck_id, card_id, name))
+            self.on_close(saved_card=(deck_id, card_id, name))
 
     def cancel(self):
         if self.visible():
-            self.exam.close_card_draft()
+            self.on_close()

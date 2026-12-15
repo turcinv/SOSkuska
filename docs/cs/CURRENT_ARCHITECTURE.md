@@ -76,6 +76,8 @@ Nastavení seskupuje studijní předvolby a rozhraní vedle sebe v širokém okn
 
 Na široké obrazovce je konverzace vedle ovládání připojení a historie. V menším okně jsou ovládací prvky nad konverzací. Mochi ukáže dokončení po uložení hotové odpovědi do SQLite. Rychlé akce vyplňují stávající editor a otázka se odesílá tlačítkem Odeslat.
 
+Editor kartiček v chatu kopíruje dokončenou odpověď z aktuální konverzace a sdílí místní editor s ústní zkouškou. Zápis používá stávající kontrolu balíčku a transakci pro uložení kartičky. Při přechodu na jinou stránku si rozpracovaná kartička zachová zdrojovou odpověď.
+
 ## v0.23.0 — vzhled statistik a AI Tutora
 
 Statistiky seskupují výběr období a Obnovit do záhlaví. Tři souhrnné karty jsou vedle sebe v širokém okně, jinak pod sebou. Aktivita předmětů a dnů zůstává níže s čitelně zalomenými popisky. Změna velikosti zachová existující přehled bez dotazu na databázi; chyba obnovení ponechá předchozí snímek. Definice, vážená úspěšnost a počty vlastních hodnocení se nemění. AI Tutor odděluje ovládání serveru/modelu/jazyka a uložené historie do karet, vedle sebe v širokém okně a pod sebou v kompaktním. Výběr modelu má celý řádek. Vlastník konverzace, přepis, otázka a Odeslat/Zastavit sdílejí ohraničenou plochu pro čtení a psaní. Zpráva o obnově se opakuje u tlačítek opakování, zahození a přerušení, aby bylo potvrzení čitelné po posunu stránky. Navigace a změna velikosti zachovají koncepty, prvky, výběr historie a běžící úlohy. Připojení je výslovné; otevření historie zůstává offline.

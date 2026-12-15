@@ -17,6 +17,8 @@
   "Review test with mistakes": "Otvoriť test s chybami",
   "Finish or discard the current test, then open the result again.": "Dokončite alebo zahoďte aktuálny test a potom otvorte výsledok znova.",
   "Save as flashcard": "Uložiť ako kartičku",
+  "Reply for flashcard": "Odpoveď pre kartičku",
+  "Reply {v0} · {v1}": "Odpoveď {v0} · {v1}",
   "Choose a deck": "Vyberte balíček",
   "Refresh decks": "Obnoviť balíčky",
   "Could not load decks. Your card draft is kept.": "Balíčky sa nepodarilo načítať. Rozpísaná kartička zostala zachovaná.",

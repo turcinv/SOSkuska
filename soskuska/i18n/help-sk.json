@@ -166,6 +166,7 @@
           "Pomocou **Vysvetliť jednoducho**, **Dať nápovedu** alebo **Precvičiť ma** pripravte rozpísanú otázku. Doplňte tému a zvoľte **Odoslať**."
         ]},
         {"text": "V rozbore režimu **Ústna skúška** vyberte **Uložiť ako kartičku**. Vyberte balíček, upravte obe strany a zvoľte **Uložiť kartičku**. Po uložení zvoľte **Otvoriť balíček** a uloženú kartičku nájdete v sekcii **Kartičky**."},
+        {"text": "V ponuke **Odpoveď pre kartičku** vyberte dokončenú odpoveď z chatu a zvoľte **Uložiť ako kartičku**. Upravte obe strany, vyberte balíček a kartičku uložte. Funguje to aj offline z uloženej konverzácie."},
         {"heading": "Súkromie a obmedzenia"},
         {"bullets": [
           "**Pripojiť / obnoviť** načíta zoznam modelov a **Odoslať** odošle aktuálny chat.",

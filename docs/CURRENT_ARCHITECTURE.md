@@ -76,6 +76,8 @@ Settings groups Study and Interface preferences side by side in wide windows and
 
 The Tutor page places the conversation beside connection and history controls on wide screens. On compact screens the controls sit above the conversation. Mochi’s success state follows a completed reply saved in SQLite. Quick actions prepare a draft in the existing editor and use the same Send flow.
 
+The chat card editor copies a completed reply from the current conversation snapshot and shares the oral exam’s local flashcard editor. It writes through the existing deck validation and card transaction. An open draft keeps its source turn while the user visits another page.
+
 ## v0.23.0 — Statistics and AI Tutor design
 
 Statistics groups the period selector and Refresh in a header, with three summary cards side by side on wide screens or stacked in compact windows. Subject and daily activity remain below, with readable wrapped labels. Resizing preserves the existing report and does not query the database; failed Refresh keeps the prior snapshot. Definitions, weighted accuracy and self-rating counts are unchanged. AI Tutor groups server/model/language controls and saved-history controls into separate cards, side by side on wide screens and stacked in compact windows. The model selector has a full-width row. Conversation ownership, transcript, prompt and Send/Stop controls share a bordered reading/editing surface. Recovery feedback is repeated beside the retry/discard/interruption controls so confirmations remain readable after scrolling. Navigation and resizing keep drafts, widgets, history selection and active jobs. Connection remains explicit; opening history stays offline.

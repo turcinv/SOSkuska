@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Save an editable flashcard from a completed AI chat reply, even from saved history offline.
+
 - Open the destination deck directly from the oral-exam card confirmation.
 
 - Open Focus Room for a quieter view of the study timer with Mochi, a progress ring and a five-minute break after a saved full session.

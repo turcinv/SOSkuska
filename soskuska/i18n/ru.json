@@ -17,6 +17,8 @@
   "Review test with mistakes": "Открыть тест с ошибками",
   "Finish or discard the current test, then open the result again.": "Завершите или отмените текущий тест и снова откройте результат.",
   "Save as flashcard": "Сохранить как карточку",
+  "Reply for flashcard": "Ответ для карточки",
+  "Reply {v0} · {v1}": "Ответ {v0} · {v1}",
   "Choose a deck": "Выберите колоду",
   "Refresh decks": "Обновить колоды",
   "Could not load decks. Your card draft is kept.": "Не удалось загрузить колоды. Черновик остался в форме.",

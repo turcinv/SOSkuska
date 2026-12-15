@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Uložte upravitelnou kartičku z dokončené odpovědi v AI chatu, i offline z uložené konverzace.
+
 - Po uložení kartičky z ústní zkoušky můžete rovnou otevřít její balíček.
 
 - Místnost pro soustředění nabízí klidný pohled na časovač s Mochi, ukazatelem průběhu a pětiminutovou přestávkou po uložení celého sezení.
