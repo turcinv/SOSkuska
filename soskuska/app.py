@@ -652,7 +652,7 @@ class Dashboard(ctk.CTk):
         self.focus_alert.configure(text='!' if self.collapsed else tr(self,'Focus needs saving'))
         self.after_idle(self.reflow)
 
-    def navigate(self, name):
+    def navigate(self, name, *, flashcard_location=None):
         if self.question_bank.importer.saving or self.flashcard_page.importer.saving:
             (self.flashcard_page.importer if self.flashcard_page.importer.saving else self.question_bank.importer).status.configure(text=tr(self, 'Wait for the CSV import to finish before navigating.'))
             return
@@ -714,7 +714,11 @@ class Dashboard(ctk.CTk):
         elif name == "Flashcards":
             self.content.grid_remove()
             self.subject_page.grid_remove()
-            self.flashcard_page.load()
+            if flashcard_location is None:
+                self.flashcard_page.load()
+            else:
+                deck_id, card_id = flashcard_location
+                self.flashcard_page.open_deck(deck_id, first_card_id=card_id)
             self.flashcard_page.grid()
         elif name == "Practice Tests":
             self.content.grid_remove()

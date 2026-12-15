@@ -90,6 +90,16 @@ class FlashcardPage(ctk.CTkFrame):
     def open_generator(self):
         self.generator.open()
 
+    def has_unfinished_work(self):
+        """A direct link to another deck may rebuild this page."""
+        generator = self._generator
+        importer = self.importer
+        return (self.view in ("deck_form", "card_form", "review", "confirm")
+                or (generator is not None and (generator.busy or generator.reading
+                                               or generator.preview is not None or generator.replace_row.winfo_manager()))
+                or importer.saving or importer.preview is not None
+                or (importer.process is not None and importer.kind == 'parse'))
+
     def open_from_header(self, destination):
         if self.view in ("deck_form", "card_form"):
             self.status.configure(text=tr(self.app, 'Save or cancel the current draft first.'))
@@ -205,18 +215,18 @@ class FlashcardPage(ctk.CTkFrame):
             button.pack(side="left")
             button.configure(state="normal" if deck["due_count"] else "disabled")
 
-    def open_deck(self, deck_id):
+    def open_deck(self, deck_id, *, first_card_id=None):
         self.query.set("")
-        self.show_deck(deck_id)
+        self.show_deck(deck_id, first_card_id=first_card_id)
 
     @safe
-    def show_deck(self, deck_id):
-        self._show_deck(deck_id)
+    def show_deck(self, deck_id, *, first_card_id=None):
+        self._show_deck(deck_id, first_card_id=first_card_id)
 
     def refresh_csv_totals(self):
         self._show_deck(self.deck_id, preserve_import=True)
 
-    def _show_deck(self, deck_id, *, preserve_import=False):
+    def _show_deck(self, deck_id, *, preserve_import=False, first_card_id=None):
         search_draft = self.search.get() if preserve_import and self.view == "deck" else self.query.get()
         deck = self.app.store.deck(deck_id)
         if deck is None:
@@ -230,6 +240,14 @@ class FlashcardPage(ctk.CTkFrame):
         self.clear("deck", preserve_import=preserve_import)
         if deleted_card:
             self.status.configure(text=tr(self.app, 'Deleted. Saved review history was kept.'))
+        if first_card_id is not None:
+            # Keep the linked card visible even if it falls outside the first 100 rows.
+            index = next((index for index, card in enumerate(cards) if card['id'] == first_card_id), None)
+            if index is None:
+                self.status.configure(text=tr(self.app, 'This card no longer exists in this deck.'))
+            else:
+                cards.insert(0, cards.pop(index))
+                self.status.configure(text='')
         self.deck_snapshot = dict(deck)
         if self._generator is not None:
             self._generator.sync_target()

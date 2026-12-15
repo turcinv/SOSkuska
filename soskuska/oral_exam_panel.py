@@ -24,7 +24,7 @@ class OralExamPanel(ctk.CTkFrame):
         self.index = 0
         self.feedback_ready = False
         self.card_draft = None
-        self.card_saved = False
+        self.saved_card = None
         self.finished = False
         self.pending_end = False
         self.grid_columnconfigure(0, weight=1)
@@ -89,6 +89,9 @@ class OralExamPanel(ctk.CTkFrame):
         self.reference.grid(row=8, column=0, sticky='ew', pady=(0, 8))
         self.card_button = app.button(feedback_card, tr(app, 'Save as flashcard'), self.open_card_draft)
         self.card_button.grid(row=9, column=0, sticky='w', pady=(4, 8))
+        self.open_deck_button = app.button(feedback_card, tr(app, 'Open deck'), self.open_saved_deck)
+        self.open_deck_button.grid(row=9, column=0, sticky='w', pady=(4, 8))
+        self.open_deck_button.grid_remove()
         self.card_notice = app.label(feedback_card, '', 13, 'secondary')
         self.card_notice.grid(row=10, column=0, sticky='ew')
         self.next_button = app.button(practice, tr(app, 'Next exam question'), self.next_question, primary=True)
@@ -143,7 +146,9 @@ class OralExamPanel(ctk.CTkFrame):
 
     def show_question(self):
         self.feedback_ready = False
-        self.card_saved = False
+        self.saved_card = None
+        self.open_deck_button.grid_remove()
+        self.card_button.grid()
         self.card_notice.configure(text='')
         self.cancel_end()
         question = self.questions[self.index]
@@ -204,7 +209,7 @@ class OralExamPanel(ctk.CTkFrame):
 
     def open_card_draft(self):
         if (not self.tutor.exam_is_visible() or self.tutor.task is not None
-                or not self.feedback_ready or self.card_saved or self.card_draft):
+                or not self.feedback_ready or self.saved_card is not None or self.card_draft):
             return
         front = self.questions[self.index]['prompt']
         back = self.reference.cget('text')
@@ -216,15 +221,36 @@ class OralExamPanel(ctk.CTkFrame):
         self.controls()
         self.app.scroll.reveal_if_outside(self.card_draft.deck_menu)
 
-    def close_card_draft(self, *, saved=False):
+    def close_card_draft(self, *, saved_card=None):
         draft = self.card_draft
         self.card_draft = None
-        self.card_saved = saved
+        self.saved_card = saved_card
         draft.destroy()
-        if saved:
-            self.card_notice.configure(text=tr(self.app, 'Card saved on this device.'))
+        if saved_card is not None:
+            self.show_saved_card_notice()
+            self.card_button.grid_remove()
+            self.open_deck_button.grid()
         self.controls()
-        self.app.scroll.reveal_if_outside(self.card_button)
+        button = self.open_deck_button if saved_card is not None else self.card_button
+        self.app.scroll.reveal_if_outside(button)
+
+    def show_saved_card_notice(self):
+        _, _, name = self.saved_card
+        self.card_notice.configure(text=tr(self.app, 'Card saved in “{v0}”.', v0=name))
+
+    def open_saved_deck(self):
+        if (self.saved_card is None or not self.tutor.exam_is_visible()
+                or self.app.data_restoring):
+            return
+        page = self.app.flashcard_page
+        if page.has_unfinished_work():
+            self.card_notice.configure(text=tr(
+                self.app, 'Card saved. Finish your current work in Flashcards before opening this deck.'))
+            self.app.scroll.reveal_if_outside(self.card_notice)
+            return
+        deck_id, card_id, _ = self.saved_card
+        self.show_saved_card_notice()
+        self.app.navigate('Flashcards', flashcard_location=(deck_id, card_id))
 
     def next_question(self):
         if (not self.tutor.exam_is_visible() or self.tutor.task is not None or not self.active
@@ -276,6 +302,6 @@ class OralExamPanel(ctk.CTkFrame):
         progressing = self.active and not busy and not self.card_draft
         self.end_button.configure(state='normal' if progressing else 'disabled')
         self.next_button.configure(state='normal' if progressing else 'disabled')
-        can_draft = self.feedback_ready and not busy and not self.card_draft and not self.card_saved
+        can_draft = self.feedback_ready and not busy and not self.card_draft and self.saved_card is None
         self.card_button.configure(state='normal' if can_draft else 'disabled')
         self.update_destination()

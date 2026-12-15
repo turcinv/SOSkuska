@@ -131,6 +131,8 @@
   "CSV record {v0}: {v1}": "Záznam CSV {v0}: {v1}",
   "Cancel": "Zrušit",
   "Card saved on this device.": "Kartička uložena v tomto zařízení.",
+  "Card saved in “{v0}”.": "Kartička byla uložena do balíčku „{v0}“.",
+  "Card saved. Finish your current work in Flashcards before opening this deck.": "Kartička je uložená. Před otevřením tohoto balíčku dokončete rozpracovanou činnost v Kartičkách.",
   "Chart: {v0} → {v1}. Bars compare saved focus time; counts show completed tests and reviews.": "Graf: {v0} → {v1}. Sloupce porovnávají uložený čas; počty ukazují dokončené testy a hodnocení.",
   "Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.": "Chaty se ukládají v místní databázi a zálohách. Odešlou se až po Odeslat; otevření historie se nepřipojuje. AI se může mýlit; důležitá fakta ověřuj.",
   "Checklist saved on this device.": "Seznam úkolů uložen v tomto zařízení.",
