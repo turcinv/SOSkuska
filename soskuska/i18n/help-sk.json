@@ -165,7 +165,7 @@
           "Vyberte model a jazyk odpovedí, napíšte otázku a zvoľte **Odoslať**. **Zastaviť** ukončí odpoveď skôr.",
           "Pomocou **Vysvetliť jednoducho**, **Dať nápovedu** alebo **Precvičiť ma** pripravte rozpísanú otázku. Doplňte tému a zvoľte **Odoslať**."
         ]},
-        {"text": "V rozbore režimu **Ústna skúška** vyberte **Uložiť ako kartičku**. Vyberte balíček, upravte obe strany a zvoľte **Uložiť kartičku**."},
+        {"text": "V rozbore režimu **Ústna skúška** vyberte **Uložiť ako kartičku**. Vyberte balíček, upravte obe strany a zvoľte **Uložiť kartičku**. Po uložení zvoľte **Otvoriť balíček** a uloženú kartičku nájdete v sekcii **Kartičky**."},
         {"heading": "Súkromie a obmedzenia"},
         {"bullets": [
           "**Pripojiť / obnoviť** načíta zoznam modelov a **Odoslať** odošle aktuálny chat.",

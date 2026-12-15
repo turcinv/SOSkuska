@@ -165,23 +165,62 @@ def check(app, fixture):
     with patch.object(app.store, 'create_flashcard', side_effect=sqlite3.OperationalError('busy')):
         draft.save_button.invoke()
     assert 'draft is kept' in draft.status.cget('text') and not app.store.flashcards(deck)
+    for index in range(100):
+        app.store.create_flashcard(deck, f'Existing question {index}', 'Existing answer')
     back = draft.back.get('1.0', 'end-1c')
     draft.save_button.invoke()
     draft.save()  # A second invocation of the closed draft cannot write.
-    saved, = app.store.flashcards(deck)
+    stored = app.store.flashcards(deck)
+    assert len(stored) == 101
+    saved = stored[-1]
     assert saved['front'] == sent['question'] + ' (edited)' and saved['back'] == back
-    assert exam.card_draft is None and 'Card saved' in exam.card_notice.cget('text')
-    assert exam.card_button.cget('state') == 'disabled'
+    assert exam.card_draft is None and 'Queue and stack review' in exam.card_notice.cget('text')
+    assert not exam.card_button.winfo_manager() and exam.open_deck_button.winfo_manager()
+    exam.open_card_draft()
+    assert exam.card_draft is None
+
+    # A direct deck link must not replace an unfinished Flashcards editor.
     app.navigate('Flashcards')
-    app.flashcard_page.open_deck(deck)
-    assert app.flashcard_page.count_summary.cget('text') == '1 matching cards'
-    assert app.flashcard_page.study_button.cget('state') == 'normal'
+    page = app.flashcard_page
+    other_deck = app.store.create_deck(subject, 'Other deck')
+    page.open_deck(other_deck)
+    page.card_form()
+    page.front_entry.insert('1.0', 'Keep this draft')
+    app.navigate('AI Tutor')
+    exam.open_deck_button.invoke()
+    assert app.current_page == 'AI Tutor' and 'Finish your current work' in exam.card_notice.cget('text')
+    app.navigate('Flashcards')
+    assert page.view == 'card_form' and page.front_entry.get('1.0', 'end-1c') == 'Keep this draft'
+    page.show_deck(other_deck)  # Same destination as the card form's Cancel.
+
+    app.store.create_flashcard(other_deck, 'Unrated question', 'Unrated answer')
+    page.start_review(other_deck)
+    current_card = page.current_card['id']
+    app.navigate('AI Tutor')
+    exam.open_deck_button.invoke()
+    assert app.current_page == 'AI Tutor' and page.current_card['id'] == current_card
+    app.navigate('Flashcards')
+    page.open_deck(other_deck)
+    page.query.set('Unrelated search')
+    app.navigate('AI Tutor')
+
+    # A rename still follows the saved ID, and the old search cannot hide the card.
+    app.store.update_deck(deck, 'Renamed review deck')
+    exam.open_deck_button.invoke()
+    assert app.current_page == 'Flashcards' and page.deck_id == deck
+    assert page.deck_snapshot['name'] == 'Renamed review deck'
+    assert '101 matching cards' in page.count_summary.cget('text')
+    first_row = page.body.grid_slaves(row=4, column=0)[0]
+    assert first_row.grid_slaves(row=0, column=0)[0].cget('text') == saved['front']
+    assert page.study_button.cget('state') == 'normal'
     assert len(fixture.requests) == requests_before_card
     app.navigate('AI Tutor')
+    assert exam.index == 0 and exam.feedback_ready and exam.open_deck_button.winfo_manager()
 
     for index in (1, 2):
         exam.next_button.invoke()
         assert exam.index == index and not exam.feedback_ready
+        assert not exam.open_deck_button.winfo_manager() and not exam.card_notice.cget('text')
         assert not exam.answer.get('1.0', 'end-1c')
         exam.answer.insert('1.0', 'It follows arrival order.')
         assessment = 'correct' if index == 1 else 'partial'
@@ -196,7 +235,7 @@ def check(app, fixture):
             draft = exam.card_draft
             assert draft.back.get('1.0', 'end-1c') == exam.reference.cget('text')
             draft.cancel()
-            assert not exam.card_draft and len(app.store.flashcards(deck)) == 1
+            assert not exam.card_draft and len(app.store.flashcards(deck)) == 101
         else:
             assert exam.feedback_sections[1].cget('text') == 'Add LIFO.'
             assert exam.feedback_sections[0].cget('text') == 'FIFO.'

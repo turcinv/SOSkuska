@@ -131,6 +131,8 @@
   "CSV record {v0}: {v1}": "CSV record {v0}: {v1}",
   "Cancel": "Cancel",
   "Card saved on this device.": "Card saved on this device.",
+  "Card saved in “{v0}”.": "Card saved in “{v0}”.",
+  "Card saved. Finish your current work in Flashcards before opening this deck.": "Card saved. Finish your current work in Flashcards before opening this deck.",
   "Chart: {v0} → {v1}. Bars compare saved focus time; counts show completed tests and reviews.": "Chart: {v0} → {v1}. Bars compare saved focus time; counts show completed tests and reviews.",
   "Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.": "Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.",
   "Checklist saved on this device.": "Checklist saved on this device.",

@@ -75,13 +75,13 @@ class OralFlashcardDraft(ctk.CTkFrame):
         try:
             front = safe_text(self.front.get('1.0', 'end-1c'))
             back = safe_text(self.back.get('1.0', 'end-1c'))
-            self.app.store.create_flashcard(deck_id, front, back, expected_deck_name=name)
+            card_id = self.app.store.create_flashcard(deck_id, front, back, expected_deck_name=name)
         except ValueError as exc:
             self.status.configure(text=tr(self.app, str(exc)))
         except sqlite3.Error:
             self.status.configure(text=tr(self.app, 'Could not save the card. Your draft is kept.'))
         else:
-            self.exam.close_card_draft(saved=True)
+            self.exam.close_card_draft(saved_card=(deck_id, card_id, name))
 
     def cancel(self):
         if self.visible():

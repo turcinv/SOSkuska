@@ -131,6 +131,8 @@
   "CSV record {v0}: {v1}": "Запись CSV {v0}: {v1}",
   "Cancel": "Отмена",
   "Card saved on this device.": "Карточка сохранена на этом устройстве.",
+  "Card saved in “{v0}”.": "Карточка сохранена в колоде «{v0}».",
+  "Card saved. Finish your current work in Flashcards before opening this deck.": "Карточка сохранена. Завершите текущую работу в разделе «Карточки», чтобы открыть эту колоду.",
   "Chart: {v0} → {v1}. Bars compare saved focus time; counts show completed tests and reviews.": "График: {v0} → {v1}. Столбцы сравнивают сохранённое время; числа показывают завершённые тесты и повторения.",
   "Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.": "Беседы сохраняются в локальной базе и копиях. Отправка происходит только по кнопке Отправить; история не подключается к сети. AI может ошибаться; проверяйте важные факты.",
   "Checklist saved on this device.": "Список задач сохранён на устройстве.",
