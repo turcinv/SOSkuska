@@ -1,5 +1,6 @@
 """Native AI Tutor checks using a loopback fixture, never a real model/service."""
 import sys
+import sqlite3
 import tempfile
 import time
 import traceback
@@ -95,6 +96,47 @@ def check(path):
         ranges = page.transcript.tag_ranges('assistant_message')
         assert 'svět / мир' in page.transcript.get(ranges[0], ranges[1])
         assert 'Reply in Russian' in fixture.requests[-1][2]['messages'][0]['content']
+        chat_cards = page.chat_cards
+        requests_before = len(fixture.requests)
+        chat_cards.draft_button.invoke()
+        draft = chat_cards.draft
+        assert draft.front.get('1.0', 'end-1c') == 'What is a limit?'
+        assert draft.back.get('1.0', 'end-1c') == page.turns[-1]['answer']
+        assert draft.save_button.cget('state') == 'disabled'
+        assert 'Create a deck' in draft.status.cget('text')
+        assert page.send_button.cget('state') == 'disabled'
+        page.new_chat()
+        assert not page.pending_clear and chat_cards.draft is draft
+        draft.front.insert('end', ' (edited)')
+        app.navigate('Flashcards')
+        subject = app.store.create_subject('Mathematics')
+        deck = app.store.create_deck(subject, 'Limits')
+        draft.refresh()  # A hidden draft cannot read or change its selection.
+        assert not draft.decks
+        app.navigate('AI Tutor')
+        draft.refresh()
+        draft.deck_menu.selected('Limits')
+        original_answer = draft.back.get('1.0', 'end-1c')
+        draft.back.insert('end', 'x' * 4000)
+        draft.save_button.invoke()
+        assert '4,000 characters' in draft.status.cget('text') and not app.store.flashcards(deck)
+        assert draft.back.get('1.0', 'end-1c') == original_answer + 'x' * 4000
+        draft.back.delete('1.0', 'end')
+        draft.back.insert('1.0', original_answer)
+        with patch.object(app.store, 'create_flashcard', side_effect=sqlite3.OperationalError('busy')):
+            draft.save_button.invoke()
+        assert chat_cards.draft is draft and not app.store.flashcards(deck)
+        draft.save_button.invoke()
+        draft.save()
+        saved, = app.store.flashcards(deck)
+        assert saved['front'] == 'What is a limit? (edited)'
+        assert saved['back'] == page.turns[-1]['answer']
+        assert 'Limits' in chat_cards.notice.cget('text')
+        chat_cards.deck_button.invoke()
+        assert app.current_page == 'Flashcards' and app.flashcard_page.deck_id == deck
+        app.navigate('AI Tutor')
+        assert page.turns[-1]['status'] == 'completed' and chat_cards.deck_button.winfo_manager()
+        assert len(fixture.requests) == requests_before
         page.new_chat()
         assert page.pending_clear
         app.navigate('Dashboard')

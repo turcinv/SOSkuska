@@ -652,6 +652,15 @@ class Dashboard(ctk.CTk):
         self.focus_alert.configure(text='!' if self.collapsed else tr(self,'Focus needs saving'))
         self.after_idle(self.reflow)
 
+    def open_saved_flashcard(self, saved_card, notice):
+        if self.flashcard_page.has_unfinished_work():
+            notice.configure(text=tr(self, 'Card saved. Finish your current work in Flashcards before opening this deck.'))
+            self.scroll.reveal_if_outside(notice)
+            return
+        deck_id, card_id, name = saved_card
+        notice.configure(text=tr(self, 'Card saved in “{v0}”.', v0=name))
+        self.navigate('Flashcards', flashcard_location=(deck_id, card_id))
+
     def navigate(self, name, *, flashcard_location=None):
         if self.question_bank.importer.saving or self.flashcard_page.importer.saving:
             (self.flashcard_page.importer if self.flashcard_page.importer.saving else self.question_bank.importer).status.configure(text=tr(self, 'Wait for the CSV import to finish before navigating.'))

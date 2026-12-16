@@ -143,6 +143,7 @@ def run_check(path,endpoint_url,reopen=False):
         set_entry('ollama_model','missing-model')
         page.save_button.invoke()
         assert app.store.preferences()['ollama_model']=='missing-model'
+        assert tutor.chat_cards is None  # The in-memory reply has no saved turn to export.
         assert tutor.model.get()==''
         app.navigate('AI Tutor')
         tutor.connect_button.invoke()

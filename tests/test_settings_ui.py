@@ -49,6 +49,7 @@ class SettingsUiTests(unittest.TestCase):
         page.models = []
         page.turns = []
         page.task = None
+        page.chat_cards = None
         page.controls = Mock()
         return page
 

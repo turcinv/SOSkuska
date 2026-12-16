@@ -6,7 +6,7 @@ import customtkinter as ctk
 
 from localization import tr
 from oral_exam import ASSESSMENTS, EXAM_LENGTH, FIELDS, reference_answer
-from oral_flashcard import OralFlashcardDraft
+from flashcard_draft import FlashcardDraft
 from panel_layout import wrap_labels
 from tutor_visuals import HERO, HERO_BORDER
 import ui_kit
@@ -215,7 +215,11 @@ class OralExamPanel(ctk.CTkFrame):
         back = self.reference.cget('text')
         if self.review_tip:
             back += '\n\n' + tr(self.app, 'What to review') + '\n' + self.review_tip
-        self.card_draft = OralFlashcardDraft(self, front, back)
+        self.card_draft = FlashcardDraft(
+            self.practice, self.app, front, back,
+            is_active=lambda draft: self.card_draft is draft and self.tutor.exam_is_visible(),
+            on_close=self.close_card_draft,
+        )
         self.card_draft.grid(row=10, column=0, sticky='ew', padx=16, pady=(8, 0))
         self.card_draft.refresh()
         self.controls()
@@ -242,15 +246,7 @@ class OralExamPanel(ctk.CTkFrame):
         if (self.saved_card is None or not self.tutor.exam_is_visible()
                 or self.app.data_restoring):
             return
-        page = self.app.flashcard_page
-        if page.has_unfinished_work():
-            self.card_notice.configure(text=tr(
-                self.app, 'Card saved. Finish your current work in Flashcards before opening this deck.'))
-            self.app.scroll.reveal_if_outside(self.card_notice)
-            return
-        deck_id, card_id, _ = self.saved_card
-        self.show_saved_card_notice()
-        self.app.navigate('Flashcards', flashcard_location=(deck_id, card_id))
+        self.app.open_saved_flashcard(self.saved_card, self.card_notice)
 
     def next_question(self):
         if (not self.tutor.exam_is_visible() or self.tutor.task is not None or not self.active

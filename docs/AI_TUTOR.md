@@ -35,6 +35,10 @@ API references: [models](https://docs.ollama.com/api/tags) · [chat](https://doc
 AI Tutor now saves conversations locally, including the original server/model and reply status. Open saved history without networking, reconnect explicitly to continue, or delete a selected conversation after confirmation. Released in v0.12.0 with schema 7, which migrates existing study data transactionally. [Saved AI Tutor conversations](TUTOR_HISTORY.md).
 
 
+## Flashcards from chat
+
+Select a completed chat reply under **Reply for flashcard**, then choose **Save as flashcard**. Edit both sides, choose a deck and save. This also works offline from saved conversations.
+
 ## Question explanations · v0.25.0
 
 Completed Practice results, including reopened history, offer **Explain this question**. Open the local preview, then choose **Prepare in Tutor**. It uses the saved question snapshot (all four choices, selected answer or Unanswered, stored answer key and explanation), even after the original question/subject is deleted. Nothing connects or sends during preview/preparation. In Tutor, review the server, model and answer language, explicitly Connect if needed, then Send. The draft is editable and uses ordinary local chat history, Stop and save-retry paths.

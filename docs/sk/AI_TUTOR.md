@@ -36,6 +36,10 @@ API: [models](https://docs.ollama.com/api/tags) · [chat](https://docs.ollama.co
 AI Tutor teraz ukladá konverzácie lokálne vrátane pôvodného servera/modelu a stavu odpovede. Históriu možno otvoriť bez siete, výslovne sa pripojiť na pokračovanie alebo vybranú konverzáciu po potvrdení zmazať. Vydané vo v0.12.0 so schémou 7, ktorá transakčne migruje pôvodné študijné údaje. [Uložené konverzácie AI Tutor](TUTOR_HISTORY.md).
 
 
+## Kartičky z chatu
+
+V ponuke **Odpoveď pre kartičku** vyberte dokončenú odpoveď z chatu a zvoľte **Uložiť ako kartičku**. Upravte obe strany, vyberte balíček a kartičku uložte. Funguje to aj offline z uloženej konverzácie.
+
 ## Vysvetlenia otázok · v0.25.0
 
 Dokončené výsledky Practice vrátane histórie ponúkajú **Vysvetliť túto otázku**. Otvorte miestny náhľad a zvoľte **Pripraviť v Tutorovi**. Použije sa uložená snímka otázky, štyri možnosti, vaša odpoveď alebo Unanswered, uložený kľúč a vysvetlenie, aj po odstránení pôvodného obsahu. Náhľad ani príprava nič nepripájajú ani neposielajú. V Tutorovi skontrolujte server, model a jazyk, podľa potreby výslovne použite Connect a potom Send. Upraviteľný návrh využíva bežnú miestnu históriu, Stop a opakovanie uloženia.

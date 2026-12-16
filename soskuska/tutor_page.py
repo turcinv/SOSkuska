@@ -4,6 +4,7 @@ import queue
 import sqlite3
 
 import customtkinter as ctk
+from chat_flashcards import ChatFlashcards
 from ollama_client import OllamaError, endpoint_url
 from oral_exam import FEEDBACK_FORMAT, exam_messages, parse_feedback
 from oral_exam_panel import OralExamPanel
@@ -31,6 +32,7 @@ class TutorPage(ctk.CTkFrame):
         self.app = app
         self.turns = []
         self.task = None
+        self.chat_cards = None
         self.oral_exam = None
         self.oral_active = False
         self.exam_chunks = []
@@ -134,12 +136,12 @@ class TutorPage(ctk.CTkFrame):
         )
         style_transcript(self.transcript)
         self.transcript.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,12))
-        app.label(conversation,tr(app,'Your question (up to 4,000 characters)'),12,'secondary').grid(row=2,column=0,sticky='ew',padx=18)
+        app.label(conversation,tr(app,'Your question (up to 4,000 characters)'),12,'secondary').grid(row=3,column=0,sticky='ew',padx=18)
         self.prompt=ui_kit.textbox(app,conversation,100)
         self.prompt.configure(border_color=C['outline'])
-        self.prompt.grid(row=4,column=0,sticky='ew',padx=18,pady=(4,12))
+        self.prompt.grid(row=5,column=0,sticky='ew',padx=18,pady=(4,12))
         shortcuts = app.frame(conversation)
-        shortcuts.grid(row=3, column=0, sticky='ew', padx=18, pady=(4, 2))
+        shortcuts.grid(row=4, column=0, sticky='ew', padx=18, pady=(4, 2))
         self.quick_buttons = []
         for column, (label, template) in enumerate(QUICK_ACTIONS):
             button = app.button(shortcuts, tr(app, label), lambda text=template: self.quick_draft(text))
@@ -148,18 +150,18 @@ class TutorPage(ctk.CTkFrame):
             button.grid(row=0, column=column, sticky='w', padx=(0, 8))
             self.quick_buttons.append(button)
         actions=app.frame(conversation)
-        actions.grid(row=5,column=0,sticky='ew',padx=18,pady=(0,12))
+        actions.grid(row=6,column=0,sticky='ew',padx=18,pady=(0,12))
         self.send_button=app.button(actions,tr(app,'Send'),self.send,primary=True,width=95);self.send_button.pack(side='left',padx=(0,8))
         self.stop_button=app.button(actions,tr(app,'Stop'),self.stop,width=85);self.stop_button.pack(side='left',padx=(0,8))
         self.clear_button=app.button(actions,tr(app,'New chat'),self.new_chat,width=120);self.clear_button.pack(side='left')
         self.recovery=app.frame(conversation)
-        self.recovery.grid(row=6,column=0,sticky='ew',padx=18,pady=(0,16))
+        self.recovery.grid(row=7,column=0,sticky='ew',padx=18,pady=(0,16))
         self.retry_button=app.button(self.recovery,tr(app,'Retry save reply'),self.retry_save,width=145)
         self.discard_button=app.button(self.recovery,tr(app,'Discard unsaved'),self.discard_unsaved,width=155)
         self.recover_button=app.button(self.recovery,tr(app,'Mark interrupted'),self.recover_pending,width=155)
         self.recovery.bind('<Configure>',self.layout_recovery,add='+')
         self.feedback=app.label(conversation,self.status.cget("text"),12,"secondary")
-        self.feedback.grid(row=7,column=0,sticky="ew",padx=18,pady=(0,16))
+        self.feedback.grid(row=8,column=0,sticky="ew",padx=18,pady=(0,16))
         wrap_labels(conversation,app)
         self.bind('<Configure>', self.resize, add='+')
         self.endpoint_trace = self.endpoint_text.trace_add('write', self.update_exam_destination)
@@ -263,6 +265,7 @@ class TutorPage(ctk.CTkFrame):
 
     def can_prepare_question(self):
         return (not self.closed and self.task is None and not self.unsaved_reply
+                and not self.chat_card_editing
                 and not any((self.pending_clear, self.pending_discard, self.pending_delete, self.pending_recover))
                 and self.conversation_id is None and not self.turns
                 and not self.prompt.get('1.0', 'end-1c'))
@@ -288,7 +291,7 @@ class TutorPage(ctk.CTkFrame):
         self.pending_clear = False  # Navigation preserves chat; cancels clear confirmation.
         self.clear_button.configure(text=tr(self.app, 'New chat'))
         self.cancel_delete()
-        self.pending_recover=False;self.recover_button.configure(text=tr(self.app, 'Mark interrupted'))
+        self.cancel_recovery()
         self.refresh_history()
         if self.oral_active:
             self.oral_exam.cancel_end()
@@ -320,6 +323,7 @@ class TutorPage(ctk.CTkFrame):
 
     def controls(self):
         busy = self.task is not None
+        chat_locked = busy or self.unsaved_reply or self.chat_card_editing
         self.exam_toggle.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
         if self.oral_active:
             self.oral_exam.controls()
@@ -332,20 +336,31 @@ class TutorPage(ctk.CTkFrame):
         self.connect_button.configure(state='disabled' if busy else 'normal')
         self.model_menu.configure(state='normal' if self.models and not busy else 'disabled')
         self.language_menu.configure(state='disabled' if busy else 'normal')
-        self.send_button.configure(state='normal' if self.models and not busy else 'disabled')
+        self.send_button.configure(state='normal' if self.models and not chat_locked else 'disabled')
         self.stop_button.configure(state='normal' if busy else 'disabled')
-        self.clear_button.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
-        for button in (self.open_button,self.history_refresh_button,self.delete_button,self.history_menu):
+        self.clear_button.configure(state='disabled' if chat_locked else 'normal')
+        for button in (self.open_button, self.delete_button):
+            button.configure(state='disabled' if chat_locked else 'normal')
+        for button in (self.history_refresh_button, self.history_menu):
             button.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
         self.history_previous.configure(state='normal' if self.history_offset and not busy and not self.unsaved_reply else 'disabled')
         self.history_next.configure(state='normal' if self.history_has_next and not busy and not self.unsaved_reply else 'disabled')
         self.retry_button.configure(state='normal' if self.unsaved_reply and not busy else 'disabled')
         self.discard_button.configure(state='normal' if self.unsaved_reply and not busy else 'disabled')
-        self.recover_button.configure(state='normal' if self.turns and self.turns[-1]['status']=='pending' and not busy and not self.unsaved_reply else 'disabled')
-        if self.unsaved_reply:self.send_button.configure(state='disabled')
+        self.recover_button.configure(state='normal' if self.turns and self.turns[-1]['status']=='pending' and not chat_locked else 'disabled')
         for button in self.quick_buttons:
             button.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
         self.prompt.configure(state='disabled' if busy else 'normal')
+        if (self.chat_cards is None and self.conversation_id is not None and not self.unsaved_reply
+                and any(turn['status'] == 'completed' for turn in self.turns)):
+            self.chat_cards = ChatFlashcards(self)
+            self.chat_cards.grid(row=2, column=0, sticky='ew', padx=18, pady=(0, 12))
+        if self.chat_cards is not None:
+            self.chat_cards.sync()
+
+    @property
+    def chat_card_editing(self):
+        return self.chat_cards is not None and self.chat_cards.draft is not None
 
     def append(self, *sections):
         self.transcript.configure(state='normal')
@@ -405,7 +420,7 @@ class TutorPage(ctk.CTkFrame):
         self.controls()
 
     def send(self):
-        if self.task is not None or self.unsaved_reply:
+        if self.task is not None or self.unsaved_reply or self.chat_card_editing:
             return
         self.pending_clear = False
         self.clear_button.configure(text=tr(self.app, 'New chat'))
@@ -508,7 +523,7 @@ class TutorPage(ctk.CTkFrame):
                 self.connect_stop.configure(state='disabled')
 
     def new_chat(self):
-        if self.task is not None or self.unsaved_reply:
+        if self.task is not None or self.unsaved_reply or self.chat_card_editing:
             return
         if (self.turns or self.prompt.get('1.0','end-1c').strip()) and not self.pending_clear:
             self.pending_clear = True
@@ -614,8 +629,12 @@ class TutorPage(ctk.CTkFrame):
     def cancel_delete(self):
         self.pending_delete=None;self.delete_button.configure(text=tr(self.app, 'Delete'))
 
+    def cancel_recovery(self):
+        self.pending_recover = False
+        self.recover_button.configure(text=tr(self.app, 'Mark interrupted'))
+
     def open_history(self):
-        if self.task is not None or self.unsaved_reply:return
+        if self.task is not None or self.unsaved_reply or self.chat_card_editing:return
         selected=self.history_rows.get(self.history_choice.get())
         if selected is None:return
         if self.prompt.get('1.0','end-1c').strip() and self.conversation_id!=selected['id']:
@@ -625,8 +644,8 @@ class TutorPage(ctk.CTkFrame):
             self.set_status(tr(self.app,tr(self.app, str(exc)) if isinstance(exc, ValueError) else tr(self.app, 'Could not open history. Retry Open; current chat is kept.')));return
         self.conversation_id=saved['id'];self.conversation_revision=saved['revision']
         self.conversation_endpoint=saved['endpoint'];self.conversation_model=saved['model']
-        self.turns=saved['turns'];self.cancel_delete();self.pending_clear=False;self.pending_recover=False
-        self.clear_button.configure(text=tr(self.app, 'New chat'));self.recover_button.configure(text=tr(self.app, 'Mark interrupted'))
+        self.turns=saved['turns'];self.cancel_delete();self.pending_clear=False
+        self.clear_button.configure(text=tr(self.app, 'New chat'));self.cancel_recovery()
         self.endpoint.delete(0,'end');self.endpoint.insert(0,saved['endpoint'])
         self.connected_endpoint=None;self.models=[];self.preferred_model=saved['model'];self.model_menu.configure(values=[],empty_text=None);self.model.set(saved['model'])
         self.app.ai_status.configure(text=tr(self.app, '○  AI not connected'))
@@ -642,7 +661,7 @@ class TutorPage(ctk.CTkFrame):
         self.controls()
 
     def delete_history(self):
-        if self.task is not None or self.unsaved_reply:return
+        if self.task is not None or self.unsaved_reply or self.chat_card_editing:return
         selected=self.history_rows.get(self.history_choice.get())
         if selected is None:return
         identity=(selected['id'],selected['revision'])
@@ -700,7 +719,9 @@ class TutorPage(ctk.CTkFrame):
         self.set_status(tr(self.app, 'Unsaved reply discarded. Your question draft and saved history are kept.'))
 
     def recover_pending(self):
-        if self.task is not None or self.unsaved_reply or not self.turns or self.turns[-1]['status']!='pending':return
+        if (self.task is not None or self.unsaved_reply or self.chat_card_editing
+                or not self.turns or self.turns[-1]['status'] != 'pending'):
+            return
         self.cancel_delete()
         if not self.pending_recover:
             self.pending_recover=True;self.recover_button.configure(text=tr(self.app, 'Confirm interruption'))
@@ -708,7 +729,8 @@ class TutorPage(ctk.CTkFrame):
         self.turns[-1]['status']='interrupted';self.unsaved_reply=True
         if self.persist_reply():
             self.set_status(tr(self.app, 'Marked interrupted. Connect to continue; incomplete turns are excluded from context.'))
-        self.pending_recover=False;self.recover_button.configure(text=tr(self.app, 'Mark interrupted'));self.controls()
+        self.cancel_recovery()
+        self.controls()
 
     def prepare_close(self):
         if self.task is not None and self.task.kind=='chat':
