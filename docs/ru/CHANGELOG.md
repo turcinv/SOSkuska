@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](CHANGELOG.md)
 
-## Не выпущено
+## 0.35.0 — 2026-12-17
 
 - Запускайте подготовку теста по теме прямо с карты знаний.
 
