@@ -109,7 +109,8 @@ class TutorPage(ctk.CTkFrame):
         history_actions=app.frame(history)
         history_actions.grid(row=2,column=0,sticky='w',padx=18,pady=(8,12))
         self.open_button=app.button(history_actions,tr(app,'Open'),self.open_history,width=70);self.open_button.pack(side='left',padx=(0,8))
-        self.history_refresh_button=app.button(history_actions,tr(app,'Refresh'),self.refresh_history,width=85);self.history_refresh_button.pack(side='left',padx=(0,8))
+        self.history_refresh_button = app.button(history_actions, tr(app, 'Refresh'), self.refresh_history_from_button, width=85)
+        self.history_refresh_button.pack(side='left', padx=(0, 8))
         self.delete_button=app.button(history_actions,tr(app,'Delete'),self.delete_history,width=85);self.delete_button.pack(side='left')
         pages=app.frame(history)
         pages.grid(row=3,column=0,sticky='w',padx=18,pady=(0,16))
@@ -605,22 +606,32 @@ class TutorPage(ctk.CTkFrame):
                 self.poll_job = self.after(50, self.poll)
 
     def refresh_history(self, offset=None):
-        if self.task is not None or self.unsaved_reply:return
+        if self.task is not None or self.unsaved_reply:
+            return False
         candidate=self.history_offset if offset is None else offset
         try:
             rows=self.app.store.tutor_conversations(candidate)
             if not rows and candidate:
                 candidate=0;rows=self.app.store.tutor_conversations(candidate)
         except sqlite3.Error:
-            self.set_status(tr(self.app, 'Could not read history. Retry Refresh; your current chat is kept.'));return
+            self.set_status(tr(self.app, 'Could not read history. Retry Refresh; your current chat is kept.'))
+            return False
         self.history_offset=candidate
         self.history_has_next=len(rows)>20
         self.history_rows={f'{r["id"]} · {r["title"][:40]}':r for r in rows[:20]}
+        self.update_history_choices()
+        self.cancel_delete();self.controls()
+        return True
+
+    def refresh_history_from_button(self):
+        if self.refresh_history():
+            self.set_status(tr(self.app, 'History refreshed.'))
+
+    def update_history_choices(self):
         values=list(self.history_rows) or ['No saved conversations']
         previous=self.history_choice.get()
         self.history_menu.configure(values=list(self.history_rows))
         self.history_choice.set(previous if previous in values else values[0])
-        self.cancel_delete();self.controls()
 
     def history_page(self, direction):
         if self.task is not None or self.unsaved_reply:return
@@ -662,7 +673,8 @@ class TutorPage(ctk.CTkFrame):
 
     def delete_history(self):
         if self.task is not None or self.unsaved_reply or self.chat_card_editing:return
-        selected=self.history_rows.get(self.history_choice.get())
+        choice = self.history_choice.get()
+        selected=self.history_rows.get(choice)
         if selected is None:return
         identity=(selected['id'],selected['revision'])
         if self.pending_delete!=identity:
@@ -671,13 +683,21 @@ class TutorPage(ctk.CTkFrame):
         try:self.app.store.delete_tutor_conversation(identity[0],expected_revision=identity[1])
         except (ValueError,sqlite3.Error) as exc:
             self.cancel_delete();self.set_status(tr(self.app,tr(self.app, str(exc)) if isinstance(exc, ValueError) else tr(self.app, 'Could not delete history. Nothing was removed; retry.')));return
+        # Consume the committed deletion before the fallible history refresh.
+        del self.history_rows[choice]
+        self.update_history_choices()
+        self.cancel_delete()
         if self.conversation_id==identity[0]:
             # Current chat is already saved; detach it without losing a prompt draft.
             self.turns=[];self.conversation_id=None;self.conversation_revision=0;self.conversation_endpoint=None;self.conversation_model=None
             self.transcript.configure(state='normal');self.transcript.delete('1.0','end');self.transcript.configure(state='disabled')
             self.owner.configure(text=tr(self.app, 'New chat — saved locally when you Send.'))
             self.set_mochi('waiting')
-        self.refresh_history();self.set_status(tr(self.app, 'Conversation deleted. Other chats and any prompt draft are kept.'))
+        self.controls()
+        if self.refresh_history():
+            self.set_status(tr(self.app, 'Conversation deleted. Other chats and any prompt draft are kept.'))
+        else:
+            self.set_status(tr(self.app, 'Conversation deleted. Retry Refresh to update the history list.'))
 
     def persist_reply(self):
         if not self.unsaved_reply:return True

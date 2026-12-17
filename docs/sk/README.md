@@ -23,7 +23,7 @@ Lokálny desktopový študijný asistent v Pythone a CustomTkinteri. Implementov
 
 ## Klonovanie a prvá inštalácia
 
-Repozitár je súkromný; potrebuješ Git a účet s prístupom. V termináli prejdi do priečinka, kam chceš projekt uložiť:
+Na klonovanie zdrojového kódu použi Git. V termináli prejdi do priečinka, kam chceš projekt uložiť:
 
 ```sh
 git clone https://github.com/turcinv/SOSkuska.git
@@ -50,7 +50,7 @@ soskuska-local/    Starší samostatný HTML návrh; vizuálna referencia
 docs/             Česká dokumentácia; sk/ slovenská, ru/ ruská
 ```
 
-Primárne cieľové platformy sú Windows/Linux; macOS je aj súčasné vývojové prostredie. Natívne kontroly prešli na macOS; CI overuje jednotkové testy na troch systémoch a GUI na Linuxe. Ručné overenie Windows/Linux a fyzických gest zatiaľ chýba. Inštalátor zatiaľ nie je vytvorený. Samostatný repozitár: [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska). Repozitár je súkromný; prístup vyžaduje oprávnenie.
+Primárne cieľové platformy sú Windows/Linux; macOS je aj súčasné vývojové prostredie. Natívne kontroly prešli na macOS; CI overuje jednotkové testy na troch systémoch a GUI na Linuxe. Ručné overenie Windows/Linux a fyzických gest zatiaľ chýba. Inštalátor zatiaľ nie je vytvorený. Samostatný repozitár: [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska).
 
 [Česká verzia](../../README.md) · [Русская версия](../ru/README.md)
 

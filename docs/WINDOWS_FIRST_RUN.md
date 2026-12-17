@@ -51,7 +51,7 @@ A small Tk demonstration window should open. Close it and return to PowerShell. 
 
 ## 4. Obtain and extract the project
 
-Sign into an account with access to the private [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska) repository and choose **Code → Download ZIP**. Without access, ask the author for a **SOSkuska-source.zip** archive. Git is optional. GitHub's ZIP usually contains `SOSkuska-main`; rename the extracted project folder to `SOSkuska`.
+Open [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska), choose **Code → Download ZIP** and extract the archive. Git is optional. GitHub’s ZIP usually contains `SOSkuska-main`; rename the extracted project folder to `SOSkuska`.
 
 1. Right-click the ZIP and choose **Extract All**.
 2. Locate the folder directly containing `README.md`, `docs` and the `soskuska` source subfolder.

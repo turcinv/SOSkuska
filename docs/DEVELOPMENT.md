@@ -136,7 +136,7 @@ If no fresh `SOSkuska` database exists but legacy `ExamPrep/dashboard.sqlite3` d
 
 `app.py` owns Dashboard/timer/navigation; `storage.py` owns SQL and migrations; `scrolling.py` owns scrolling compatibility. Other screens have their own modules. HTML under `soskuska-local/` is only a visual reference. See [planned architecture](PLANNED_ARCHITECTURE.md) for gradual restructuring, [Flashcards](FLASHCARDS.md), [Statistics](STATISTICS.md) and [AI Tutor](AI_TUTOR.md) for feature rules.
 
-Keep environments, SQLite files, caches and local tool configuration out of Git. The repository [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska) remains private.
+Keep environments, SQLite files, caches and local tool configuration out of Git.
 
 ## Backup and restore
 

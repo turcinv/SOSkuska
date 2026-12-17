@@ -216,7 +216,8 @@ class FlashcardPage(ctk.CTkFrame):
             button.configure(state="normal" if deck["due_count"] else "disabled")
 
     def open_deck(self, deck_id, *, first_card_id=None):
-        self.query.set("")
+        if first_card_id is None:
+            self.query.set("")
         self.show_deck(deck_id, first_card_id=first_card_id)
 
     @safe
@@ -227,13 +228,16 @@ class FlashcardPage(ctk.CTkFrame):
         self._show_deck(self.deck_id, preserve_import=True)
 
     def _show_deck(self, deck_id, *, preserve_import=False, first_card_id=None):
-        search_draft = self.search.get() if preserve_import and self.view == "deck" else self.query.get()
+        query = self.query.get()
+        search_draft = query
+        if (preserve_import or first_card_id is not None) and self.view == "deck":
+            search_draft = self.search.get()
         deck = self.app.store.deck(deck_id)
         if deck is None:
             if not preserve_import:
                 self.show_decks()
             raise ValueError("This deck no longer exists.")
-        cards = self.app.store.flashcards(deck_id, self.query.get())
+        cards = self.app.store.flashcards(deck_id, "" if first_card_id is not None else query)
         due = deck["due_count"]  # Uncapped, like the deck list; review batches stay at 100.
         deleted_card = self.view == "card_deleted"
         self.deck_id = deck_id
@@ -241,6 +245,10 @@ class FlashcardPage(ctk.CTkFrame):
         if deleted_card:
             self.status.configure(text=tr(self.app, 'Deleted. Saved review history was kept.'))
         if first_card_id is not None:
+            # Reveal the card without applying the old filter or losing unsubmitted search text.
+            self.query.set("")
+            if search_draft == query:
+                search_draft = ""
             # Keep the linked card visible even if it falls outside the first 100 rows.
             index = next((index for index, card in enumerate(cards) if card['id'] == first_card_id), None)
             if index is None:

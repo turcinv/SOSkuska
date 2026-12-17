@@ -28,4 +28,11 @@ Record: Windows edition/build, CPU architecture, display resolution/scaling, art
 - [ ] Load text from PDF: a text PDF from a folder with diacritics fills the notes; a scanned PDF and a password-protected PDF are refused with a clear message; Stop cancels; nothing is sent before Generate.
 - [ ] With a real local model (optional): drafts marked ⚠ start unticked; Tutor answers are short, hints come one step at a time and Quiz me asks one question and waits. Record the model and hardware.
 
+**v0.35.0 additions**:
+
+- [ ] In **Focus Room**, start, pause and resume the timer. Verify that a saved full session starts a five-minute break, that **Skip break** ends it, and that Statistics counts only the study time.
+- [ ] With a real Ollama model, start an **Oral exam**, confirm the server and model shown, request feedback, compare with the answer key and save an editable flashcard. Open its deck and check the card.
+- [ ] In a Flashcards deck, type a search without applying it. Reopen a completed chat while offline and save a reply as a flashcard. Open its deck and verify that the unsubmitted search text is still present.
+- [ ] Complete a practice test and open the knowledge map in Statistics. Check correct, wrong and unanswered counts, open a result with mistakes, and use **Practise this topic** to open setup with that topic selected.
+
 Use [portable setup](WINDOWS_PORTABLE.md) for running/building, or [source first run](https://github.com/turcinv/SOSkuska/blob/main/docs/WINDOWS_FIRST_RUN.md) if testing the Python development route. The hosted CI report checks startup/helpers; it does not mark this manual list complete.

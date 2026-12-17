@@ -28,4 +28,11 @@ Zaznamenej edici/build Windows, architekturu CPU, rozlišení/měřítko, commit
 - [ ] Načíst text z PDF: textové PDF ze složky s diakritikou vyplní poznámky; naskenované PDF a PDF chráněné heslem se odmítnou se srozumitelnou zprávou; Zastavit čtení zruší; před Generovat se nic neodešle.
 - [ ] S reálným lokálním modelem (volitelné): návrhy označené ⚠ začínají nezaškrtnuté; odpovědi Tutora jsou krátké, nápovědy po jednom kroku a Procvičit mě položí jednu otázku a počká. Zapsat model a hardware.
 
+**Doplňky ve v0.35.0**:
+
+- [ ] V **Místnosti pro soustředění** spusťte, pozastavte a obnovte časovač. Ověřte, že se po uložení celé relace spustí pětiminutová přestávka, že ji **Přeskočit přestávku** ukončí a že statistiky započítají jen čas studia.
+- [ ] Se skutečným modelem Ollama spusťte **Ústní zkoušku**, zkontrolujte zobrazený server a model, vyžádejte si rozbor, porovnejte ho se správnou odpovědí a uložte upravitelnou kartičku. Otevřete balíček a kartičku zkontrolujte.
+- [ ] V otevřeném balíčku kartiček napište text hledání a nespouštějte hledání. Otevřete dokončený chat offline a uložte odpověď jako kartičku. Otevřete její balíček a ověřte, že rozepsaný text hledání zůstal zachovaný.
+- [ ] Dokončete cvičný test a otevřete mapu znalostí ve Statistikách. Zkontrolujte správné, chybné a nezodpovězené otázky, otevřete výsledek s chybami a pomocí **Procvičit toto téma** otevřete nastavení testu s vybraným tématem.
+
 Použij [přenosnou verzi](WINDOWS_PORTABLE.md) nebo [spuštění ze zdrojů](https://github.com/turcinv/SOSkuska/blob/main/docs/cs/WINDOWS_FIRST_RUN.md). Hostované CI ověřuje start/pomocníky; neoznačuje tento ruční seznam za dokončený.

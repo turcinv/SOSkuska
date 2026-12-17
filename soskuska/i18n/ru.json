@@ -198,6 +198,8 @@
   "Connection closed while sending": "Соединение закрыто во время отправки",
   "Connection stopped.": "Подключение остановлено.",
   "Conversation deleted. Other chats and any prompt draft are kept.": "Беседа удалена. Другие чаты и черновик вопроса сохранены.",
+  "Conversation deleted. Retry Refresh to update the history list.": "Беседа удалена. Нажмите «Обновить», чтобы обновить список истории.",
+  "History refreshed.": "История обновлена.",
   "Copy the unsaved reply first. Click Confirm discard to clear it; saved history (possibly unfinished) is kept.": "Сначала скопируйте несохранённый ответ. Подтвердите сброс; сохранённая история, включая незавершённый вопрос, останется.",
   "Correct": "Верно",
   "Correct answer": "Правильный ответ",

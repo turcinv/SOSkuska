@@ -22,7 +22,7 @@ V AI Tutor připoj vlastní Ollama server přes Connect / refresh, vyber model a
 
 ## Soukromí a limity
 
-Síťový požadavek začíná pouze po Connect nebo Send; spuštění aplikace ani navigace nic neodesílá. Na zvolený server jde otázka a omezený kontext tohoto chatu, bez automatických příloh. Výslovně připravený koncept z dokončené otázky obsahuje vybraný snímek a odešle se po Send. Režim nápovědy zahrnuje pouze otázku a možnosti; ostatní režimy také vaši odpověď, uložený klíč a vysvětlení. Ostatní záznamy SQLite, předměty, výsledky a soubory se nepřikládají. Výchozí server je místní; při změně adresy rozhoduje zvolený server/model o zpracování dat. Před připojením k jinému serveru je potřeba New chat. Automatický přechod na cloud neexistuje.
+AI studovna kontaktuje Ollamu po výběru **Připojit**, **Odeslat** nebo **Získat rozbor**. Spuštění aplikace ani navigace nic neodesílá. Na zvolený server jde otázka a omezený kontext tohoto chatu, bez automatických příloh. Výslovně připravený koncept z dokončené otázky obsahuje vybraný snímek a odešle se po Send. Režim nápovědy zahrnuje pouze otázku a možnosti; ostatní režimy také vaši odpověď, uložený klíč a vysvětlení. Ostatní záznamy SQLite, předměty, výsledky a soubory se nepřikládají. Výchozí server je místní; při změně adresy rozhoduje zvolený server/model o zpracování dat. Před připojením k jinému serveru je potřeba New chat. Automatický přechod na cloud neexistuje.
 
 Konverzace se ukládají do místní databáze. Volby spojení lze uložit zvlášť přes [Settings](SETTINGS.md). Limit je 12 dotazů na chat, otázka 4 000 znaků, odpověď 16 000 znaků. Kontext zahrnuje nejvýše šest posledních úplných dvojic, celkem 24 000 znaků; starší obsah model nemusí znát. Text je prostý, bez vykreslování Markdown/LaTeX či připojených materiálů. Nejde o ověřené správné odpovědi ani automatické hodnocení učiva.
 
@@ -35,6 +35,10 @@ API: [models](https://docs.ollama.com/api/tags) · [chat](https://docs.ollama.co
 
 AI Tutor nyní ukládá konverzace lokálně včetně původního serveru/modelu a stavu odpovědi. Historii lze otevřít bez sítě, výslovně se připojit pro pokračování nebo vybranou konverzaci po potvrzení smazat. Vydáno ve v0.12.0 se schématem 7, které transakčně migruje původní studijní data. [Uložené konverzace AI Tutor](TUTOR_HISTORY.md).
 
+
+## Ústní zkouška
+
+Otevřete **Ústní zkoušku**, zvolte předmět a spusťte zkoušku. Odpovězte vlastními slovy až na tři otázky. Před vyžádáním rozboru se připojte k Ollamě a vyberte model. **Získat rozbor** odešle otázku, správnou odpověď, uložené vysvětlení a vaši odpověď na server a model zobrazené nad tlačítkem. Nejistý rozbor porovnejte se správnou odpovědí. Rozbor můžete uložit jako upravitelnou kartičku do místního balíčku.
 
 ## Kartičky z chatu
 

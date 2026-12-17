@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- After deleting a chat, its replies can no longer be selected for flashcard export even if the history list fails to refresh. Opening a saved card preserves unsubmitted search text in Flashcards.
+
 ## 0.35.0 — 2026-12-17
 
 - Open a practice test setup for a topic directly from the knowledge map.

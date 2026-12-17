@@ -268,7 +268,7 @@
         {"bullets": [
           "Predvolene sú údaje v jednom súbore SQLite: v macOS ~/Library/Application Support/SOSkuska/dashboard.sqlite3, vo Windows %LOCALAPPDATA%\\SOSkuska\\dashboard.sqlite3, v Linuxe $XDG_DATA_HOME/SOSkuska/dashboard.sqlite3 (zvyčajne ~/.local/share). Ak údaje obsahuje len staršia zložka ExamPrep, použije sa tento súbor, a voľba --data vyberie iný súbor.",
           "Nie je tu žiadny účet, synchronizácia s cloudom ani sledovanie. Učenie, štatistiky, zálohy aj tento pomocník fungujú offline.",
-          "AI študovňa a návrhy AI kontaktujú len server Ollama, ktorý nastavíte, a len keď zvolíte Pripojiť, Odoslať alebo Generovať.",
+          "AI študovňa a návrhy AI kontaktujú nastavený server Ollama po výbere Pripojiť, Odoslať, Získať rozbor alebo Generovať. Získať rozbor odošle otázku, správnu odpoveď, uložené vysvetlenie a vašu odpoveď na zobrazený server a model.",
           "Voliteľný server MCP len na čítanie môže vášmu vlastnému AI asistentovi sprístupniť študijné údaje na čítanie. Nastavuje sa mimo aplikácie; pozri MCP_SERVER.md v dokumentácii."
         ]}
       ],

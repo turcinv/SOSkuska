@@ -198,6 +198,8 @@
   "Connection closed while sending": "Spojenie bolo počas odosielania zatvorené",
   "Connection stopped.": "Pripájanie zastavené.",
   "Conversation deleted. Other chats and any prompt draft are kept.": "Konverzácia zmazaná. Ostatné chaty a rozpísaná otázka zostávajú.",
+  "Conversation deleted. Retry Refresh to update the history list.": "Konverzácia zmazaná. Zoznam histórie aktualizujte tlačidlom Obnoviť.",
+  "History refreshed.": "História bola aktualizovaná.",
   "Copy the unsaved reply first. Click Confirm discard to clear it; saved history (possibly unfinished) is kept.": "Najprv skopíruj neuloženú odpoveď. Potvrď zahodenie; uložená história vrátane rozpracovanej otázky zostane.",
   "Correct": "Správne",
   "Correct answer": "Správna odpoveď",

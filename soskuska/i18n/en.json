@@ -198,6 +198,8 @@
   "Connection closed while sending": "Connection closed while sending",
   "Connection stopped.": "Connection stopped.",
   "Conversation deleted. Other chats and any prompt draft are kept.": "Conversation deleted. Other chats and any prompt draft are kept.",
+  "Conversation deleted. Retry Refresh to update the history list.": "Conversation deleted. Retry Refresh to update the history list.",
+  "History refreshed.": "History refreshed.",
   "Copy the unsaved reply first. Click Confirm discard to clear it; saved history (possibly unfinished) is kept.": "Copy the unsaved reply first. Click Confirm discard to clear it; saved history (possibly unfinished) is kept.",
   "Correct": "Correct",
   "Correct answer": "Correct answer",
