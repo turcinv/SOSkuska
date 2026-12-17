@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydané
+## 0.35.0 — 2026-12-17
 
 - Otvorte nastavenie cvičného testu pre tému priamo z mapy znalostí.
 

@@ -1,8 +1,8 @@
-# Next steps · 9 December 2026
+# Next steps · 17 December 2026
 
 [English](NEXT_STEPS.md) · [Čeština](cs/NEXT_STEPS.md) · [Slovenčina](sk/NEXT_STEPS.md) · [Русский](ru/NEXT_STEPS.md)
 
-Current release: **v0.34.1**, schema **10**.
+Current release: **v0.35.0**, schema **10**.
 
 ## Since 26 November 2026
 
@@ -20,6 +20,7 @@ Current release: **v0.34.1**, schema **10**.
 - **v0.33.2:** first batch of F52 review fixes, including all 11 P2 findings. The remaining 26 P3 findings are tracked in the [review record](REVIEW_FINDINGS.md).
 - **v0.34.0:** AI Study Studio, with Mochi, formatted replies and quick actions for drafts.
 - **v0.34.1:** AI Study Studio history recovery and localized Settings guidance.
+- **v0.35.0:** Oral exam practice, flashcards from AI replies, Focus Room, and practice from the knowledge map.
 - The earlier bright UI Steps 1–5 are historical; the cat brand supersedes their visual direction.
 
 ## Recommended order

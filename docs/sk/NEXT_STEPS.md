@@ -1,8 +1,8 @@
-# Ďalšie kroky · 9. decembra 2026
+# Ďalšie kroky · 17. decembra 2026
 
 [English](../NEXT_STEPS.md) · [Čeština](../cs/NEXT_STEPS.md) · [Slovenčina](NEXT_STEPS.md) · [Русский](../ru/NEXT_STEPS.md)
 
-Aktuálne vydanie: **v0.34.1**, schéma **10**.
+Aktuálne vydanie: **v0.35.0**, schéma **10**.
 
 ## Od 26. novembra 2026
 
@@ -20,6 +20,7 @@ Aktuálne vydanie: **v0.34.1**, schéma **10**.
 - **v0.33.2:** prvá sada opráv F52 vrátane všetkých 11 nálezov P2. Zostávajúcich 26 nálezov P3 je vedených v [zázname revízie](REVIEW_FINDINGS.md).
 - **v0.34.0:** AI študovňa s Mochi, formátovanými odpoveďami a rýchlymi akciami pre rozpísané otázky.
 - **v0.34.1:** Obnovenie histórie AI študovne a lokalizované popisy v Nastaveniach.
+- **v0.35.0:** Precvičovanie ústnej skúšky, kartičky z odpovedí AI, miestnosť na sústredenie a precvičovanie z mapy znalostí.
 - Skoršie kroky 1–5 svetlého UI sú historické; ich vizuálny smer nahrádza mačacia značka.
 
 ## Odporúčané poradie
