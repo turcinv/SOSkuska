@@ -51,6 +51,11 @@ def check_knowledge_map(app):
         return next(button for card in knowledge.cards.winfo_children() for button in card.winfo_children()
                     if isinstance(button, ctk.CTkButton) and button.cget('text') == 'Review test with mistakes')
 
+    def topic_button(name):
+        card = next(card for card in knowledge.cards.winfo_children() if f'Topic: {name}' in texts(card))
+        return next(button for button in card.winfo_children()
+                    if isinstance(button, ctk.CTkButton) and button.cget('text') == 'Practise this topic')
+
     stale = review_button().cget('command')
     knowledge.next.invoke()
     assert knowledge.page == 1 and len(knowledge.cards.winfo_children()) == 2
@@ -77,6 +82,63 @@ def check_knowledge_map(app):
     app.navigate('Statistics')
     review_button().invoke()
     assert app.practice_page.result_visible(test)
+    app.navigate('Statistics')
+
+    practice = app.practice_page
+    with patch.object(app, 'navigate', side_effect=concurrent_start):
+        topic_button('Topic 01').invoke()
+    assert practice.active_id == active[-1] and practice.run.winfo_manager()
+    app.store.discard_practice(active[-1])
+    app.navigate('Statistics')
+
+    read_active = app.store.active_practice
+    reads = 0
+
+    def active_during_setup():
+        nonlocal reads
+        reads += 1
+        if reads == 2:
+            active.append(app.store.start_practice(sid, 1))
+        return read_active()
+
+    with patch.object(app.store, 'active_practice', side_effect=active_during_setup):
+        topic_button('Topic 01').invoke()
+    assert practice.active_id == active[-1] and practice.run.winfo_manager()
+    app.store.discard_practice(active[-1])
+    app.navigate('Statistics')
+
+    def concurrent_expired_test(name):
+        navigate(name)
+        if name == 'Practice Tests':
+            then = datetime.now(timezone.utc) - timedelta(minutes=10)
+            with patch('storage.utc_now', return_value=then):
+                active.append(app.store.start_practice(sid, 1, minutes=5))
+
+    with patch.object(app, 'navigate', side_effect=concurrent_expired_test):
+        with patch.object(app.store, 'complete_practice', side_effect=sqlite3.OperationalError('locked')):
+            topic_button('Topic 01').invoke()
+    assert practice.active_id == active[-1] and practice.finishing
+    assert 'retrying automatically' in practice.status.cget('text')
+    practice.finish()
+    assert practice.result_visible(active[-1])
+    app.navigate('Statistics')
+    destination = next(row for row in knowledge.rows if row['topic_name'] == 'Topic 01')['practice_topic_id']
+    topic_button('Topic 01').invoke()
+    assert practice.setup.winfo_manager() and practice.active_id is None
+    assert practice.subject_ids[practice.subject.get()] == sid
+    assert practice.topic_ids[practice.topic.get()] == destination
+    assert practice.count.get() == '1'
+    assert app.store.active_practice() is None
+    practice.start_button.invoke()
+    item, = app.store.practice_items(practice.active_id)
+    assert item['topic_name'] == 'Topic 01'
+    app.store.discard_practice(practice.active_id)
+    app.navigate('Statistics')
+    button = topic_button('Topic 01')
+    app.store.delete_topic(destination)
+    button.invoke()
+    assert 'no longer exists' in practice.status.cget('text')
+    assert practice.start_button.cget('state') == 'disabled'
     app.navigate('Statistics')
     page.map_button.invoke()
     app.update_idletasks()

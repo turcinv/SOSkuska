@@ -15,6 +15,8 @@
   "Page {v0} / {v1} · {v2} topic results": "Strana {v0} / {v1} · výsledkov podľa tém: {v2}",
   "{v0} correct · {v1} wrong · {v2} unanswered": "Správne: {v0} · Nesprávne: {v1} · Bez odpovede: {v2}",
   "Review test with mistakes": "Otvoriť test s chybami",
+  "Practise this topic": "Precvičiť túto tému",
+  "Finish or discard the current test, then choose the topic again.": "Dokončite alebo zahoďte aktuálny test a potom znova vyberte tému.",
   "Finish or discard the current test, then open the result again.": "Dokončite alebo zahoďte aktuálny test a potom otvorte výsledok znova.",
   "Save as flashcard": "Uložiť ako kartičku",
   "Reply for flashcard": "Odpoveď pre kartičku",
