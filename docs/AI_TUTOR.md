@@ -22,7 +22,7 @@ Connect your Ollama server through **Connect / refresh**, choose a model and ans
 
 ## Privacy and limits
 
-Only Connect or Send starts a request; startup and navigation send nothing. The selected server receives the question and bounded context from this chat, no automatic attachments. If you explicitly prepare a completed-question draft, the selected snapshot becomes part of the prompt sent after Send. Hint mode includes only the question and choices; other modes also include your answer, the stored answer key and explanation. Other SQLite records, subjects, results and files are not attached. The default server is local; another server/model determines how it processes data. Start New chat before connecting an existing chat to a different server. There is no automatic cloud fallback.
+AI Study Studio contacts Ollama when you choose **Connect**, **Send** or **Get feedback**. Startup and navigation send nothing. The selected server receives the question and bounded context from this chat, no automatic attachments. If you explicitly prepare a completed-question draft, the selected snapshot becomes part of the prompt sent after Send. Hint mode includes only the question and choices; other modes also include your answer, the stored answer key and explanation. Other SQLite records, subjects, results and files are not attached. The default server is local; another server/model determines how it processes data. Start New chat before connecting an existing chat to a different server. There is no automatic cloud fallback.
 
 Chats are saved locally and included in backups. Connection choices may be explicitly saved in [Settings](SETTINGS.md), while conversations save separately when you Send. Limits: 12 turns per chat, 4,000 characters per question, 16,000 per answer. Context includes at most six complete pairs / 24,000 characters; the model may not know older content. Output is plain text without Markdown/LaTeX rendering or attached materials. Replies are not verified facts or automatic grading.
 
@@ -34,6 +34,10 @@ API references: [models](https://docs.ollama.com/api/tags) · [chat](https://doc
 
 AI Tutor now saves conversations locally, including the original server/model and reply status. Open saved history without networking, reconnect explicitly to continue, or delete a selected conversation after confirmation. Released in v0.12.0 with schema 7, which migrates existing study data transactionally. [Saved AI Tutor conversations](TUTOR_HISTORY.md).
 
+
+## Oral exam
+
+Open **Oral exam**, select a subject and start the exam. Answer up to three questions in your own words. Connect to Ollama and choose a model before requesting feedback. **Get feedback** sends the question, answer key, saved explanation and your written answer to the server and model shown above the button. Compare uncertain feedback with the answer key. You can save the feedback as an editable flashcard in a local deck.
 
 ## Flashcards from chat
 

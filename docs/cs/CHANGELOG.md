@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- Po smazání chatu už jeho odpovědi nelze vybrat pro tvorbu kartičky, ani když selže načtení historie. Otevření uložené kartičky zachová rozepsané hledání v Kartičkách.
+
 ## 0.35.0 — 2026-12-17
 
 - Otevřete nastavení cvičného testu pro téma přímo z mapy znalostí.

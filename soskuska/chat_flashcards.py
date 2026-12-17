@@ -37,6 +37,7 @@ class ChatFlashcards(ctk.CTkFrame):
     def visible(self):
         return (not self.tutor.closed and self.app.current_page == 'AI Tutor'
                 and not self.tutor.oral_active and not self.app.data_restoring
+                and self.conversation_id is not None and self.conversation_id == self.tutor.conversation_id
                 and bool(self.winfo_manager()))
 
     def sync(self):

@@ -202,6 +202,8 @@ def check(app, fixture):
     app.navigate('Flashcards')
     page.open_deck(other_deck)
     page.query.set('Unrelated search')
+    page.search.delete(0, 'end')
+    page.search.insert(0, 'Unsubmitted search')
     app.navigate('AI Tutor')
 
     # A rename still follows the saved ID, and the old search cannot hide the card.
@@ -209,6 +211,7 @@ def check(app, fixture):
     exam.open_deck_button.invoke()
     assert app.current_page == 'Flashcards' and page.deck_id == deck
     assert page.deck_snapshot['name'] == 'Renamed review deck'
+    assert page.query.get() == '' and page.search.get() == 'Unsubmitted search'
     assert '101 matching cards' in page.count_summary.cget('text')
     first_row = page.body.grid_slaves(row=4, column=0)[0]
     assert first_row.grid_slaves(row=0, column=0)[0].cget('text') == saved['front']
@@ -216,6 +219,9 @@ def check(app, fixture):
     assert len(fixture.requests) == requests_before_card
     app.navigate('AI Tutor')
     assert exam.index == 0 and exam.feedback_ready and exam.open_deck_button.winfo_manager()
+    exam.open_deck_button.invoke()
+    assert page.deck_id == deck and page.search.get() == 'Unsubmitted search'
+    app.navigate('AI Tutor')
 
     for index in (1, 2):
         exam.next_button.invoke()

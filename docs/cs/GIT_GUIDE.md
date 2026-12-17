@@ -6,7 +6,7 @@ Git ukládá historii změn na tvém počítači. GitHub uchovává vzdálenou k
 
 ## 1. Získej přístup a Git
 
-Repozitář [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska) je **soukromý**. Nejdříve jej otevři v prohlížeči pod účtem, který má přístup. Chyba 404 může znamenat chybějící oprávnění.
+Zdrojový kód najdeš v repozitáři [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska).
 
 Ověř instalaci Gitu:
 

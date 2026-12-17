@@ -10,7 +10,7 @@ The app stores your subjects, questions, focus sessions, practice tests, flashca
 
 ## Clone and install
 
-The repository is private: you need Git and a GitHub account with access.
+Use Git to clone the source code.
 
 ```sh
 git clone https://github.com/turcinv/SOSkuska.git

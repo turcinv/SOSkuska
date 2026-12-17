@@ -51,7 +51,7 @@ py -3.12 -m tkinter
 
 ## 4. Получи и распакуй проект
 
-Проект доступен в закрытом репозитории [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska): войди под аккаунтом с доступом, нажми **Code → Download ZIP** и распакуй архив. Если доступа нет, попроси у автора архив **SOSkuska-source.zip**. Git не нужен. Архив GitHub обычно содержит папку `SOSkuska-main`; после распаковки переименуй её в `SOSkuska`.
+Открой репозиторий [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska), выбери **Code → Download ZIP** и распакуй архив. Git не нужен. Архив GitHub обычно содержит папку `SOSkuska-main`; после распаковки переименуй её в `SOSkuska`.
 
 1. Нажми на ZIP правой кнопкой и выбери **Extract All / Извлечь всё**.
 2. Найди внутри папку **SOSkuska**, непосредственно содержащую `README.md`, `docs` и подпапку `soskuska`.

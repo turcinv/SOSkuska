@@ -117,3 +117,7 @@ Use a stable shared-container width to wrap labels inside equal-width columns. D
 ## 2026-12-09 — AI Study Studio stability
 
 - **Keep the selected history row after a write.** Recovering a reply changes its sort order in SQLite. Update the displayed status and the matching row’s revision after the write succeeds. Re-paginating on the same offset can silently switch the selected conversation.
+
+## 2026-12-17 — v0.35.0 review
+
+- **Invalidate reply exports when chat deletion commits.** A failed history refresh can leave a picker pointing to a reply already removed from SQLite. The history GUI check forces that read failure and verifies that the reply cannot open a flashcard draft.

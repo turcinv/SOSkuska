@@ -127,7 +127,7 @@ Po zmene UI ručne over 1440 × 900 aj 1024 × 700, dosiahnutie spodného obsahu
 
 UI je dnes v `app.py`, SQL v `storage.py`, posúvanie v `scrolling.py`. Kvôli zmene natívnej aplikácie nemusíš upravovať HTML návrh. Postupné členenie opisuje [plánovaná architektúra](PLANNED_ARCHITECTURE.md).
 
-Do repozitára nepatria virtuálne prostredia, SQLite súbory, cache a miestna konfigurácia nástrojov. Zdrojový kód je v súkromnom repozitári [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska).
+Do repozitára nepatria virtuálne prostredia, SQLite súbory, cache a miestna konfigurácia nástrojov.
 
 Kompatibilita s pôvodným názvom: ak nová databáza v `SOSkuska` neexistuje a pôvodná `ExamPrep/dashboard.sqlite3` existuje, aplikácia použije tento pôvodný súbor. Nič automaticky nekopíruje, nepresúva ani neprepisuje. Výslovné `--data` má vždy prednosť.
 

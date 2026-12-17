@@ -6,7 +6,7 @@ Git stores change history locally. GitHub hosts a remote copy and supports colla
 
 ## 1. Get access and Git
 
-[turcinv/SOSkuska](https://github.com/turcinv/SOSkuska) is **private**. Open it in a browser using an account with access first. A 404 may mean missing permission.
+The source code is available in [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska).
 
 ```sh
 git --version

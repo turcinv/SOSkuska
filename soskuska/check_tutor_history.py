@@ -126,6 +126,30 @@ def check(path,reopen=False):
             assert page.history_rows[page.history_choice.get()]['id'] == other_pending['id']
             page.delete_button.invoke();page.delete_button.invoke()
             assert_deleted(other_pending['id'])
+
+            pending_export = app.store.begin_tutor_turn(
+                None, 'http://127.0.0.1:11434', 'study-model:latest', 'Delete this completed chat', 'English')
+            export_id = pending_export['id']
+            app.store.finish_tutor_turn(export_id, pending_export['turn_id'], 'A reply to delete',
+                                        'completed', expected_revision=pending_export['revision'])
+            page.refresh_history(offset=0)
+            choose(export_id)
+            assert chat_cards.replies and chat_cards.winfo_manager()
+            page.prompt.insert('1.0', 'Keep this draft')
+            page.delete_button.invoke()
+            with patch.object(app.store, 'tutor_conversations', side_effect=sqlite3.OperationalError('busy')):
+                page.delete_button.invoke()
+            assert_deleted(export_id)
+            assert page.conversation_id is None and not page.turns
+            assert all(row['id'] != export_id for row in page.history_rows.values())
+            assert not page.pending_delete and 'Retry Refresh' in page.status.cget('text')
+            assert page.prompt.get('1.0', 'end-1c') == 'Keep this draft'
+            assert not chat_cards.replies and not chat_cards.winfo_manager()
+            chat_cards.open_draft()
+            assert chat_cards.draft is None
+            page.history_refresh_button.invoke()
+            assert page.status.cget('text') == 'History refreshed.'
+            assert all(row['id'] != export_id for row in page.history_rows.values())
             app.close();return
         assert fixture.requests==[] and page.history_rows=={}
         app.scroll._parent_canvas.yview_moveto(1);app.update_idletasks()

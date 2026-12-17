@@ -51,7 +51,7 @@ Má se otevřít malé demonstrační okno Tk. Zavři ho křížkem a vrať se d
 
 ## 4. Získej a rozbal projekt
 
-Projekt získáš v soukromém repozitáři [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska): přihlas se k účtu s přístupem, klikni na **Code → Download ZIP** a archiv rozbal. Pokud přístup nemáš, požádej autora o archiv **SOSkuska-source.zip**. Git není potřeba. GitHub ZIP obvykle obsahuje složku `SOSkuska-main`; po rozbalení ji přejmenuj na `SOSkuska`.
+Otevři repozitář [turcinv/SOSkuska](https://github.com/turcinv/SOSkuska), zvol **Code → Download ZIP** a archiv rozbal. Git není potřeba. GitHub ZIP obvykle obsahuje složku `SOSkuska-main`; po rozbalení ji přejmenuj na `SOSkuska`.
 
 1. Klikni na ZIP pravým tlačítkem a zvol **Extract All / Extrahovat vše**.
 2. Uvnitř najdi složku **SOSkuska**, která přímo obsahuje `README.md`, `docs` a podsložku `soskuska`.
