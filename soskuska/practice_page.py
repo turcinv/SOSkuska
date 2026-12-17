@@ -332,7 +332,7 @@ class PracticePage(ctk.CTkFrame):
     def local_time(value):
         return display_time(value)
 
-    def subject_changed(self, _value=None):
+    def subject_changed(self, _value=None, *, topic_id=None):
         """Reload topics and the question count; False when a read failed (already reported)."""
         self.start_button.configure(state="disabled")
         try:
@@ -342,6 +342,12 @@ class PracticePage(ctk.CTkFrame):
                               **{f'Topic: {t["name"]}': t["id"] for t in topics}}
             self.topic_menu.configure(values=list(self.topic_ids))
             self.topic.set("All topics")
+            if topic_id is not None:
+                topic = next((name for name, value in self.topic_ids.items() if value == topic_id), None)
+                if topic is None:
+                    raise ValueError("This topic no longer exists in this subject.")
+                self.topic.set(topic)
+                self.difficulty.set("All difficulties")
             return self.update_available()
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
@@ -386,16 +392,32 @@ class PracticePage(ctk.CTkFrame):
             if not self.load() or self.active_id != attempt_id:
                 self.status.configure(text=tr(self.app, 'The test was started but could not be opened. Open Practice Tests again to continue it.'))
 
-    def prepare_for(self, subject_id):
-        """Select a subject in the setup (from the Dashboard's exam suggestion)."""
+    def prepare_for(self, subject_id, *, topic_id=None):
+        """Select a subject or a specific topic without starting a test."""
+        if topic_id is not None:
+            self.start_button.configure(state="disabled")
+            # A test may have appeared after navigation loaded the setup.
+            try:
+                active = self.app.store.active_practice()
+                if active is not None:
+                    if self.active_id != active["id"] or not self.run.winfo_manager():
+                        self.load_attempt(active)
+                    if self.active_id == active["id"] and self.run.winfo_manager() and not self.finishing:
+                        self.status.configure(text=tr(self.app, 'Finish or discard the current test, then choose the topic again.'))
+                    return
+            except (ValueError, sqlite3.Error) as exc:
+                self.error(exc)
+                return
         if self.active_id is not None or not self.setup.winfo_manager():
             # The unfinished test, or a result shown by load(), stays in front untouched.
             return
         name = next((n for n, i in self.subject_ids.items() if i == subject_id), None)
-        if name is not None:
-            self.subject.set(name)
-            if not self.subject_changed():
-                return  # Keep the read error visible.
+        if name is None:
+            if topic_id is not None:
+                self.error(ValueError("Choose an existing subject."))
+            return
+        self.subject.set(name)
+        if self.subject_changed(topic_id=topic_id):
             self.status.configure(text=tr(self.app, 'Choose the number of questions and start a test for {v0}.', v0=name))
 
     def resume(self):

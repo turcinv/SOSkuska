@@ -141,7 +141,7 @@
       "summary": "Podívejte se, co jste udělali za posledních 7 dní, 30 dní nebo za celou dobu.",
       "page": "Statistics",
       "blocks": [
-        {"text": "Otevřete **Mapa znalostí** a zobrazte správné, chybné a nezodpovězené otázky podle uložených témat za vybrané období. **Otevřít test s chybami** zobrazí poslední příslušný výsledek."},
+        {"text": "Otevřete **Mapa znalostí** a zobrazte správné, chybné a nezodpovězené otázky podle uložených témat za vybrané období. **Otevřít test s chybami** zobrazí poslední příslušný výsledek. **Procvičit toto téma** otevře nastavení testu, pokud v bance otázek existuje odpovídající téma s otázkami."},
         {"bullets": [
           "Soustředění: uložený čas učení a počet soustředění podle předmětu a dne. Běžící ani neuložený čas se nezapočítává.",
           "Cvičné testy: úspěšnost v dokončených testech; každá otázka má stejnou váhu a nezodpovězené otázky se počítají jako chybné.",

@@ -20,6 +20,8 @@ Obdobie zahŕňa dnešok a predchádzajúcich 6 alebo 29 miestnych kalendárnych
 
 História zahŕňa aj záznamy nad limit posledných 20 hodnotení na obrazovke Flashcards. Zmazanie predmetu, kartičky či balíčka neodstráni uložené historické výsledky. Živé predmety sa zoskupujú podľa ID a aktuálneho názvu; záznamy bez dostupného predmetu podľa uloženého názvu, pôvodné bez názvu ako Unassigned sessions. Po zmazaní môžu rovnako pomenované predmety splynúť do jedného riadka. Zobrazuje sa najviac 50 skupín podľa času, celkové súčty zahŕňajú všetky. Pruhy porovnávajú hodnoty medzi riadkami, nie pokrok voči cieľu.
 
+Tlačidlo **Precvičiť túto tému** v mape znalostí otvorí nastavenie testu pre daný predmet a tému. Zobrazí sa, ak má zodpovedajúca téma v banke otázky. Mapa zachováva názvy z dokončených testov. Premenovaná téma sa pod novým názvom môže objaviť až po ďalšom dokončenom teste.
+
 ## Implementácia a obmedzenia
 
 `statistics_page.py` zobrazuje prehľad; `study_statistics.py` obsahuje dotazy a zostavenie reportu cez `Store.statistics()`. Štyri agregácie bežia v jednej čítacej transakcii. Aktuálna schéma je 10; štatistiky nepridávajú závislosti ani zápisy do údajov. Aktualizácia je ručná alebo pri návrate, bez časovača na pozadí. Pri chybe načítania zostane predchádzajúci prehľad a možno skúsiť Refresh; nemusí byť aktuálny.

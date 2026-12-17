@@ -205,7 +205,12 @@ class StatisticsTests(unittest.TestCase):
             for item in self.store.practice_items(attempt):
                 self.store.save_practice_answer(attempt, item["position"], int(item["topic_name"] == "Stack"))
             self.store.complete_practice(attempt)
+        current = {row["topic_name"]: row for row in self.report()["practice_by_topic"]}
+        self.assertEqual(current["Stack"]["practice_topic_id"], stack)
+        self.assertEqual(current["Queue"]["practice_topic_id"], queue)
         self.store.update_topic(stack, "Renamed stack")
+        renamed = {row["topic_name"]: row for row in self.report()["practice_by_topic"]}
+        self.assertIsNone(renamed["Stack"]["practice_topic_id"])
         self.store.delete_subject(subject)
         replacement = self.store.create_subject("Data structures")
         replacement_topic = self.store.create_topic(replacement, "Stack")
@@ -218,8 +223,10 @@ class StatisticsTests(unittest.TestCase):
         rows = {(row["subject_id"], row["topic_name"]): row for row in self.report()["practice_by_topic"]}
         self.assertEqual(set(rows), {(None, "Stack"), (None, "Queue"), (replacement, "Stack")})
         self.assertEqual(rows[None, "Stack"]["review_attempt_id"], attempt)
+        self.assertIsNone(rows[None, "Stack"]["practice_topic_id"])
         self.assertEqual(rows[None, "Queue"]["correct"], 1)
         self.assertIsNone(rows[replacement, "Stack"]["review_attempt_id"])
+        self.assertEqual(rows[replacement, "Stack"]["practice_topic_id"], replacement_topic)
 
     def test_report_is_read_only_and_schema_unchanged(self):
         self.review(TODAY)

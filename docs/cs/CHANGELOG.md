@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Otevřete nastavení cvičného testu pro téma přímo z mapy znalostí.
+
 - Uložte upravitelnou kartičku z dokončené odpovědi v AI chatu, i offline z uložené konverzace.
 
 - Po uložení kartičky z ústní zkoušky můžete rovnou otevřít její balíček.

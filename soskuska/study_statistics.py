@@ -55,6 +55,7 @@ def statistics_report(db, period="Last 7 days", *, today=None):
             ORDER BY seconds DESC, name COLLATE NOCASE""", params)]
         # Use the topic saved with each practice item. Renaming or deleting a bank item
         # should not change what an earlier test covered.
+        # A separate live match supplies a practice target without changing that history.
         topics = [dict(row) for row in db.execute("""
             WITH topic_attempts AS (
                 SELECT a.subject_id, a.subject_name, i.topic_name, a.id AS attempt_id,
@@ -74,7 +75,10 @@ def statistics_report(db, period="Last 7 days", *, today=None):
             )
             SELECT subject_id, subject_name, topic_name, SUM(correct) AS correct,
                    SUM(wrong) AS wrong, SUM(unanswered) AS unanswered,
-                   MAX(CASE WHEN position=1 AND wrong + unanswered > 0 THEN attempt_id END) AS review_attempt_id
+                   MAX(CASE WHEN position=1 AND wrong + unanswered > 0 THEN attempt_id END) AS review_attempt_id,
+                   (SELECT t.id FROM topics t
+                    WHERE t.subject_id=ranked.subject_id AND t.name=ranked.topic_name
+                      AND EXISTS (SELECT 1 FROM questions q WHERE q.topic_id=t.id)) AS practice_topic_id
             FROM ranked
             GROUP BY subject_id, subject_name, topic_name
             ORDER BY SUM(wrong + unanswered) DESC, subject_name COLLATE NOCASE,

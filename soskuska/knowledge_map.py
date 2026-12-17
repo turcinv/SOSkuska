@@ -93,10 +93,14 @@ class KnowledgeMap(ctk.CTkFrame):
         bar = ctk.CTkProgressBar(card, height=8, fg_color=C['raised'], progress_color=C['accent'])
         bar.grid(row=3, column=0, sticky='ew', padx=18, pady=(0, 12))
         bar.set(row['correct'] / (row['correct'] + row['wrong'] + row['unanswered']))
+        if row['practice_topic_id'] is not None:
+            app.button(card, tr(app, 'Practise this topic'), primary=True,
+                       command=lambda: self.open_topic(card, row['subject_id'], row['practice_topic_id'])).grid(
+                           row=4, column=0, sticky='w', padx=18, pady=(0, 8))
         if row['review_attempt_id'] is not None:
             app.button(card, tr(app, 'Review test with mistakes'),
                        lambda: self.open_result(card, row['review_attempt_id'])).grid(
-                           row=4, column=0, sticky='w', padx=18, pady=(0, 12))
+                           row=5, column=0, sticky='w', padx=18, pady=(0, 12))
         wrap_labels(card, app)
 
     def open_result(self, card, attempt_id):
@@ -107,3 +111,11 @@ class KnowledgeMap(ctk.CTkFrame):
         if self.app.current_page != 'Practice Tests' or not practice.load_ok:
             return
         practice.view_result(attempt_id, prefer_active=True)
+
+    def open_topic(self, card, subject_id, topic_id):
+        if not self.visible() or not card.winfo_exists():
+            return
+        self.app.navigate('Practice Tests')
+        practice = self.app.practice_page
+        if self.app.current_page == 'Practice Tests' and practice.load_ok:
+            practice.prepare_for(subject_id, topic_id=topic_id)

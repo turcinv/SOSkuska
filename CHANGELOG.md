@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Open a practice test setup for a topic directly from the knowledge map.
+
 - Save an editable flashcard from a completed AI chat reply, even from saved history offline.
 
 - Open the destination deck directly from the oral-exam card confirmation.
