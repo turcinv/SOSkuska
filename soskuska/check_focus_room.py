@@ -73,10 +73,11 @@ def check(app):
     target = app.focus_target
     app.running_since -= target + 1
     with patch.object(app, 'after'), patch('focus_room.time', wraps=time) as clock:
-        clock.monotonic.return_value = time.monotonic()
+        # Adding 300 to this clock value rounds the difference slightly above 300.
+        clock.monotonic.return_value = 65535.00000000002
         app.tick()
+        assert room.break_until == clock.monotonic.return_value + BREAK_SECONDS
     assert room.phase == 'break' and not app.session_open
-    assert 0 < room.break_until - time.monotonic() <= BREAK_SECONDS
     assert room.clock.time_label.cget('text') == '05:00'
     assert room.avatar.cget('image') is room.celebration_frames[0]
     assert app.store.pending_focus() is None

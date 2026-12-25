@@ -152,7 +152,8 @@ class FocusRoom(ctk.CTkFrame):
                 if remaining_break <= 0:
                     self.break_until = None
                 else:
-                    total, remaining = BREAK_SECONDS, remaining_break
+                    # A rounded monotonic deadline can sit a fraction above the full duration.
+                    total, remaining = BREAK_SECONDS, min(BREAK_SECONDS, remaining_break)
             phase = ('break' if self.break_until is not None else
                      'recovery' if app.recovery_panel.winfo_manager() else
                      'saved' if self.saved else 'ready')
