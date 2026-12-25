@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an Animate Mochi setting. Existing databases default to on, and backups from schema 10 can still be restored.
+
 - Mochi gives a brief celebration after a saved focus session and sleeps during the break.
 
 ## 0.35.0 — 2026-12-17

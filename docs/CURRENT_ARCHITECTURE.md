@@ -58,7 +58,7 @@ Study-studio stage 1 ships a new native Dashboard composition, persistent dark n
 
 ## v0.26.1
 
-Stale deck/topic edits now preserve drafts and reject conflicting writes atomically. A failed postcommit deck refresh retries reads only. Shared aware timestamp parsing fixes restored flashcard due checks and Statistics while preserving microseconds and stored rows. Restore guides require schema 10; no migration.
+Stale deck/topic edits now preserve drafts and reject conflicting writes atomically. A failed postcommit deck refresh retries reads only. Shared aware timestamp parsing fixes restored flashcard due checks and Statistics while preserving microseconds and stored rows. See the backup guide for supported restore versions.
 
 ## v0.26.0
 
@@ -151,7 +151,9 @@ Screens call Store directly; separate service/domain layers and a shared theme m
 
 ## Schema and migrations
 
-`PRAGMA user_version` is **10**. Store obtains `BEGIN IMMEDIATE` before reading the version so concurrent launches cannot migrate from stale metadata. Migrations are transactional and preserve old tasks/sessions plus newer content/history. Foreign keys are enabled per connection. A newer schema is rejected rather than downgraded. Source of truth: `storage.py`; the SQL below describes the main tables and indexes.
+`PRAGMA user_version` is **11**. Store obtains `BEGIN IMMEDIATE` before reading the version so concurrent launches cannot migrate from stale metadata. Migrations are transactional and preserve old tasks/sessions plus newer content/history. Foreign keys are enabled per connection. A newer schema is rejected rather than downgraded. Source of truth: `storage.py`; the SQL below describes the main tables and indexes.
+
+Schema 11 adds the checked `preferences.mochi_animations` flag. It defaults to enabled and uses the existing revision-checked Settings save. Restore validates schema 10 backups against their original shape and fills the new field in the private validated copy.
 
 ### Tasks, subjects and question bank
 
@@ -337,7 +339,7 @@ Automated/synthetic checks do not establish manual platform UI or hardware gestu
 
 ## Backup and restore
 
-Settings now includes manual local backup and validated restore, with a pre-restore safety copy. Current schema is 10. Restore closes the app; reopen it afterward. See [Backup and restore](BACKUP_RESTORE.md).
+Settings now includes manual local backup and validated restore, with a pre-restore safety copy. Restore closes the app; reopen it afterward. See [Backup and restore](BACKUP_RESTORE.md).
 
 backup.py and backup_validation.py validate private standalone snapshots and application domains, then replace rows in one write transaction without copying source DDL. database_lock.py provides shared Store leases and exclusive restore leases (flock / Windows LockFileEx). backup_worker.py runs in an isolated process; backup_panel.py polls a temporary output file on Tk, avoiding pipe deadlocks and worker-thread Tk finalization. The current Store is closed and periodic callbacks pause for actual restore. The safety copy is taken while the write lock is held; final rows and ID sequences must match before commit.
 
@@ -416,7 +418,7 @@ Changing mode regenerates the exact local preview and invalidates its previous P
 
 Deck and topic editors now compare the original editable snapshot under the write lock. A conflict keeps the draft and shows a warning; copy needed changes before reopening Edit deck or Rename topic to load the current record. Deck warnings also appear beside Save. Once a deck save commits, a failed display refresh changes Save to Refresh deck and retries only the read, without repeating or overwriting the save.
 
-Flashcard due counts, ordered queues, rating and review checks compare timezone-aware instants, including restored offsets and microseconds. Statistics and history share local-day parsing for accepted ISO timestamps, including offsets with seconds. No stored timestamps are rewritten. Exact integer UTC keys cover the full accepted date range; if the host cannot convert an extreme date to local time, reports use its UTC day clamped to the supported calendar. Restore requires standalone schema 10; migration descriptions remain historical. Released version is v0.35.0 / schema 10. Real-model testing remains deferred.
+Flashcard due counts, ordered queues, rating and review checks compare timezone-aware instants, including restored offsets and microseconds. Statistics and history share local-day parsing for accepted ISO timestamps, including offsets with seconds. No stored timestamps are rewritten. Exact integer UTC keys cover the full accepted date range; if the host cannot convert an extreme date to local time, reports use its UTC day clamped to the supported calendar. See the backup guide for supported restore versions. Released version is v0.35.0 / schema 10. Real-model testing remains deferred.
 
 
 ## Study studio redesign · v0.27.0

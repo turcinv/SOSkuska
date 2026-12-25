@@ -33,7 +33,7 @@ class BackupPanel(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=1)
         body=app.frame(self);body.grid(row=0,column=0,sticky='ew',padx=18,pady=16);body.grid_columnconfigure(0,weight=1)
         app.label(body, tr(self.app, 'Backup and restore'), 20, bold=True).grid(row=0, column=0, sticky='w', pady=(12, 8))
-        self.status = app.label(body, tr(self.app, 'Backups contain saved data and preferences, including saved AI conversations, not unsaved drafts. Restore replaces saved data and closes the app. Only schema 10 backups are supported.'), 12, 'secondary', wraplength=600)
+        self.status = app.label(body, tr(self.app, 'Backups contain saved data and preferences, including saved AI conversations, not unsaved drafts. Restore replaces saved data and closes the app. Schema 10 and 11 backups are supported.'), 12, 'secondary', wraplength=600)
         self.status.grid(row=1, column=0, sticky='ew', pady=(0, 12))
         actions = app.frame(body)
         actions.grid(row=2, column=0, sticky='w')

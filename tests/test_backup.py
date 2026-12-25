@@ -31,7 +31,7 @@ class BackupTests(unittest.TestCase):
         s.set_task('focus',True);s.add_session(75,sid,'Математика — 数学')
         attempt=s.start_practice(sid,1);s.save_practice_answer(attempt,0,1);s.complete_practice(attempt)
         deck=s.create_deck(sid,'Deck');card=s.create_flashcard(deck,'Front','Back');s.rate_flashcard(card,'Good',0)
-        s.save_preferences(dict(DEFAULTS,focus_minutes=25,answer_language='Russian'),expected_revision=0)
+        s.save_preferences(dict(DEFAULTS,focus_minutes=25,answer_language='Russian',mochi_animations=0),expected_revision=0)
         return sid
 
     def rows(self,path):
@@ -50,9 +50,27 @@ class BackupTests(unittest.TestCase):
         reopened=Store(self.active)
         try:
             self.assertEqual(reopened.preferences()['focus_minutes'],25)
+            self.assertEqual(reopened.preferences()['mochi_animations'],0)
             self.assertEqual(len(reopened.practice_history()),1)
             self.assertEqual(reopened.statistics()['period'],'Last 7 days')
         finally:reopened.close()
+
+    def test_schema_10_backup_restores_with_animations_enabled(self):
+        self.populate()
+        create_backup(self.active, self.copy)
+        with closing(sqlite3.connect(self.copy)) as db, db:
+            db.execute("ALTER TABLE preferences DROP COLUMN mochi_animations")
+            db.execute("PRAGMA user_version=10")
+        original = self.copy.read_bytes()
+        with closing(PreparedBackup(self.copy, self.active)) as prepared:
+            self.store.close()
+            restore_backup(self.active, prepared)
+        self.assertEqual(self.copy.read_bytes(), original)
+        with closing(Store(self.active)) as restored:
+            self.assertEqual(restored.preferences()['mochi_animations'], 1)
+            self.assertEqual(restored.preferences()['focus_minutes'], 25)
+            self.assertEqual(restored.preferences()['revision'], 1)
+            self.assertEqual(len(restored.practice_history()), 1)
 
     def test_snapshot_is_independent_and_does_not_include_uncommitted_writes(self):
         self.store.create_subject('Committed')

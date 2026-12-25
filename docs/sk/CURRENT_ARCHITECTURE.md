@@ -58,7 +58,7 @@ Prvá fáza študijného priestoru prináša novú kompozíciu Dashboardu, tmav�
 
 ## v0.26.1
 
-Staršie editory balíčka/témy zachovajú návrh a atomicky odmietnu konfliktný zápis. Chyba obnovenia po uložení balíčka opakuje iba čítanie. Zdieľaný prevod časov opravuje splatnosť obnovených kartičiek a Štatistiky, zachová mikrosekundy aj uložené riadky. Obnova vyžaduje schému 10; bez migrácie.
+Staršie editory balíčka/témy zachovajú návrh a atomicky odmietnu konfliktný zápis. Chyba obnovenia po uložení balíčka opakuje iba čítanie. Zdieľaný prevod časov opravuje splatnosť obnovených kartičiek a Štatistiky, zachová mikrosekundy aj uložené riadky. Podporované verzie sú uvedené v príručke obnovy.
 
 ## v0.26.0
 
@@ -145,7 +145,9 @@ Obrazovky volajú `Store` priamo. Samostatná servisná/doménová vrstva a spol
 
 ## Schéma a migrácie
 
-`PRAGMA user_version` teraz označuje verziu **10**. Otvorenie pôvodnej databázy verzie 0 vytvorí/rozpozná pôvodné tabuľky a v jednej transakcii doplní predmety a väzby. Databáza s novšou verziou sa odmietne otvoriť namiesto pokusu o downgrade. Cudzie kľúče sú zapnuté pre každé pripojenie.
+`PRAGMA user_version` teraz označuje verziu **11**. Otvorenie pôvodnej databázy verzie 0 vytvorí/rozpozná pôvodné tabuľky a v jednej transakcii doplní predmety a väzby. Databáza s novšou verziou sa odmietne otvoriť namiesto pokusu o downgrade. Cudzie kľúče sú zapnuté pre každé pripojenie.
+
+Schéma 11 pridáva kontrolovaný príznak `preferences.mochi_animations`. Predvolene je zapnutý a používa existujúce ukladanie nastavení s kontrolou revízie. Pri obnove zálohy schémy 10 sa overí jej pôvodná štruktúra a nové pole sa doplní v pracovnej kópii.
 
 ```sql
 CREATE TABLE tasks (
@@ -366,7 +368,7 @@ CREATE TABLE preferences (
 
 ## Záloha a obnova
 
-Settings teraz ponúka ručnú miestnu zálohu a overenú obnovu s bezpečnostnou kópiou pred nahradením. Aktuálna schéma je 10. Obnova zatvorí aplikáciu; potom ju spusti znovu. Pozri [Záloha a obnova](BACKUP_RESTORE.md).
+Settings teraz ponúka ručnú miestnu zálohu a overenú obnovu s bezpečnostnou kópiou pred nahradením. Obnova zatvorí aplikáciu; potom ju spusti znovu. Pozri [Záloha a obnova](BACKUP_RESTORE.md).
 
 backup.py a backup_validation.py overujú súkromné samostatné snímky a aplikačné hodnoty; riadky nahrádzajú v jednej transakcii bez prevzatia cudzieho DDL. database_lock.py drží zdieľané zámky Store a výhradný zámok obnovy (flock / Windows LockFileEx). backup_worker.py beží v oddelenom procese; backup_panel.py cez Tk číta dočasný výstupný súbor, takže nehrozí plná rúra ani finalizácia Tk z pracovného vlákna. Pri obnove sa Store zatvorí a periodické callbacky pozastavia. Bezpečnostná kópia vznikne pod zápisovým zámkom; pred commitom sa overia konečné riadky a ID sekvencie.
 
@@ -441,7 +443,7 @@ Zmena režimu obnoví presný miestny náhľad a zneplatní jeho predchádzajúc
 
 Editory balíčka a témy teraz porovnávajú pôvodnú upravovanú snímku pod zápisovým zámkom. Konflikt zachová návrh a zobrazí upozornenie; pred opätovným otvorením úpravy balíčka alebo premenovania témy skopírujte potrebné zmeny. Varovanie balíčka je aj pri Uložiť. Po potvrdenom uložení balíčka zmení chyba načítania tlačidlo na Obnoviť balíček a opakuje iba čítanie, nie zápis.
 
-Počty, zoradené fronty, hodnotenie a kontroly opakovania kartičiek porovnávajú skutočné časové okamihy vrátane obnovených posunov a mikrosekúnd. Štatistiky a história zdieľajú prevod povolených časov ISO na miestny deň vrátane posunov so sekundami. Uložené časy sa neprepisujú. Presné celočíselné kľúče UTC pokrývajú celý prijatý rozsah; ak systém nezvládne miestny prevod krajného dátumu, použije sa deň UTC obmedzený na podporovaný kalendár. Obnova vyžaduje samostatnú zálohu schémy 10; popis migrácií zostáva historický. Vydaná verzia je v0.35.0, schéma 10. Test skutočného modelu zostáva odložený.
+Počty, zoradené fronty, hodnotenie a kontroly opakovania kartičiek porovnávajú skutočné časové okamihy vrátane obnovených posunov a mikrosekúnd. Štatistiky a história zdieľajú prevod povolených časov ISO na miestny deň vrátane posunov so sekundami. Uložené časy sa neprepisujú. Presné celočíselné kľúče UTC pokrývajú celý prijatý rozsah; ak systém nezvládne miestny prevod krajného dátumu, použije sa deň UTC obmedzený na podporovaný kalendár. Podporované verzie sú uvedené v príručke obnovy. Vydaná verzia je v0.35.0, schéma 10. Test skutočného modelu zostáva odložený.
 
 
 ## Nový študijný priestor · v0.27.0

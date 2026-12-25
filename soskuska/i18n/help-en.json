@@ -232,6 +232,7 @@
           "Daily goal (1–1,440 minutes) updates the Dashboard straight away.",
           "Interface language: English, Czech, Slovak or Russian. It applies after you restart the app.",
           "Appearance: Light, Dark or System. It applies when you save.",
+          "Clear **Animate Mochi** to turn off her animation. Her poses still show the timer state.",
           "AI: the Ollama server, preferred model and answer language. Saving never connects to the server."
         ]},
         {"text": "Nothing changes until you choose **Save settings**. Unsaved changes stay while you visit other pages; **Reload** brings back the saved values after a second click."}

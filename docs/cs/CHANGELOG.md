@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Nastavení Animovat Mochi umožňuje vypnout animace. V existujících databázích jsou ve výchozím stavu zapnuté a zálohy schématu 10 lze stále obnovit.
+
 - Mochi krátce oslaví uložené soustředění a během přestávky spí.
 
 ## 0.35.0 — 2026-12-17
