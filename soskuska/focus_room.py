@@ -108,7 +108,8 @@ class FocusRoom(ctk.CTkFrame):
     def session_saved(self, elapsed, target):
         self.saved = bool(elapsed)
         now = time.monotonic()
-        if self.saved:
+        self.celebration_started = None
+        if self.saved and self.app.preferences['mochi_animations']:
             if not self.celebration_frames:
                 self.celebration_frames = tuple(mochi_image('success', sparkle=size) for size in (5, 9, 12, 6))
             self.celebration_started = now
@@ -122,7 +123,8 @@ class FocusRoom(ctk.CTkFrame):
         # skips old frames and cannot extend the break or replay the animation.
         if self.celebration_started is not None:
             frame = int((now - self.celebration_started) / CELEBRATION_STEP)
-            if phase in ('saved', 'break') and frame < len(self.celebration_frames):
+            if (self.app.preferences['mochi_animations'] and phase in ('saved', 'break')
+                    and frame < len(self.celebration_frames)):
                 image = self.celebration_frames[frame]
                 message = 'Mochi celebrates your saved session'
             else:

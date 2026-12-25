@@ -6,6 +6,7 @@ import sqlite3
 
 import customtkinter as ctk
 from preferences import preference_fields, UI_LANGUAGES, APPEARANCE_MODES
+from theme import COLORS as C
 from tutor import LANGUAGES
 from backup_panel import BackupPanel
 from scheduled_backups import ScheduledBackups
@@ -39,6 +40,11 @@ class SettingsPage(ctk.CTkFrame):
         self.appearance_menu=ui_kit.option_menu(app,interface,self.appearance_mode,list(APPEARANCE_MODES))
         self.appearance_menu.grid(row=4,column=0,sticky='ew',padx=18,pady=(0,12))
         app.label(interface,tr(app,'System follows Windows/macOS appearance; on Linux it uses Light.'),12,'secondary').grid(row=5,column=0,sticky='ew',padx=18,pady=(0,16))
+        self.mochi_animations = ctk.IntVar(master=self, value=app.preferences['mochi_animations'])
+        self.mochi_checkbox = ctk.CTkCheckBox(interface, text=tr(app, 'Animate Mochi'),
+                                              variable=self.mochi_animations,
+                                              font=app.font(), text_color=C['text'])
+        self.mochi_checkbox.grid(row=6, column=0, sticky='w', padx=18, pady=(0, 16))
         self.preference_cards=(study,interface);self.preference_columns=None
         for card in self.preference_cards:
             wrap_labels(card,app,source=self.preferences_grid,columns=lambda width:2 if width>=950 else 1)
@@ -79,7 +85,8 @@ class SettingsPage(ctk.CTkFrame):
         self.feedback.configure(text=text)
 
     def values(self):
-        return tuple(self.entries[k].get() for k in self.entries) + (self.language.get(), self.ui_language.get(), self.appearance_mode.get())
+        return tuple(self.entries[k].get() for k in self.entries) + (
+            self.language.get(), self.ui_language.get(), self.appearance_mode.get(), self.mochi_animations.get())
 
     def dirty(self):
         return self.baseline is not None and self.values() != self.baseline
@@ -105,6 +112,7 @@ class SettingsPage(ctk.CTkFrame):
         self.language.set(saved['answer_language'])
         self.ui_language.set(saved['ui_language'])
         self.appearance_mode.set(saved['appearance_mode'])
+        self.mochi_animations.set(saved['mochi_animations'])
         self.snapshot = saved
         self.baseline = self.values()
         self.set_status(tr(self.app,tr(self.app, 'Saved preferences were invalid; safe defaults are shown. Save to repair them.') if saved['invalid'] else tr(self.app, 'Saved settings loaded. Changes apply only after Save.')))
@@ -143,7 +151,8 @@ class SettingsPage(ctk.CTkFrame):
             except ValueError:
                 raise ValueError('Focus duration and daily goal must be whole numbers.') from None
             fields = preference_fields(focus, goal, self.entries['ollama_endpoint'].get(),
-                                       self.entries['ollama_model'].get(), self.language.get(), self.ui_language.get(), self.appearance_mode.get())
+                                       self.entries['ollama_model'].get(), self.language.get(), self.ui_language.get(),
+                                       self.appearance_mode.get(), self.mochi_animations.get())
             self.app.validate_preferences_change(fields)
             saved = self.app.store.save_preferences(fields, expected_revision=self.snapshot['revision'])
         except (ValueError, sqlite3.Error) as exc:
@@ -158,6 +167,7 @@ class SettingsPage(ctk.CTkFrame):
         self.language.set(saved['answer_language'])
         self.ui_language.set(saved['ui_language'])
         self.appearance_mode.set(saved['appearance_mode'])
+        self.mochi_animations.set(saved['mochi_animations'])
         self.baseline = self.values()
         self.set_status(tr(self.app,
             'Settings saved. Appearance applied. Restart the app to apply an interface language change. Active focus duration stays the same. Select {v0} to connect to Ollama.',

@@ -4,14 +4,14 @@ English instructions for development agents, referenced by [AGENTS.md](../../AGE
 
 ## Backup and restore safeguards
 
-- Current schema is 10. Backup snapshots use SQLite backup(), include committed WAL data and export standalone DELETE-mode files. Never overwrite existing outputs or active database/companion aliases; reject hard-linked active databases. POSIX publication uses atomic hard links, Windows uses no-overwrite rename.
-- Only regular standalone schema 10 files are accepted. Validate a private copy for integrity, canonical structure/constraints, types/dates/aware timestamps, practice consistency, preferences and references. Never execute source DDL against the live database. Keep the private selection stable through confirmation.
+- Current schema is 11. Backup snapshots use SQLite backup(), include committed WAL data and export standalone DELETE-mode files. Never overwrite existing outputs or active database/companion aliases; reject hard-linked active databases. POSIX publication uses atomic hard links, Windows uses no-overwrite rename.
+- Restore accepts regular standalone schema 10 and 11 files. For schema 10, check its canonical structure before supplying the animation default in the validated copy. Validate integrity, constraints, types/dates/aware timestamps, practice consistency, preferences and references. Never execute source DDL against the live database. Keep the private selection stable through confirmation.
 - Store holds a shared database lease; restore requires an exclusive lease (POSIX flock / Windows LockFileEx). Close other current app instances; external tools/old versions must be closed manually. Keep the .lock file persistent; never unlink it while a lease may exist.
 - Actual restore requires idle focus/Tutor and no target unfinished practice test; recheck on confirmation and under the write lock where applicable. Close Store, pause periodic callbacks and block editing. Create a safety snapshot under the write lock before replacing rows. Compare final rows and sequences; commit once, rollback pre-commit failures. Restore success or failure closes the app for a fresh launch.
 - Database jobs run in isolated backup_worker.py processes. Do not move validation into Python threads: cyclic GC can finalize Tk objects there and crash macOS. Poll child state on Tk; use a temporary output file, never undrained pipes. Enforce the process timeout without waiting on the UI thread. Keep Quit blocked through result dialogs. Cleanup failure must not mask a committed restore.
 - Tests use disposable databases. Run test_backup.py, test_backup_review.py and check_backup.py, plus affected/full checks. CI includes the tenth GUI script. Keep docs/BACKUP_RESTORE.md and cs/sk/ru versions aligned. No cloud backup, encryption or power-loss durability guarantee. Opt-in local scheduling is available in v0.18.0.
 
-- Local backup/restore was released in v0.9.0. Current schema is 10; standalone schema 10 backups are required.
+- Local backup/restore was released in v0.9.0.
 
 ## Question CSV import safeguards
 

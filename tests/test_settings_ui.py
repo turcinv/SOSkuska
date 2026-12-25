@@ -152,6 +152,8 @@ class SettingsUiTests(unittest.TestCase):
               patch.object(SettingsPage, 'bind'),
               patch.object(ctk, 'CTkEntry', side_effect=lambda *args, **kwargs: Entry()),
               patch.object(ctk, 'CTkOptionMenu'),
+              patch.object(ctk, 'CTkCheckBox'),
+              patch.object(ctk, 'IntVar', return_value=Entry(1)),
               patch.object(ctk, 'StringVar', side_effect=[Entry('English'),Entry('Dark'),language])):
             page = SettingsPage(None, app)
 

@@ -13,6 +13,7 @@ from pathlib import Path
 from database_lock import DatabaseLease
 from storage import SCHEMA_VERSION, Store
 from backup_validation import validate_records
+from preferences import DEFAULTS
 
 TABLES = ('tasks', 'subjects', 'sessions', 'focus_runs', 'topics', 'questions', 'practice_attempts',
           'practice_items', 'decks', 'flashcards', 'review_events', 'preferences', 'tutor_conversations', 'tutor_turns', 'sqlite_sequence')
@@ -99,9 +100,15 @@ class PreparedBackup:
             try:
                 with closing(readonly(raw)) as db:
                     db.set_progress_handler(lambda: (check(), 0)[1], 1000)
-                    if db.execute('PRAGMA user_version').fetchone()[0] != SCHEMA_VERSION:
-                        raise ValueError(f'Choose a SOSkúška schema {SCHEMA_VERSION} backup. Older/newer schemas cannot be restored by this version.')
-                    if schema_signature(db) != schema_signature(clean.db):
+                    version = db.execute('PRAGMA user_version').fetchone()[0]
+                    if version not in (10, SCHEMA_VERSION):
+                        raise ValueError(f'Choose a SOSkúška schema 10 or {SCHEMA_VERSION} backup.')
+                    expected = schema_signature(clean.db)
+                    if version == 10:
+                        # Schema 11 appends one column. Validate the old shape and
+                        # supply its default while copying into the current schema.
+                        expected[1]['preferences'].pop()
+                    if schema_signature(db) != expected:
                         raise ValueError('This file does not have the expected SOSkúška database structure.')
                     if db.execute('PRAGMA foreign_key_check').fetchone() is not None:
                         raise ValueError('The backup contains broken record references.')
@@ -115,6 +122,8 @@ class PreparedBackup:
                             cursor = db.execute(f'SELECT * FROM "{name}"')
                             while rows := cursor.fetchmany(128):
                                 check()
+                                if version == 10 and name == 'preferences':
+                                    rows = [row + (DEFAULTS['mochi_animations'],) for row in rows]
                                 marks = ','.join('?' for _ in rows[0])
                                 clean.db.executemany(f'INSERT INTO "{name}" VALUES ({marks})', rows)
                     validate_records(clean, TABLES, check)

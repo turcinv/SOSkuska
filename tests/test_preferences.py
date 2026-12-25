@@ -3,6 +3,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -35,10 +36,11 @@ class PreferencesTests(unittest.TestCase):
 
     def test_roundtrip_normalizes_endpoint_and_preserves_unicode_model(self):
         fields=self.fields(focus_minutes=25,daily_goal_minutes=120,ollama_endpoint=' HTTP://LOCALHOST:11434/ ',
-                           ollama_model='  study-модель:latest  ',answer_language='Russian')
+                           ollama_model='  study-модель:latest  ',answer_language='Russian',mochi_animations=0)
         saved=self.store.save_preferences(fields,expected_revision=0)
         self.assertEqual(saved['ollama_endpoint'],'http://localhost:11434')
         self.assertEqual(saved['ollama_model'],'study-модель:latest')
+        self.assertEqual(saved['mochi_animations'], 0)
         other=Store(self.path)
         try:self.assertEqual(other.preferences(),saved)
         finally:other.close()
@@ -50,10 +52,24 @@ class PreferencesTests(unittest.TestCase):
         cases += [dict(ollama_endpoint=n) for n in ['ftp://host','http://u:p@host','http://host/path','http://host:0']]
         cases += [dict(ollama_model=n) for n in ['x'*201,'abc\ndef',chr(0xd800)]]
         cases += [dict(answer_language='French')]
+        cases += [dict(mochi_animations=value) for value in (2, '0', None)]
         for change in cases:
             with self.subTest(change=repr(change)),self.assertRaises(ValueError):
                 self.store.save_preferences(self.fields(**change),expected_revision=0)
             self.assertEqual(self.store.preferences(),before)
+
+    def test_schema_10_migration_defaults_mochi_without_changing_saved_data(self):
+        self.store.save_preferences(self.fields(focus_minutes=25, ui_language='Russian'), expected_revision=0)
+        sid = self.store.create_subject('Study')
+        self.store.close()
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("ALTER TABLE preferences DROP COLUMN mochi_animations")
+            db.execute("PRAGMA user_version=10")
+        with closing(Store(self.path)) as updated:
+            self.assertEqual(updated.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
+            self.assertEqual(updated.preferences(), dict(self.fields(focus_minutes=25, ui_language='Russian'),
+                                                        revision=1, invalid=False))
+            self.assertEqual(updated.subject(sid)['name'], 'Study')
 
     def test_stale_window_cannot_replace_new_preferences(self):
         other=Store(self.path)
@@ -108,7 +124,8 @@ class PreferencesTests(unittest.TestCase):
 
     def test_singleton_and_numeric_constraints(self):
         for sql in ['UPDATE preferences SET focus_minutes=0','UPDATE preferences SET daily_goal_minutes=1441',
-                    'INSERT INTO preferences SELECT 2,focus_minutes,daily_goal_minutes,ollama_endpoint,ollama_model,answer_language,revision,ui_language,appearance_mode FROM preferences']:
+                    'UPDATE preferences SET mochi_animations=2',
+                    'INSERT INTO preferences SELECT 2,focus_minutes,daily_goal_minutes,ollama_endpoint,ollama_model,answer_language,revision,ui_language,appearance_mode,mochi_animations FROM preferences']:
             with self.subTest(sql=sql),self.assertRaises(sqlite3.IntegrityError),self.store.db:
                 self.store.db.execute(sql)
 

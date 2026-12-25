@@ -232,6 +232,7 @@
           "Denný cieľ (1–1 440 minút) sa na Prehľade prejaví hneď.",
           "Jazyk rozhrania: angličtina, čeština, slovenčina alebo ruština. Prejaví sa po reštarte aplikácie.",
           "Vzhľad: Svetlý, Tmavý alebo Podľa systému. Prejaví sa po uložení.",
+          "Zrušte začiarknutie voľby **Animovať Mochi**. Jej polohy budú naďalej ukazovať stav časovača.",
           "AI: server Ollama, preferovaný model a jazyk odpovedí. Uloženie sa k serveru nikdy nepripája."
         ]},
         {"text": "Nič sa nezmení, kým nezvolíte **Uložiť nastavenia**. Neuložené zmeny zostanú, aj keď navštívite iné stránky; **Načítať znova** po druhom kliknutí vráti uložené hodnoty."}

@@ -18,7 +18,7 @@ from preferences import DEFAULTS, preference_fields
 from database_lock import DatabaseLease
 from csv_import import ImportValidationError, validate_rows, signature
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 
 def _fingerprint(rows):
@@ -266,6 +266,9 @@ class Store(FocusStoreMixin):
                     CHECK((status='pending' AND completed_at IS NULL) OR (status!='pending' AND completed_at IS NOT NULL)),
                     CHECK((status='completed' AND ((elapsed_seconds=0 AND session_id IS NULL) OR (elapsed_seconds>0 AND session_id IS NOT NULL))) OR (status!='completed' AND session_id IS NULL)))""")
                 self.db.execute("CREATE UNIQUE INDEX focus_pending ON focus_runs(singleton) WHERE status='pending'")
+            if version < 11:
+                self.db.execute("""ALTER TABLE preferences ADD COLUMN mochi_animations INTEGER NOT NULL
+                    DEFAULT 1 CHECK(mochi_animations IN (0,1))""")
             self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def tutor_conversations(self, offset=0):
@@ -1083,11 +1086,12 @@ class Store(FocusStoreMixin):
             revision = row[0] if row else 0
             if revision != expected_revision:
                 raise ValueError("Settings changed in another window. Your draft is kept; copy it before using Reload to combine changes.")
-            self.db.execute("""INSERT INTO preferences(id,focus_minutes,daily_goal_minutes,ollama_endpoint,ollama_model,answer_language,ui_language,appearance_mode,revision) VALUES (1,?,?,?,?,?,?,?,?)
+            self.db.execute("""INSERT INTO preferences(id,focus_minutes,daily_goal_minutes,ollama_endpoint,ollama_model,answer_language,ui_language,appearance_mode,mochi_animations,revision) VALUES (1,?,?,?,?,?,?,?,?,?)
                 ON CONFLICT(id) DO UPDATE SET focus_minutes=excluded.focus_minutes,
                 daily_goal_minutes=excluded.daily_goal_minutes,ollama_endpoint=excluded.ollama_endpoint,
                 ollama_model=excluded.ollama_model,answer_language=excluded.answer_language,
-                ui_language=excluded.ui_language,appearance_mode=excluded.appearance_mode,revision=excluded.revision""", (*normalized.values(), revision+1))
+                ui_language=excluded.ui_language,appearance_mode=excluded.appearance_mode,
+                mochi_animations=excluded.mochi_animations,revision=excluded.revision""", (*normalized.values(), revision+1))
         return dict(normalized, revision=revision+1, invalid=False)
 
     def close(self):

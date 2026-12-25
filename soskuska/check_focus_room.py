@@ -117,6 +117,39 @@ def check(app):
     app.open_focus_room()
     assert room.phase == 'ready' and room.avatar.cget('image') is room.mochi_images['waiting']
 
+    app.navigate('Settings')
+    settings = app.settings_page
+    settings.mochi_checkbox.deselect()
+    assert settings.dirty() and app.preferences['mochi_animations'] == 1
+    app.navigate('Dashboard')
+    app.navigate('Settings')
+    assert settings.mochi_animations.get() == 0
+    settings.save_button.invoke()
+    assert not settings.dirty()
+    assert app.preferences['mochi_animations'] == app.store.preferences()['mochi_animations'] == 0
+    app.navigate('Dashboard')
+    app.open_focus_room()
+    room.start.invoke()
+    app.running_since -= target + 1
+    with patch.object(app, 'after'):
+        app.tick()
+    assert room.phase == 'break' and room.celebration_started is None
+    assert room.avatar.cget('image') is room.mochi_images['sleeping']
+    room.skip.invoke()
+    assert room.avatar.cget('image') is room.mochi_images['success']
+    assert len(app.store.recent_sessions()) == 5
+
+    app.navigate('Settings')
+    settings.mochi_checkbox.select()
+    settings.save_button.invoke()
+    app.navigate('Dashboard')
+    app.open_focus_room()
+    room.start.invoke()
+    app.running_since -= target + 1
+    with patch.object(app, 'after'):
+        app.tick()
+    assert room.phase == 'break' and room.celebration_started is not None
+
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as temp:
