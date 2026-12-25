@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydané
+
+- Mochi krátko oslávi uložené sústredenie a počas prestávky spí.
+
 ## 0.35.0 — 2026-12-17
 
 - Po zmazaní chatu už jeho odpovede nemožno vybrať na tvorbu kartičky, ani keď zlyhá načítanie histórie. Otvorenie uloženej kartičky zachová rozpísané vyhľadávanie v Kartičkách.

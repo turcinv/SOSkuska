@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- Mochi gives a brief celebration after a saved focus session and sleeps during the break.
+
 ## 0.35.0 — 2026-12-17
 
 - After deleting a chat, its replies can no longer be selected for flashcard export even if the history list fails to refresh. Opening a saved card preserves unsubmitted search text in Flashcards.

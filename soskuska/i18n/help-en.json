@@ -28,7 +28,7 @@
       "summary": "Time your study with a focus timer and keep an eye on your day, streak and upcoming exams.",
       "page": "Dashboard",
       "blocks": [
-        {"text": "Choose **Open Focus Room** for a quiet view of the same timer with Mochi. Reaching the focus target in the room starts a five-minute break after the session is saved. Leaving the room or choosing **Skip break** ends the break early."},
+        {"text": "Choose **Open Focus Room** for a quiet view of the same timer with Mochi. Reaching the focus target in the room starts a five-minute break after the session is saved. Leaving the room or choosing **Skip break** ends the break early. Mochi gives a short celebration after the session is saved, then sleeps during the break."},
         {"heading": "Run a focus session"},
         {"steps": [
           "Choose a subject in the Focus room. A session always belongs to one subject.",

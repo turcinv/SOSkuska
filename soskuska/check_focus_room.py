@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app import Dashboard
-from focus_room import BREAK_SECONDS
+from focus_room import BREAK_SECONDS, CELEBRATION_STEP
 
 
 def check(app):
@@ -55,16 +55,21 @@ def check(app):
         room.finish.invoke()
     assert room.phase == 'failed' and app.session_open
     assert 'Press Finish' in room.status.cget('text')
+    assert room.celebration_started is None
     assert room.pause.cget('state') == 'disabled' and room.break_until is None
     with patch.object(app, 'schedule_focus_reveal') as reveal:
         app.show_focus_retry()
         reveal.assert_called_once_with(room.finish, idle=True)
-    room.finish.invoke()
+    with patch('focus_room.time', wraps=time) as clock:
+        clock.monotonic.return_value = time.monotonic()
+        room.finish.invoke()
+        assert room.avatar.cget('image') is room.celebration_frames[0]
     room.finish_focus()  # A repeat callback cannot save again.
     assert room.phase == 'saved' and len(app.store.recent_sessions()) == 1
     assert app.store.recent_sessions()[0]['subject_id'] == subject
 
     room.start.invoke()
+    assert room.celebration_started is None
     target = app.focus_target
     app.running_since -= target + 1
     with patch.object(app, 'after'), patch('focus_room.time', wraps=time) as clock:
@@ -73,8 +78,19 @@ def check(app):
     assert room.phase == 'break' and not app.session_open
     assert 0 < room.break_until - time.monotonic() <= BREAK_SECONDS
     assert room.clock.time_label.cget('text') == '05:00'
+    assert room.avatar.cget('image') is room.celebration_frames[0]
     assert app.store.pending_focus() is None
     assert app.store.recent_sessions()[0]['seconds'] == target
+    with patch('focus_room.time', wraps=time) as clock:
+        started = room.celebration_started
+        clock.monotonic.return_value = started + CELEBRATION_STEP * 1.5
+        room.render()
+        assert room.avatar.cget('image') is room.celebration_frames[1]
+        clock.monotonic.return_value = started + CELEBRATION_STEP * 5
+        room.render()
+        assert room.phase == 'break' and room.celebration_started is None
+        assert room.avatar.cget('image') is room.mochi_images['sleeping']
+        assert room.status.cget('text') == 'Mochi is resting during the break'
     room.break_until = time.monotonic() - 1
     room.render()
     assert room.phase == 'saved' and app.store.pending_focus() is None
@@ -86,8 +102,20 @@ def check(app):
         app.tick()
     assert room.phase == 'break'
     room.skip.invoke()
-    assert room.phase == 'saved' and room.break_until is None
+    assert room.phase == 'saved' and room.break_until is None and room.celebration_started is None
+    assert room.avatar.cget('image') is room.mochi_images['success']
     assert len(app.store.recent_sessions()) == 3
+
+    room.start.invoke()
+    app.running_since -= target + 1
+    with patch.object(app, 'after'):
+        app.tick()
+    assert room.celebration_started is not None
+    app.navigate('Statistics')
+    assert room.celebration_started is None and room.break_until is None
+    app.navigate('Dashboard')
+    app.open_focus_room()
+    assert room.phase == 'ready' and room.avatar.cget('image') is room.mochi_images['waiting']
 
 
 if __name__ == '__main__':
