@@ -12,6 +12,7 @@ from tutor_visuals import mochi_image
 import ui_kit
 
 BREAK_SECONDS = 5 * 60
+CELEBRATION_STEP = 0.35
 # Clock caption, Mochi artwork, and companion message for each visible phase.
 STATES = {
     'ready': ('Focus session', 'waiting', 'Mochi is ready'),
@@ -19,7 +20,7 @@ STATES = {
     'paused': ('Paused', 'resting', 'Mochi is taking a breather'),
     'failed': ('Paused', 'waiting', ''),
     'saved': ('Focus session', 'success', 'Mochi celebrates your saved session'),
-    'break': ('Break', 'success', 'Mochi celebrates your saved session'),
+    'break': ('Break', 'sleeping', 'Mochi is resting during the break'),
     'recovery': ('Focus session', 'waiting', 'Check the Dashboard for your saved session.'),
 }
 
@@ -30,6 +31,8 @@ class FocusRoom(ctk.CTkFrame):
         self.app = app
         self.break_until = None
         self.saved = False
+        self.celebration_started = None
+        self.celebration_frames = ()
         self.phase = None
         self.clock_values = None
         self.subjects = ()
@@ -43,7 +46,8 @@ class FocusRoom(ctk.CTkFrame):
         visual.grid(row=7, column=0, pady=(4, 12))
         self.clock = FocusClock(visual, app)
         self.clock.grid(row=0, column=0)
-        self.mochi_images = {state: mochi_image(state) for state in ('waiting', 'studying', 'resting', 'success')}
+        self.mochi_images = {state: mochi_image(state)
+                             for state in ('waiting', 'studying', 'resting', 'success', 'sleeping')}
         self.avatar = ctk.CTkLabel(visual, text='', text_color=C['focus_text'])
         self.avatar.grid(row=0, column=1, padx=(8, 0))
         self.status = app.label(self, '', 14, 'focus_text', justify='left')
@@ -72,6 +76,7 @@ class FocusRoom(ctk.CTkFrame):
     def hide(self):
         self.break_until = None
         self.saved = False
+        self.celebration_started = None
         self.start_notice.grid_remove()
         self.grid_remove()
 
@@ -95,20 +100,44 @@ class FocusRoom(ctk.CTkFrame):
             self.app.finish_focus()
 
     def skip_break(self):
-        if self.app.focus_room_visible():
+        if self.app.focus_room_visible() and self.phase == 'break':
             self.break_until = None
+            self.celebration_started = None
             self.render()
 
     def session_saved(self, elapsed, target):
         self.saved = bool(elapsed)
+        now = time.monotonic()
+        if self.saved:
+            if not self.celebration_frames:
+                self.celebration_frames = tuple(mochi_image('success', sparkle=size) for size in (5, 9, 12, 6))
+            self.celebration_started = now
         if elapsed >= target:
-            self.break_until = time.monotonic() + BREAK_SECONDS
+            self.break_until = now + BREAK_SECONDS
         self.render()
+
+    def render_mochi(self, phase, artwork, message, now):
+        image = self.mochi_images[artwork]
+        # Use the room's existing refresh and elapsed time so a delayed tick
+        # skips old frames and cannot extend the break or replay the animation.
+        if self.celebration_started is not None:
+            frame = int((now - self.celebration_started) / CELEBRATION_STEP)
+            if phase in ('saved', 'break') and frame < len(self.celebration_frames):
+                image = self.celebration_frames[frame]
+                message = 'Mochi celebrates your saved session'
+            else:
+                self.celebration_started = None
+        text = self.app.focus_retry_label.cget('text') if phase == 'failed' else tr(self.app, message)
+        if self.avatar.cget('image') is not image:
+            self.avatar.configure(image=image)
+        if self.status.cget('text') != text:
+            self.status.configure(text=text)
 
     def render(self):
         app = self.app
         if not app.focus_room_visible():
             return
+        now = time.monotonic()
         total = app.preferences['focus_minutes'] * 60
         remaining = total
         if app.session_open:
@@ -117,7 +146,7 @@ class FocusRoom(ctk.CTkFrame):
             phase = 'failed' if app.session_save_failed else ('active' if app.running_since is not None else 'paused')
         else:
             if self.break_until is not None:
-                remaining_break = math.ceil(self.break_until - time.monotonic())
+                remaining_break = math.ceil(self.break_until - now)
                 if remaining_break <= 0:
                     self.break_until = None
                 else:
@@ -126,10 +155,9 @@ class FocusRoom(ctk.CTkFrame):
                      'recovery' if app.recovery_panel.winfo_manager() else
                      'saved' if self.saved else 'ready')
         caption, artwork, message = STATES[phase]
+        self.render_mochi(phase, artwork, message, now)
         if phase != self.phase:
             self.phase = phase
-            self.avatar.configure(image=self.mochi_images[artwork])
-            self.status.configure(text=app.focus_retry_label.cget('text') if phase == 'failed' else tr(app, message))
             self.start.grid() if phase in ('ready', 'saved') else self.start.grid_remove()
             self.skip.grid() if phase == 'break' else self.skip.grid_remove()
             self.pause.grid() if app.session_open else self.pause.grid_remove()

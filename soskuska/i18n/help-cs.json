@@ -28,7 +28,7 @@
       "summary": "Měřte si čas učení časovačem a sledujte svůj den, sérii dní a blížící se zkoušky.",
       "page": "Dashboard",
       "blocks": [
-        {"text": "Zvolte **Otevřít místnost pro soustředění** a zobrazte stejný časovač s Mochi. Po dosažení cíle v místnosti a uložení sezení začne pětiminutová přestávka. Přestávku ukončí odchod z místnosti nebo volba **Přeskočit přestávku**."},
+        {"text": "Zvolte **Otevřít místnost pro soustředění** a zobrazte stejný časovač s Mochi. Po dosažení cíle v místnosti a uložení sezení začne pětiminutová přestávka. Přestávku ukončí odchod z místnosti nebo volba **Přeskočit přestávku**. Po uložení sezení Mochi krátce oslaví úspěch a pak během přestávky spí."},
         {"heading": "Spuštění soustředění"},
         {"steps": [
           "V Prostoru pro soustředění vyberte předmět. Soustředění vždy patří k jednomu předmětu.",

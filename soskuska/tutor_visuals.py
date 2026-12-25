@@ -15,7 +15,7 @@ MOCHI_LABELS = {
 }
 
 
-def mochi_image(state):
+def mochi_image(state, *, sparkle=0):
     """Draw a small, high-DPI cat portrait in the existing brand palette."""
     image = Image.new('RGBA', (192, 192))
     draw = ImageDraw.Draw(image)
@@ -28,7 +28,7 @@ def mochi_image(state):
     draw.ellipse((49, 112, 67, 122), fill=inner)
     draw.ellipse((125, 112, 143, 122), fill=inner)
     for x in (74, 118):
-        if state in ('success', 'resting'):
+        if state in ('success', 'resting', 'sleeping'):
             draw.arc((x - 9, 97, x + 9, 115), 190, 350, fill=ink, width=4)
         else:
             draw.ellipse((x - 4, 97, x + 4, 109), fill=ink)
@@ -42,10 +42,20 @@ def mochi_image(state):
     elif state == 'success':
         draw.ellipse((127, 119, 175, 167), fill='#BAE8D4')
         draw.line(((139, 143), (148, 151), (162, 134)), fill='#234D43', width=5, joint='curve')
+        if sparkle:
+            for x, y, color in ((153, 32, '#F5D79D'), (171, 53, inner), (29, 68, fur)):
+                draw.polygon(((x, y-sparkle), (x+3, y-3), (x+sparkle, y), (x+3, y+3),
+                              (x, y+sparkle), (x-3, y+3), (x-sparkle, y), (x-3, y-3)), fill=color)
     elif state == 'studying':
         draw.polygon(((110, 125), (132, 117), (153, 125), (173, 117), (173, 151),
                       (153, 159), (132, 151), (110, 159)), fill='#C9B6F2', outline=ink, width=3)
         draw.line(((153, 126), (153, 155)), fill=ink, width=3)
+    elif state == 'sleeping':
+        moon = Image.new('L', image.size)
+        crescent = ImageDraw.Draw(moon)
+        crescent.ellipse((150, 54, 170, 74), fill=255)
+        crescent.ellipse((157, 50, 175, 69), fill=0)
+        image.paste('#F5D79D', (0, 0), moon)
     elif state != 'resting':
         draw.polygon(((151, 29), (156, 40), (167, 45), (156, 50),
                       (151, 61), (146, 50), (135, 45), (146, 40)), fill='#C9B6F2')
