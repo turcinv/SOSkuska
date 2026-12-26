@@ -141,7 +141,7 @@
       "summary": "See what you have done in the last 7 days, the last 30 days or all time.",
       "page": "Statistics",
       "blocks": [
-        {"text": "Open **Knowledge map** to see correct, wrong and unanswered questions by saved topic for the selected period. **Review test with mistakes** opens the latest relevant result. **Practise this topic** opens test setup for a matching topic with questions in the current bank. Select a subject node to collapse or expand its branch. Select a connected topic node to see the counts and available actions."},
+        {"text": "Open **Knowledge map** to see correct, wrong and unanswered questions by saved topic for the selected period. **Review test with mistakes** opens the latest relevant result. **Practise this topic** opens test setup for a matching topic with questions in the current bank. Select a subject node to collapse or expand its branch. Select a connected topic node to see the counts and available actions. **Open questions** opens the current Question Bank with that topic selected."},
         {"bullets": [
           "Focus: saved study time and sessions, per subject and per day. Running or unsaved time is not included.",
           "Practice tests: accuracy over completed tests, where every question counts the same and unanswered questions count as incorrect.",

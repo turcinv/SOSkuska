@@ -587,6 +587,12 @@ class Store(FocusStoreMixin):
             self.db.execute("DELETE FROM questions WHERE id=?", (question_id,))
         return True
 
+    def question_bank_snapshot(self, subject_id):
+        """Read a consistent destination before switching to a filtered bank."""
+        with self.db:
+            self.db.execute("BEGIN")
+            return self.subject(subject_id), self.topics(subject_id), self.questions(subject_id)
+
     def practice_pool(self, subject_id, topic="all", difficulty=None):
         practice_settings(1, None, difficulty)
         if self.subject(subject_id) is None:

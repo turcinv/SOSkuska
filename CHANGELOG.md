@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add an Open questions shortcut to Knowledge Map topics.
+
 - Show the Knowledge Map as a connected graph with collapsible subject branches and selectable topic details.
 
 - Add an Animate Mochi setting. Existing databases default to on, and backups from schema 10 can still be restored.

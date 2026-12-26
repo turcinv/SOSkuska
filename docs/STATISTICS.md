@@ -24,6 +24,8 @@ Choose **Practise this topic** on the knowledge map to open test setup for that 
 
 The Knowledge Map groups topics into connected branches by subject. Select a subject to collapse or expand its branch. Each topic node shows its percentage of correct answers in the selected period. Select it to see the counts and available practice or review shortcuts.
 
+Choose **Open questions** to see a topic in the Question Bank, including topics without current questions. A saved topic needs a matching live subject and topic. For an uncategorized result, the shortcut selects **No topic**. Existing search text stays in place.
+
 ## Implementation and limits
 
 `statistics_page.py` renders the report; `study_statistics.py` runs queries through `Store.statistics()`. Four aggregates share one read transaction. The feature introduced no schema change (schema 5 at v0.6.0; current schema is 10) or new dependencies and does not write data. Refresh is manual or on reopening, without a background timer. Read failures keep the previous report with a retry notice; it may be stale.

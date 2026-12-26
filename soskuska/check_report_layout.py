@@ -122,7 +122,7 @@ def report_layout(app,scale):
         assert graph.selection == key
         details = graph.detail
         actions = [item for item in details.winfo_children() if isinstance(item, ctk.CTkButton)]
-        assert len(actions) == 2 and '99' in node.cget('text') and '100%' not in node.cget('text')
+        assert len(actions) == 3 and '99' in node.cget('text') and '100%' not in node.cget('text')
         for size in ('1440x900', '1024x700'):
             app.geometry(size)
             app.update()

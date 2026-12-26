@@ -182,13 +182,29 @@ class QuestionBankPage(ctk.CTkFrame):
     def menu(self, parent, variable, values, command=None, **kwargs):
         return ui_kit.option_menu(self.app, parent, variable, values, command=command, **kwargs)
 
-    def load_subject(self, subject_id):
+    def has_unfinished_work(self):
+        generator = self._generator
+        importer = self.importer
+        return (self.question_form.winfo_manager() or self.topic_form.winfo_manager()
+                or importer.preview is not None or (importer.process is not None and importer.kind == 'parse')
+                or (generator is not None and (generator.busy or generator.reading
+                                               or generator.preview is not None or generator.replace_row.winfo_manager())))
+
+    def load_subject(self, subject_id, *, topic="all"):
         if self.importer.saving:return
+        snapshot = None
+        if topic != "all":
+            snapshot = self.app.store.question_bank_snapshot(subject_id)
+            subject, topics, _ = snapshot
+            if subject is None:
+                raise ValueError("This subject no longer exists.")
+            if topic is not None and not any(item["id"] == topic for item in topics):
+                raise ValueError("This topic no longer exists in this subject.")
         self.importer.cancel()
         if self.subject_id == subject_id:
             self.cancel_delete()
             try:
-                self.refresh()
+                self.refresh(snapshot=snapshot, topic=topic)
                 self.status.configure(text='')
             except sqlite3.Error:
                 self.status.configure(text=tr(self.app, 'Could not refresh the question bank. Your draft is kept; reopen Questions to retry.'))
@@ -200,13 +216,14 @@ class QuestionBankPage(ctk.CTkFrame):
         self.hide_topic_form()
         self.cancel_delete()
         self.topic_filter.set("All topics")
-        self.difficulty_filter.set("All difficulties")
-        self.query.set("")
+        if topic == "all":
+            self.difficulty_filter.set("All difficulties")
+            self.query.set("")
         self.status.configure(text=tr(self.app, 'AI generation was closed; its unsaved drafts were discarded. Your notes are kept.') if discarded else '')
-        self.refresh()
+        self.refresh(snapshot=snapshot, topic=topic)
 
-    def refresh(self):
-        subject = self.app.store.subject(self.subject_id)
+    def refresh(self, *, snapshot=None, topic="all"):
+        subject = snapshot[0] if snapshot is not None else self.app.store.subject(self.subject_id)
         self.subject_snapshot = dict(subject) if subject else None
         if self._generator is not None:
             self._generator.sync_target()
@@ -227,10 +244,10 @@ class QuestionBankPage(ctk.CTkFrame):
             self.add_topic_button.configure(state="normal")
             self.csv_button.configure(state="normal")
             self.generate_button.configure(state="normal")
-        selected_filter = self.filter_topics.get(self.topic_filter.get(), "all")
+        selected_filter = self.filter_topics.get(self.topic_filter.get(), "all") if topic == "all" else topic
         selected_label = self.question_topic.get()
         selected_form = self.form_topics.get(selected_label)
-        topics = self.app.store.topics(self.subject_id) if subject else []
+        topics = snapshot[1] if snapshot is not None else self.app.store.topics(self.subject_id) if subject else []
         choices = {f'Topic: {topic["name"]}': topic["id"] for topic in topics}
         self.filter_topics = {"All topics": "all", "No topic": None, **choices}
         self.form_topics = {"No topic": None, **choices}
@@ -245,14 +262,14 @@ class QuestionBankPage(ctk.CTkFrame):
         self.question_topic_menu.configure(values=list(self.form_topics))
         self.topic_filter.set(next((k for k, v in self.filter_topics.items() if v == selected_filter), "All topics"))
         self.question_topic.set(next((k for k, v in self.form_topics.items() if v == selected_form), "No topic"))
-        self.filter_changed(reset=False)
+        self.filter_changed(reset=topic != "all", snapshot=snapshot)
 
-    def filter_changed(self, _value=None, *, reset=True):
+    def filter_changed(self, _value=None, *, reset=True, snapshot=None):
         selected = self.filter_topics.get(self.topic_filter.get(), "all")
         state = "normal" if isinstance(selected, int) else "disabled"
         self.edit_topic_button.configure(state=state)
         self.delete_topic_button.configure(state=state)
-        self.render_questions(reset=reset)
+        self.render_questions(reset=reset, snapshot=snapshot)
 
     def show_topic_form(self, topic_id=None):
         if self.subject_id is None:
@@ -418,17 +435,20 @@ class QuestionBankPage(ctk.CTkFrame):
         self.question_page+=offset
         self.render_questions(reset=False)
 
-    def render_questions(self, reset=True):
+    def render_questions(self, reset=True, *, snapshot=None):
         if reset:self.question_page=0
         for widget in self.cards.winfo_children():
             widget.destroy()
-        questions = self.app.store.questions(self.subject_id) if self.subject_id is not None else []
+        if snapshot is None:
+            questions = self.app.store.questions(self.subject_id) if self.subject_id is not None else []
+            topics = self.app.store.topics(self.subject_id) if self.subject_id is not None else []
+        else:
+            _, topics, questions = snapshot
         topic = self.filter_topics.get(self.topic_filter.get(), "all")
         difficulty = self.difficulty_filter.get()
         visible = [q for q in questions if matches(self.query.get(), q["prompt"])
                    and (topic == "all" or q["topic_id"] == topic)
                    and (difficulty == "All difficulties" or q["difficulty"] == difficulty)]
-        topics = self.app.store.topics(self.subject_id) if self.subject_id is not None else []
         self.count_label.configure(text=tr(self.app, '{v0} topics · {v1} of {v2} questions', v0=len(topics), v1=len(visible), v2=len(questions)))
         pages=max(1,(len(visible)+49)//50)
         self.question_page=max(0,min(self.question_page,pages-1))

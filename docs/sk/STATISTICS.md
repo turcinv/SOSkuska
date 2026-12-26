@@ -24,6 +24,8 @@ Tlačidlo **Precvičiť túto tému** v mape znalostí otvorí nastavenie testu 
 
 Mapa znalostí zoskupuje témy do prepojených vetiev podľa predmetov. Výberom predmetu jeho vetvu zbalíte alebo rozbalíte. Uzol témy zobrazuje podiel správnych odpovedí za vybrané obdobie. Jeho výberom zobrazíte počty a dostupné tlačidlá na precvičenie alebo prezeranie výsledkov.
 
+Voľba **Otvoriť otázky** zobrazí tému v banke otázok, aj keď zatiaľ nemá žiadne otázky. Uložená téma musí zodpovedať existujúcemu predmetu a téme. Pri výsledku bez témy skratka vyberie **Bez témy**. Vyhľadávací dopyt zostane zachovaný.
+
 ## Implementácia a obmedzenia
 
 `statistics_page.py` zobrazuje prehľad; `study_statistics.py` obsahuje dotazy a zostavenie reportu cez `Store.statistics()`. Štyri agregácie bežia v jednej čítacej transakcii. Aktuálna schéma je 10; štatistiky nepridávajú závislosti ani zápisy do údajov. Aktualizácia je ručná alebo pri návrate, bez časovača na pozadí. Pri chybe načítania zostane predchádzajúci prehľad a možno skúsiť Refresh; nemusí byť aktuálny.
