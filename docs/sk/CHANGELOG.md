@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Pridaná skratka Otvoriť otázky pre témy v mape znalostí.
+
 - Mapa znalostí zobrazuje prepojené uzly so zbaliteľnými vetvami predmetov a podrobnosťami vybratej témy.
 
 - Nastavenie Animovať Mochi umožňuje vypnúť animácie. V existujúcich databázach sú predvolene zapnuté a zálohy schémy 10 je stále možné obnoviť.

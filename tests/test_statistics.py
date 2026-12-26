@@ -208,9 +208,15 @@ class StatisticsTests(unittest.TestCase):
         current = {row["topic_name"]: row for row in self.report()["practice_by_topic"]}
         self.assertEqual(current["Stack"]["practice_topic_id"], stack)
         self.assertEqual(current["Queue"]["practice_topic_id"], queue)
+        question = next(row for row in self.store.questions(subject) if row["topic_id"] == queue)
+        self.store.delete_question(question["id"])
+        empty_topic = next(row for row in self.report()["practice_by_topic"] if row["topic_name"] == "Queue")
+        self.assertEqual(empty_topic["bank_topic_id"], queue)
+        self.assertIsNone(empty_topic["practice_topic_id"])
         self.store.update_topic(stack, "Renamed stack")
         renamed = {row["topic_name"]: row for row in self.report()["practice_by_topic"]}
         self.assertIsNone(renamed["Stack"]["practice_topic_id"])
+        self.assertIsNone(renamed["Stack"]["bank_topic_id"])
         self.store.delete_subject(subject)
         replacement = self.store.create_subject("Data structures")
         replacement_topic = self.store.create_topic(replacement, "Stack")
@@ -224,6 +230,7 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(set(rows), {(None, "Stack"), (None, "Queue"), (replacement, "Stack")})
         self.assertEqual(rows[None, "Stack"]["review_attempt_id"], attempt)
         self.assertIsNone(rows[None, "Stack"]["practice_topic_id"])
+        self.assertIsNone(rows[None, "Stack"]["bank_topic_id"])
         self.assertEqual(rows[None, "Queue"]["correct"], 1)
         self.assertIsNone(rows[replacement, "Stack"]["review_attempt_id"])
         self.assertEqual(rows[replacement, "Stack"]["practice_topic_id"], replacement_topic)

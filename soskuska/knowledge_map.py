@@ -1,4 +1,6 @@
 """Interactive subject and topic graph for saved Statistics results."""
+import sqlite3
+
 import customtkinter as ctk
 
 from localization import tr
@@ -165,7 +167,17 @@ class KnowledgeMap(ctk.CTkFrame):
         if row['review_attempt_id'] is not None:
             app.button(card, tr(app, 'Review test with mistakes'),
                        lambda: self.open_result(card, row['review_attempt_id'])).grid(
-                           row=5, column=0, sticky='w', padx=18, pady=(0, 12))
+                           row=5, column=0, sticky='w', padx=18, pady=(0, 8))
+        bank_available = row['subject_id'] is not None and (row['topic_name'] is None or row['bank_topic_id'] is not None)
+        notice = app.label(card, '', 13, 'secondary')
+        questions = app.button(card, tr(app, 'Open questions'),
+                               lambda: self.open_questions(card, row, notice),
+                               primary=bank_available and row['practice_topic_id'] is None)
+        questions.grid(row=6, column=0, sticky='w', padx=18, pady=(0, 12))
+        if not bank_available:
+            questions.configure(state='disabled')
+            notice.configure(text=tr(app, 'This saved topic is unavailable in Question Bank.'))
+            notice.grid(row=7, column=0, sticky='ew', padx=18, pady=(0, 12))
         wrap_labels(card, app)
         if index < len(branch.rows) - 1:
             bridge = self.detail_bridge = ctk.CTkFrame(branch, width=44, fg_color='transparent')
@@ -190,6 +202,18 @@ class KnowledgeMap(ctk.CTkFrame):
         practice = self.app.practice_page
         if self.app.current_page == 'Practice Tests' and practice.load_ok:
             practice.prepare_for(subject_id, topic_id=topic_id)
+
+    def open_questions(self, card, row, notice):
+        if (not self.visible() or not card.winfo_exists() or row['subject_id'] is None
+                or (row['topic_name'] is not None and row['bank_topic_id'] is None)):
+            return
+        try:
+            self.app.open_question_bank(row['subject_id'], topic=row['bank_topic_id'])
+        except (ValueError, sqlite3.Error) as exc:
+            message = str(exc) if isinstance(exc, ValueError) else 'Could not open questions. Please try again.'
+            notice.configure(text=tr(self.app, message))
+            notice.grid(row=7, column=0, sticky='ew', padx=18, pady=(0, 12))
+            self.app.scroll.reveal_if_outside(notice)
 
 
 def topic_accuracy(row):

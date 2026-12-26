@@ -165,11 +165,70 @@ def check_knowledge_map(app):
     assert item['topic_name'] == 'Topic 01'
     app.store.discard_practice(practice.active_id)
     app.navigate('Statistics')
+
+    bank = app.question_bank
+    draft_subject = app.store.create_subject('Retained draft subject')
+    app.open_question_bank(draft_subject)
+    bank.query.set('Question')
+    bank.show_question_form()
+    bank.prompt_entry.insert('1.0', 'Draft question')
+    app.navigate('My Subjects')
+    app.subject_page.ask_delete(draft_subject)
+    app.subject_page.confirm_delete()
+    assert app.store.subject(draft_subject) is None
+    app.navigate('Statistics')
+    select_topic('Topic 01')
+    detail_button('Open questions').invoke()
+    assert app.current_page == 'Question Bank'
+    assert bank.subject_id == draft_subject and bank.prompt_entry.get('1.0', 'end-1c') == 'Draft question'
+    assert bank.question_form.winfo_manager()
+    app.update_idletasks()
+    assert 'Finish the current work' in bank.count_label.cget('text')
+    assert viewport.winfo_rooty() <= bank.count_label.winfo_rooty()
+    assert bank.count_label.winfo_rooty() + bank.count_label.winfo_height() <= viewport.winfo_rooty() + viewport.winfo_height()
+    bank.hide_question_form()
+
+    app.navigate('Statistics')
+    select_topic('Topic 01')
+    with patch.object(app.store, 'questions', side_effect=sqlite3.OperationalError('locked')):
+        detail_button('Open questions').invoke()
+    assert app.current_page == 'Statistics' and bank.subject_id == draft_subject and bank.query.get() == 'Question'
+    assert 'Could not open questions. Please try again.' in texts(knowledge.detail)
+    app.store.update_topic(destination, 'Renamed topic')
+    detail_button('Open questions').invoke()
+    assert app.current_page == 'Question Bank' and bank.subject_id == sid
+    assert bank.topic_filter.get() == 'Topic: Renamed topic'
+    assert bank.query.get() == 'Question'
+    assert 'Question 1?' in texts(bank.cards) and 'Question 0?' not in texts(bank.cards)
+    app.store.update_topic(destination, 'Topic 01')
+    app.navigate('Statistics')
+
+    empty = next(row for row in knowledge.rows if row['topic_name'] == 'Topic 02')
+    question = next(row for row in app.store.questions(sid) if row['topic_id'] == empty['bank_topic_id'])
+    app.store.delete_question(question['id'])
+    page.load()
+    select_topic('Topic 02')
+    assert knowledge.nodes[(*subject_key, 'Topic 02')][3]['practice_topic_id'] is None
+    detail_button('Open questions').invoke()
+    assert bank.filter_topics[bank.topic_filter.get()] == empty['bank_topic_id']
+    assert 'No matching questions. Try different filters.' in texts(bank.cards)
+    app.navigate('Statistics')
+
     button = topic_button('Topic 01')
     app.store.delete_topic(destination)
+    detail_button('Open questions').invoke()
+    assert app.current_page == 'Statistics' and 'This topic no longer exists in this subject.' in texts(knowledge.detail)
     button.invoke()
     assert 'no longer exists' in practice.status.cget('text')
     assert practice.start_button.cget('state') == 'disabled'
+    app.navigate('Statistics')
+    unassigned = app.store.start_practice(sid, 1, None)
+    app.store.complete_practice(unassigned)
+    page.load()
+    select_topic(None)
+    detail_button('Open questions').invoke()
+    assert app.current_page == 'Question Bank' and bank.topic_filter.get() == 'No topic'
+    assert 'Question 1?' in texts(bank.cards) and 'Question 0?' not in texts(bank.cards)
     app.navigate('Statistics')
     page.map_button.invoke()
     app.update_idletasks()

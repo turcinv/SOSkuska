@@ -745,23 +745,39 @@ class Dashboard(ctk.CTk):
             self.refresh_data()
         self.scroll._parent_canvas.yview_moveto(0)
 
-    def open_question_bank(self, subject_id):
+    def open_question_bank(self, subject_id, *, topic="all"):
         if self.question_bank.importer.saving or self.flashcard_page.importer.saving:
+            if topic != "all":
+                raise ValueError("Wait for the CSV import to finish before navigating.")
             return
+        if topic != "all":
+            if self.question_bank.has_unfinished_work():
+                # The draft can outlive its subject. Show the retained editor
+                # without refreshing it so the user can still copy or cancel it.
+                self.show_question_bank()
+                self.question_bank.count_label.configure(text=tr(self, 'Finish the current work in Question Bank, then open the topic again.'))
+                return
+            # Validate and load the filtered snapshot before hiding Statistics.
+            self.question_bank.load_subject(subject_id, topic=topic)
         self.flashcard_page.importer.cancel()
         self.cancel_focus_discard()
-        try:
-            subject = self.store.subject(subject_id)
-        except sqlite3.Error:
-            if self.question_bank.subject_id != subject_id:
-                self.show_notice(tr(self, 'Could not refresh the question bank. Your draft is kept; reopen Questions to retry.'))
+        if topic == "all":
+            try:
+                subject = self.store.subject(subject_id)
+            except sqlite3.Error:
+                if self.question_bank.subject_id != subject_id:
+                    self.show_notice(tr(self, 'Could not refresh the question bank. Your draft is kept; reopen Questions to retry.'))
+                    return
+                # Reopen the retained editor; load_subject owns the read retry notice.
+                subject = True
+            if subject is None:
+                self.navigate("My Subjects")
+                self.show_notice(tr(self, 'This subject no longer exists.'))
                 return
-            # Reopen the retained editor; load_subject owns the read retry notice.
-            subject = True
-        if subject is None:
-            self.navigate("My Subjects")
-            self.show_notice(tr(self, 'This subject no longer exists.'))
-            return
+            self.question_bank.load_subject(subject_id)
+        self.show_question_bank()
+
+    def show_question_bank(self):
         self.subject_page.cancel_delete()
         if self.focus_room_visible():
             self.focus_room.hide()
@@ -774,7 +790,6 @@ class Dashboard(ctk.CTk):
         self.settings_page.grid_remove()
         if self.help_page is not None:
             self.help_page.grid_remove()
-        self.question_bank.load_subject(subject_id)
         self.question_bank.grid()
         self.current_page = "Question Bank"
         self.update_sidebar_selection("My Subjects")
