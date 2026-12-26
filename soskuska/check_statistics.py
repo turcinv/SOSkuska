@@ -167,21 +167,32 @@ def check_knowledge_map(app):
     app.navigate('Statistics')
 
     bank = app.question_bank
-    app.open_question_bank(other)
+    draft_subject = app.store.create_subject('Retained draft subject')
+    app.open_question_bank(draft_subject)
     bank.query.set('Question')
-    bank.show_topic_form()
-    bank.topic_entry.insert(0, 'Draft topic')
+    bank.show_question_form()
+    bank.prompt_entry.insert('1.0', 'Draft question')
+    app.navigate('My Subjects')
+    app.subject_page.ask_delete(draft_subject)
+    app.subject_page.confirm_delete()
+    assert app.store.subject(draft_subject) is None
     app.navigate('Statistics')
     select_topic('Topic 01')
     detail_button('Open questions').invoke()
-    assert app.current_page == 'Statistics'
-    assert bank.subject_id == other and bank.topic_entry.get() == 'Draft topic'
-    assert 'Finish the current work in Question Bank, then open the topic again.' in texts(knowledge.detail)
-    bank.hide_topic_form()
+    assert app.current_page == 'Question Bank'
+    assert bank.subject_id == draft_subject and bank.prompt_entry.get('1.0', 'end-1c') == 'Draft question'
+    assert bank.question_form.winfo_manager()
+    app.update_idletasks()
+    assert 'Finish the current work' in bank.count_label.cget('text')
+    assert viewport.winfo_rooty() <= bank.count_label.winfo_rooty()
+    assert bank.count_label.winfo_rooty() + bank.count_label.winfo_height() <= viewport.winfo_rooty() + viewport.winfo_height()
+    bank.hide_question_form()
 
+    app.navigate('Statistics')
+    select_topic('Topic 01')
     with patch.object(app.store, 'questions', side_effect=sqlite3.OperationalError('locked')):
         detail_button('Open questions').invoke()
-    assert app.current_page == 'Statistics' and bank.subject_id == other and bank.query.get() == 'Question'
+    assert app.current_page == 'Statistics' and bank.subject_id == draft_subject and bank.query.get() == 'Question'
     assert 'Could not open questions. Please try again.' in texts(knowledge.detail)
     app.store.update_topic(destination, 'Renamed topic')
     detail_button('Open questions').invoke()
@@ -217,6 +228,7 @@ def check_knowledge_map(app):
     select_topic(None)
     detail_button('Open questions').invoke()
     assert app.current_page == 'Question Bank' and bank.topic_filter.get() == 'No topic'
+    assert 'Question 1?' in texts(bank.cards) and 'Question 0?' not in texts(bank.cards)
     app.navigate('Statistics')
     page.map_button.invoke()
     app.update_idletasks()
