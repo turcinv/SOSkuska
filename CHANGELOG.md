@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Show the Knowledge Map as a connected graph with collapsible subject branches and selectable topic details.
+
 - Add an Animate Mochi setting. Existing databases default to on, and backups from schema 10 can still be restored.
 
 - Mochi gives a brief celebration after a saved focus session and sleeps during the break.

@@ -22,6 +22,8 @@ História zahŕňa aj záznamy nad limit posledných 20 hodnotení na obrazovke 
 
 Tlačidlo **Precvičiť túto tému** v mape znalostí otvorí nastavenie testu pre daný predmet a tému. Zobrazí sa, ak má zodpovedajúca téma v banke otázky. Mapa zachováva názvy z dokončených testov. Premenovaná téma sa pod novým názvom môže objaviť až po ďalšom dokončenom teste.
 
+Mapa znalostí zoskupuje témy do prepojených vetiev podľa predmetov. Výberom predmetu jeho vetvu zbalíte alebo rozbalíte. Uzol témy zobrazuje podiel správnych odpovedí za vybrané obdobie. Jeho výberom zobrazíte počty a dostupné tlačidlá na precvičenie alebo prezeranie výsledkov.
+
 ## Implementácia a obmedzenia
 
 `statistics_page.py` zobrazuje prehľad; `study_statistics.py` obsahuje dotazy a zostavenie reportu cez `Store.statistics()`. Štyri agregácie bežia v jednej čítacej transakcii. Aktuálna schéma je 10; štatistiky nepridávajú závislosti ani zápisy do údajov. Aktualizácia je ručná alebo pri návrate, bez časovača na pozadí. Pri chybe načítania zostane predchádzajúci prehľad a možno skúsiť Refresh; nemusí byť aktuálny.

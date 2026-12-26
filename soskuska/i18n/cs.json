@@ -12,6 +12,8 @@
   "Knowledge map": "Mapa znalostí",
   "Statistics overview": "Přehled statistiky",
   "Topics from completed practice tests in the selected period.": "Témata z dokončených cvičných testů za vybrané období.",
+  "Select a subject to fold its branch or a topic to see its results.": "Výběrem předmětu sbalíte jeho větev. Výběrem tématu zobrazíte jeho výsledky.",
+  "{v0} · {v1}%": "{v0} · {v1} %",
   "Complete a practice test to see topic results here.": "Dokončete cvičný test, aby se zde zobrazily výsledky podle témat.",
   "Page {v0} / {v1} · {v2} topic results": "Strana {v0} / {v1} · výsledků podle témat: {v2}",
   "{v0} correct · {v1} wrong · {v2} unanswered": "Správně: {v0} · Chybně: {v1} · Bez odpovědi: {v2}",

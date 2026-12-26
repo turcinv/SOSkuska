@@ -12,6 +12,8 @@
   "Knowledge map": "Knowledge map",
   "Statistics overview": "Statistics overview",
   "Topics from completed practice tests in the selected period.": "Topics from completed practice tests in the selected period.",
+  "Select a subject to fold its branch or a topic to see its results.": "Select a subject to fold its branch or a topic to see its results.",
+  "{v0} · {v1}%": "{v0} · {v1}%",
   "Complete a practice test to see topic results here.": "Complete a practice test to see topic results here.",
   "Page {v0} / {v1} · {v2} topic results": "Page {v0} / {v1} · {v2} topic results",
   "{v0} correct · {v1} wrong · {v2} unanswered": "{v0} correct · {v1} wrong · {v2} unanswered",

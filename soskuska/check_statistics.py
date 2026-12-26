@@ -36,29 +36,60 @@ def check_knowledge_map(app):
         if item['topic_name'] != 'Topic 02':
             app.store.save_practice_answer(test, item['position'], int(item['topic_name'] == 'Topic 01'))
     app.store.complete_practice(test)
+    other = app.store.create_subject('Algorithms')
+    sorting = app.store.create_topic(other, 'Sorting')
+    app.store.create_question(other, 'Sort?', ['one', 'two', 'three', 'four'], 0, topic_id=sorting)
+    other_test = app.store.start_practice(other, 1)
+    app.store.save_practice_answer(other_test, 0, 0)
+    app.store.complete_practice(other_test)
     page.load('Last 7 days')
     with patch.object(app.store, 'statistics', side_effect=AssertionError('Map toggle re-read the database')):
         page.map_button.invoke()
     app.update_idletasks()
     knowledge = page.knowledge_map
     assert knowledge.winfo_ismapped() and not page.body.winfo_ismapped()
-    assert knowledge.page_label.cget('text') == 'Page 1 / 2 · 14 topic results'
-    assert '0 correct · 1 wrong · 0 unanswered' in texts(knowledge.cards)
-    assert '0 correct · 0 wrong · 1 unanswered' in texts(knowledge.cards)
-    assert len(knowledge.cards.winfo_children()) == 12
+    assert knowledge.page_label.cget('text') == 'Page 1 / 2 · 15 topic results'
+    assert len(knowledge.nodes) == 12
+    subject_key = sid, 'Data structures'
+    assert set(knowledge.branches) == {subject_key, (other, 'Algorithms')}
+    assert '100%' in knowledge.nodes[(other, 'Algorithms', 'Sorting')][2].cget('text')
+
+    def select_topic(name):
+        key = (*subject_key, name)
+        if knowledge.selection != key:
+            knowledge.nodes[key][2].invoke()
+        assert knowledge.selection == key
+
+    def detail_button(label):
+        return next(button for button in knowledge.detail.winfo_children()
+                    if isinstance(button, ctk.CTkButton) and button.cget('text') == label)
 
     def review_button():
-        return next(button for card in knowledge.cards.winfo_children() for button in card.winfo_children()
-                    if isinstance(button, ctk.CTkButton) and button.cget('text') == 'Review test with mistakes')
+        select_topic('Topic 01')
+        return detail_button('Review test with mistakes')
 
     def topic_button(name):
-        card = next(card for card in knowledge.cards.winfo_children() if f'Topic: {name}' in texts(card))
-        return next(button for button in card.winfo_children()
-                    if isinstance(button, ctk.CTkButton) and button.cget('text') == 'Practise this topic')
+        select_topic(name)
+        return detail_button('Practise this topic')
 
+    with patch.object(app.store, 'statistics', side_effect=AssertionError('Graph interaction re-read the database')):
+        select_topic('Topic 02')
+        assert '0 correct · 0 wrong · 1 unanswered' in texts(knowledge.detail)
+        branch, _, node, _ = knowledge.nodes[(*subject_key, 'Topic 02')]
+        assert branch.links[0][1].winfo_manager()
+        branch.subject.invoke()
+        assert knowledge.detail is None and not node.winfo_manager()
+        node.invoke()
+        assert knowledge.detail is None
+        branch.subject.invoke()
+        select_topic('Topic 01')
+        assert '0 correct · 1 wrong · 0 unanswered' in texts(knowledge.detail)
+        viewport = app.scroll._parent_canvas
+        assert knowledge.detail.winfo_rootx() + knowledge.detail.winfo_width() <= viewport.winfo_rootx() + viewport.winfo_width()
     stale = review_button().cget('command')
     knowledge.next.invoke()
-    assert knowledge.page == 1 and len(knowledge.cards.winfo_children()) == 2
+    assert knowledge.page == 1 and len(knowledge.nodes) == 3 and knowledge.detail is None
+    assert any(subject_id is None for subject_id, _ in knowledge.branches)
     stale()
     assert app.current_page == 'Statistics'
     with patch.object(app.store, 'statistics', side_effect=sqlite3.OperationalError('locked')):

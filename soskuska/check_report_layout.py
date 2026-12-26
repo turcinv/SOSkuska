@@ -104,6 +104,40 @@ def report_layout(app,scale):
     page.unsaved_reply=False;page.pending_discard=False;page.controls()
     assert app.store.tutor_conversation(saved['id'])['turns'][0]['answer']==answer
 
+    topic = app.store.create_topic(sid, 'Последовательность ' + 'сложных вопросов ' * 4)
+    name = app.store.topic(topic)['name']
+    app.store.create_question(sid, 'Question?', ['A', 'B', 'C', 'D'], 0, topic_id=topic)
+    attempt = app.store.start_practice(sid, 1)
+    app.store.save_practice_answer(attempt, 0, 1)
+    app.store.complete_practice(attempt)
+    app.navigate('Statistics')
+    stats.map_button.invoke()
+    graph = stats.knowledge_map
+    result, = stats.report['practice_by_topic']
+    graph.update_report((dict(result, correct=199),))
+    key = sid, result['subject_name'], name
+    branch, _, node, _ = graph.nodes[key]
+    with patch.object(app.store, 'statistics', side_effect=AssertionError('Graph interaction queried statistics')):
+        node.invoke()
+        assert graph.selection == key
+        details = graph.detail
+        actions = [item for item in details.winfo_children() if isinstance(item, ctk.CTkButton)]
+        assert len(actions) == 2 and '99' in node.cget('text') and '100%' not in node.cget('text')
+        for size in ('1440x900', '1024x700'):
+            app.geometry(size)
+            app.update()
+            horizontal([branch.subject, node, branch.links[0][1], details, *actions])
+            assert graph.detail is details
+        branch.subject.invoke()
+        try:
+            ctk.set_widget_scaling(scale * 1.1)
+            app.update_idletasks()
+            assert all(not widget.winfo_manager() for link in branch.links for widget in link)
+        finally:
+            ctk.set_widget_scaling(scale)
+        branch.subject.invoke()
+        assert node.winfo_manager()
+
 
 def check(path, language, scale):
     store=Store(path)

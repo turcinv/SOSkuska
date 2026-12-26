@@ -12,6 +12,8 @@
   "Knowledge map": "Карта знаний",
   "Statistics overview": "Обзор статистики",
   "Topics from completed practice tests in the selected period.": "Темы из завершённых пробных тестов за выбранный период.",
+  "Select a subject to fold its branch or a topic to see its results.": "Нажмите на предмет, чтобы свернуть его ветку, или на тему, чтобы увидеть результаты.",
+  "{v0} · {v1}%": "{v0} · {v1}%",
   "Complete a practice test to see topic results here.": "Завершите пробный тест, чтобы увидеть результаты по темам.",
   "Page {v0} / {v1} · {v2} topic results": "Страница {v0} / {v1} · тем в результатах: {v2}",
   "{v0} correct · {v1} wrong · {v2} unanswered": "Верно: {v0} · Ошибок: {v1} · Без ответа: {v2}",

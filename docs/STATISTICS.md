@@ -22,6 +22,8 @@ Reports include history beyond Flashcards’ 20-row review-history display limit
 
 Choose **Practise this topic** on the knowledge map to open test setup for that subject and topic. The shortcut is available when the question bank contains a matching topic with questions. The map keeps names from completed tests, so a renamed topic may need another completed test to appear under its current name.
 
+The Knowledge Map groups topics into connected branches by subject. Select a subject to collapse or expand its branch. Each topic node shows its percentage of correct answers in the selected period. Select it to see the counts and available practice or review shortcuts.
+
 ## Implementation and limits
 
 `statistics_page.py` renders the report; `study_statistics.py` runs queries through `Store.statistics()`. Four aggregates share one read transaction. The feature introduced no schema change (schema 5 at v0.6.0; current schema is 10) or new dependencies and does not write data. Refresh is manual or on reopening, without a background timer. Read failures keep the previous report with a retry notice; it may be stale.
