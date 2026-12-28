@@ -30,6 +30,6 @@ Volba **Otevřít otázky** zobrazí téma v bance otázek, i když zatím nemá
 
 ## Implementace a omezení
 
-`statistics_page.py` zobrazuje přehled; `study_statistics.py` obsahuje dotazy a sestavení reportu přes `Store.statistics()`. Čtyři agregace běží v jedné čtecí transakci. Aktuální schéma je 10; statistiky nepřidávají závislosti ani zápisy do dat. Aktualizace je ruční nebo při návratu, bez časovače na pozadí. Při chybě načtení zůstane předchozí přehled a lze zkusit Refresh; nemusí být aktuální.
+`statistics_page.py` zobrazuje přehled; `study_statistics.py` obsahuje dotazy a sestavení reportu přes `Store.statistics()`. Čtyři agregace běží v jedné čtecí transakci. Aktuální schéma je 11; statistiky nepřidávají závislosti ani zápisy do dat. Aktualizace je ruční nebo při návratu, bez časovače na pozadí. Při chybě načtení zůstane předchozí přehled a lze zkusit Refresh; nemusí být aktuální.
 
 Export, vlastní rozsah dat, filtr předmětu a pokročilé grafy zatím nejsou součástí funkce. AI Tutor má volitelný chat s místní historií přes Ollamu.

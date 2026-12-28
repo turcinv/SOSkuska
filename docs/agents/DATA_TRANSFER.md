@@ -15,7 +15,7 @@ English instructions for development agents, referenced by [AGENTS.md](../../AGE
 
 ## Question CSV import safeguards
 
-- Current schema is 10. csv_import.py validates UTF-8/BOM, comma CSV, known unique headers, 2 MiB / 500 nonblank records and existing content rules. Correct answer is A–D; difficulty is Easy/Medium/Hard. Optional topic/explanation may be omitted. Template is header-only, never sample user records.
+- Current schema is 11. csv_import.py validates UTF-8/BOM, comma CSV, known unique headers, 2 MiB / 500 nonblank records and existing content rules. Correct answer is A–D; difficulty is Easy/Medium/Hard. Optional topic/explanation may be omitted. Template is header-only, never sample user records.
 - Preview uses Store.open_existing(mode=ro) with a shared lease and no creation/migration; save uses mode=rw. Worker argument values must handle leading-hyphen subject names. Use isolated processes and temporary output files, no Tk worker threads or undrained pipes.
 - Exact duplicates include canonical question fields plus normalized topic name, both within the batch and existing subject. Never overwrite or silently skip records. Store.import_questions obtains BEGIN IMMEDIATE, rechecks subject identity/name and duplicates, reuses/creates current topics, and saves everything in one transaction. No nested CRUD commits.
 - Preview is an immutable private batch; original-file edits need re-selection. Any issue disables Import all. Navigation/cancel discards reads; actual save blocks close/Quit/navigation. Consume a successful or uncertain batch before report reads. Failed report reads retry refresh only; unknown helper results may have committed and require inspection. Cleanup errors must not mask a known commit.
@@ -25,11 +25,11 @@ English instructions for development agents, referenced by [AGENTS.md](../../AGE
 
 - CSV selection must clear/disable the old batch immediately after a new filename is chosen. Capture the subject snapshot already displayed by the bank; do not make synchronous subject reads on Tk during CSV open/choose. The helper rechecks identity/name and reports read failures.
 
-- CSV question import and 50-question bank pagination were released in v0.10.0. Current schema is 10; published version labels must match in the footer and all four README/changelog versions.
+- CSV question import and 50-question bank pagination were released in v0.10.0. Current schema is 11; published version labels must match in the footer and all four README/changelog versions.
 
 ## Flashcard CSV import safeguards
 
-- Current schema is 10. `flashcard_csv_import.py` uses existing card rules, UTF-8/BOM comma CSV with exactly front/back, 2 MiB / 500 nonblank records. Templates are header-only. Front/back retain internal whitespace and case; duplicates compare both trimmed fields exactly, within the file and full destination deck.
+- Current schema is 11. `flashcard_csv_import.py` uses existing card rules, UTF-8/BOM comma CSV with exactly front/back, 2 MiB / 500 nonblank records. Templates are header-only. Front/back retain internal whitespace and case; duplicates compare both trimmed fields exactly, within the file and full destination deck.
 - `Store.import_flashcards` takes BEGIN IMMEDIATE, rechecks displayed deck identity/name and duplicates, then inserts everything once. New cards are due now with default schedule; existing schedules and immutable review events are untouched. Subject deletion does not invalidate a retained deck.
 - Share the process-based CSV panel/template publication safeguards with question import. Never move database jobs to Python threads. Opening/selecting uses displayed deck snapshots without synchronous Tk SQL. The persistent importer sits outside the recreated deck body. Navigation discards previews; actual save blocks navigation/Quit. Postcommit refresh failures retry reads only; uncertain batches are consumed before inspection.
 - Run `tests/test_flashcard_csv_import.py` and `soskuska/check_flashcard_import.py`, plus shared question import/full regression checks. CI has fourteen native scripts. Maintain FLASHCARD_CSV_IMPORT.md and related guides in all four languages. Flashcard CSV import was released in v0.11.0. Keep the footer, README versions and release headings aligned in all four languages.
