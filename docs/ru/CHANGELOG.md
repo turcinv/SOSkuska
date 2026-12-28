@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](CHANGELOG.md)
 
-## Не выпущено
+## 0.36.0 — 2026-12-28
 
 - Поиск по темам и предметам на карте знаний с переходом к нужному узлу.
 

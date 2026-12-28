@@ -1,8 +1,8 @@
-# Next steps · 17 December 2026
+# Next steps · 28 December 2026
 
 [English](NEXT_STEPS.md) · [Čeština](cs/NEXT_STEPS.md) · [Slovenčina](sk/NEXT_STEPS.md) · [Русский](ru/NEXT_STEPS.md)
 
-Current release: **v0.35.0**, schema **10**.
+Current release: **v0.36.0**, schema **11**.
 
 ## Since 26 November 2026
 
@@ -21,6 +21,7 @@ Current release: **v0.35.0**, schema **10**.
 - **v0.34.0:** AI Study Studio, with Mochi, formatted replies and quick actions for drafts.
 - **v0.34.1:** AI Study Studio history recovery and localized Settings guidance.
 - **v0.35.0:** Oral exam practice, flashcards from AI replies, Focus Room, and practice from the knowledge map.
+- **v0.36.0:** Searchable Knowledge Map with a Question Bank shortcut, plus new Focus Room animations and a setting to turn them off.
 - The earlier bright UI Steps 1–5 are historical; the cat brand supersedes their visual direction.
 
 ## Recommended order

@@ -1,8 +1,8 @@
-# Ďalšie kroky · 17. decembra 2026
+# Ďalšie kroky · 28. decembra 2026
 
 [English](../NEXT_STEPS.md) · [Čeština](../cs/NEXT_STEPS.md) · [Slovenčina](NEXT_STEPS.md) · [Русский](../ru/NEXT_STEPS.md)
 
-Aktuálne vydanie: **v0.35.0**, schéma **10**.
+Aktuálne vydanie: **v0.36.0**, schéma **11**.
 
 ## Od 26. novembra 2026
 
@@ -21,6 +21,7 @@ Aktuálne vydanie: **v0.35.0**, schéma **10**.
 - **v0.34.0:** AI študovňa s Mochi, formátovanými odpoveďami a rýchlymi akciami pre rozpísané otázky.
 - **v0.34.1:** Obnovenie histórie AI študovne a lokalizované popisy v Nastaveniach.
 - **v0.35.0:** Precvičovanie ústnej skúšky, kartičky z odpovedí AI, miestnosť na sústredenie a precvičovanie z mapy znalostí.
+- **v0.36.0:** Vyhľadávanie v mape znalostí so skratkou do banky otázok a nové animácie v miestnosti na sústredenie s možnosťou vypnutia.
 - Skoršie kroky 1–5 svetlého UI sú historické; ich vizuálny smer nahrádza mačacia značka.
 
 ## Odporúčané poradie

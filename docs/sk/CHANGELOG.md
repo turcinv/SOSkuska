@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydané
+## 0.36.0 — 2026-12-28
 
 - Vyhľadávanie tém a predmetov v mape znalostí s prechodom priamo na uzol témy.
 
