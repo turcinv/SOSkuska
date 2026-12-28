@@ -136,6 +136,33 @@ def check_knowledge_map(app):
         assert knowledge.query.get() == '' and not knowledge.search_results.winfo_manager()
         knowledge.clear_detail()
 
+        knowledge.query.set('tópic 12')
+        stale_result = search_buttons()[1].cget('command')
+        search_buttons()[1].invoke()
+        assert knowledge.page == 1
+        knowledge.mistakes_checkbox.toggle()
+        assert knowledge.query.get() == 'tópic 12'
+        assert knowledge.page == 0 and knowledge.selection is None and knowledge.detail is None
+        assert set(knowledge.nodes) == {(*subject_key, 'Topic 01'), (*subject_key, 'Topic 02')}
+        assert set(knowledge.branches) == {subject_key}
+        assert not knowledge.pager.winfo_manager()
+        assert not search_buttons() and 'No matching topics with mistakes.' in texts(knowledge.search_results)
+        stale_result()
+        assert knowledge.selection is None
+        knowledge.query.set('topic')
+        assert '1–2 of 2 matching topics' in texts(knowledge.search_results)
+        app.focus_search()
+        app.update_idletasks()
+        search_key('Down')
+        search_key('Return')
+        assert knowledge.selection == (*subject_key, 'Topic 02')
+        assert detail_button('Practise this topic').cget('state') == 'normal'
+        app.clear_search()
+        assert knowledge.mistakes_checkbox.get() and not knowledge.search_results.winfo_manager()
+        knowledge.mistakes_checkbox.toggle()
+        assert len(knowledge.nodes) == 12 and knowledge.selection == (*subject_key, 'Topic 02')
+        knowledge.clear_detail()
+
     with patch.object(app.store, 'statistics', side_effect=AssertionError('Graph interaction re-read the database')):
         select_topic('Topic 02')
         assert '0 correct · 0 wrong · 1 unanswered' in texts(knowledge.detail)
@@ -167,13 +194,15 @@ def check_knowledge_map(app):
     app.store.create_question(other, 'Past question?', ['one', 'two', 'three', 'four'], 0, topic_id=old_topic)
     with patch('storage.utc_now', return_value=old_date):
         app.store.complete_practice(app.store.start_practice(other, 1, old_topic))
+    knowledge.mistakes_checkbox.toggle()
     knowledge.query.set('past topic')
     assert not search_buttons()  # Still searching the loaded report.
     page.refresh_button.invoke()
     assert len(search_buttons()) == 1
     page.load('Last 7 days')
-    assert knowledge.query.get() == 'past topic' and not search_buttons()
+    assert knowledge.mistakes_checkbox.get() and knowledge.query.get() == 'past topic' and not search_buttons()
     app.clear_search()
+    knowledge.mistakes_checkbox.toggle()
     page.load('All time')
 
     navigate = app.navigate
@@ -346,6 +375,9 @@ def run_check(path, reopen=False):
         assert len(page.daily_bars) == 7
         page.map_button.invoke()
         assert 'Complete a practice test to see topic results here.' in texts(page.knowledge_map)
+        page.knowledge_map.mistakes_checkbox.toggle()
+        assert 'Complete a practice test to see topic results here.' in texts(page.knowledge_map)
+        page.knowledge_map.mistakes_checkbox.toggle()
         page.map_button.invoke()
         sid = app.store.create_subject("Математика — " + "dlhý názov " * 9)
         app.store.add_session(75, sid)
@@ -364,6 +396,18 @@ def run_check(path, reopen=False):
         assert page.report["focus_seconds"] == 75
         assert page.report["practice_accuracy"] == 100
         assert page.report["reviews"] == 1
+        page.map_button.invoke()
+        knowledge = page.knowledge_map
+        _, _, node, _ = next(iter(knowledge.nodes.values()))
+        node.invoke()
+        assert knowledge.detail is not None
+        knowledge.mistakes_checkbox.toggle()
+        assert 'No topics with mistakes in this period.' in texts(knowledge.cards)
+        assert knowledge.selection is None and knowledge.detail is None
+        assert not knowledge.nodes and not knowledge.pager.winfo_manager()
+        knowledge.mistakes_checkbox.toggle()
+        assert len(knowledge.nodes) == 1 and knowledge.detail is None
+        page.map_button.invoke()
         choose("Last 30 days")
         assert page.report["focus_seconds"] == 200
         assert len(page.daily_bars) == 30

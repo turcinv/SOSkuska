@@ -126,7 +126,7 @@ def report_layout(app,scale):
         for size in ('1440x900', '1024x700'):
             app.geometry(size)
             app.update()
-            horizontal([branch.subject, node, branch.links[0][1], details, *actions])
+            horizontal([graph.mistakes_checkbox, branch.subject, node, branch.links[0][1], details, *actions])
             assert graph.detail is details
         branch.subject.invoke()
         try:

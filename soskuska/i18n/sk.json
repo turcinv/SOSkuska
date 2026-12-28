@@ -1,4 +1,7 @@
 {
+  "Only topics with mistakes": "Len témy s chybami",
+  "No topics with mistakes in this period.": "V tomto období nie sú žiadne témy s chybami.",
+  "No matching topics with mistakes.": "Vyhľadávanie nenašlo žiadne témy s chybami.",
   "Search map topics": "Hľadať témy na mape",
   "No matching topics in this period.": "V tomto období nie sú žiadne zodpovedajúce témy.",
   "{v0}–{v1} of {v2} matching topics": "{v0}–{v1} z {v2} zodpovedajúcich tém",

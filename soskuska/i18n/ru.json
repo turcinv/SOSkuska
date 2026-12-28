@@ -1,4 +1,7 @@
 {
+  "Only topics with mistakes": "Только темы с ошибками",
+  "No topics with mistakes in this period.": "За этот период тем с ошибками нет.",
+  "No matching topics with mistakes.": "Поиск не нашёл тем с ошибками.",
   "Search map topics": "Поиск тем на карте",
   "No matching topics in this period.": "За этот период подходящих тем нет.",
   "{v0}–{v1} of {v2} matching topics": "{v0}–{v1} из {v2} найденных тем",

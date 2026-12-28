@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- Filtrování mapy znalostí na témata s chybnými nebo nezodpovězenými otázkami.
+
 ## 0.36.0 — 2026-12-28
 
 - Vyhledávání témat a předmětů v mapě znalostí s přechodem přímo na uzel tématu.
