@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Vyhledávání témat a předmětů v mapě znalostí s přechodem přímo na uzel tématu.
+
 - Přidána zkratka Otevřít otázky pro témata v mapě znalostí.
 
 - Mapa znalostí zobrazuje propojené uzly se sbalitelnými větvemi předmětů a podrobnostmi vybraného tématu.

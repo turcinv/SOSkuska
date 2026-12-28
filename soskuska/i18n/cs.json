@@ -1,4 +1,7 @@
 {
+  "Search map topics": "Hledat témata na mapě",
+  "No matching topics in this period.": "V tomto období nejsou žádná odpovídající témata.",
+  "{v0}–{v1} of {v2} matching topics": "{v0}–{v1} z {v2} odpovídajících témat",
   "Focus Room": "Místnost pro soustředění",
   "Open Focus Room": "Otevřít místnost pro soustředění",
   "Back to Dashboard": "Zpět na přehled",

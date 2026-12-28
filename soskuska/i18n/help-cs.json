@@ -142,6 +142,7 @@
       "page": "Statistics",
       "blocks": [
         {"text": "Otevřete **Mapa znalostí** a zobrazte správné, chybné a nezodpovězené otázky podle uložených témat za vybrané období. **Otevřít test s chybami** zobrazí poslední příslušný výsledek. **Procvičit toto téma** otevře nastavení testu, pokud v bance otázek existuje odpovídající téma s otázkami. Výběrem uzlu předmětu sbalíte nebo rozbalíte jeho větev. Výběrem propojeného uzlu tématu zobrazíte výsledky a dostupné akce. **Otevřít otázky** otevře banku otázek s vybraným tématem."},
+        {"text": "V poli **Hledat témata na mapě** najdete téma nebo předmět na všech stránkách vybraného období. Vyberte výsledek, aby se rozbalila jeho větev a zobrazil uzel tématu. Šipkami nahoru a dolů označte výsledek a otevřete ho klávesou Enter."},
         {"bullets": [
           "Soustředění: uložený čas učení a počet soustředění podle předmětu a dne. Běžící ani neuložený čas se nezapočítává.",
           "Cvičné testy: úspěšnost v dokončených testech; každá otázka má stejnou váhu a nezodpovězené otázky se počítají jako chybné.",

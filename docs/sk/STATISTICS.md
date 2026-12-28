@@ -24,6 +24,8 @@ Tlačidlo **Precvičiť túto tému** v mape znalostí otvorí nastavenie testu 
 
 Mapa znalostí zoskupuje témy do prepojených vetiev podľa predmetov. Výberom predmetu jeho vetvu zbalíte alebo rozbalíte. Uzol témy zobrazuje podiel správnych odpovedí za vybrané obdobie. Jeho výberom zobrazíte počty a dostupné tlačidlá na precvičenie alebo prezeranie výsledkov.
 
+V poli **Hľadať témy na mape** nájdete tému alebo predmet na všetkých stranách vybraného obdobia. Vyberte výsledok, aby sa rozbalila jeho vetva a zobrazil uzol témy. Šípkami nahor a nadol označte výsledok a otvorte ho klávesom Enter.
+
 Voľba **Otvoriť otázky** zobrazí tému v banke otázok, aj keď zatiaľ nemá žiadne otázky. Uložená téma musí zodpovedať existujúcemu predmetu a téme. Pri výsledku bez témy skratka vyberie **Bez témy**. Vyhľadávací dopyt zostane zachovaný.
 
 ## Implementácia a obmedzenia

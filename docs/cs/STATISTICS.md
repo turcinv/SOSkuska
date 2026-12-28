@@ -24,6 +24,8 @@ Tlačítko **Procvičit toto téma** v mapě znalostí otevře nastavení testu 
 
 Mapa znalostí seskupuje témata do propojených větví podle předmětů. Výběrem předmětu jeho větev sbalíte nebo rozbalíte. Uzel tématu zobrazuje podíl správných odpovědí za vybrané období. Jeho výběrem zobrazíte počty a dostupná tlačítka pro procvičení nebo prohlížení výsledků.
 
+V poli **Hledat témata na mapě** najdete téma nebo předmět na všech stránkách vybraného období. Vyberte výsledek, aby se rozbalila jeho větev a zobrazil uzel tématu. Šipkami nahoru a dolů označte výsledek a otevřete ho klávesou Enter.
+
 Volba **Otevřít otázky** zobrazí téma v bance otázek, i když zatím nemá žádné otázky. Uložené téma musí odpovídat existujícímu předmětu a tématu. U výsledku bez tématu zkratka vybere **Bez tématu**. Vyhledávací dotaz zůstane zachován.
 
 ## Implementace a omezení

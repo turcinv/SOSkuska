@@ -939,7 +939,13 @@ class Dashboard(ctk.CTk):
                 search.focus_set()
                 self.scroll.reveal_if_outside(search)
             return "break"
-        if self.current_page in ("Practice Tests", "Statistics", "AI Tutor", "Settings"):
+        if self.current_page == "Statistics":
+            knowledge = self.statistics_page.knowledge_map
+            if knowledge is not None and knowledge.visible():
+                knowledge.search.focus_set()
+                self.scroll.reveal_if_outside(knowledge.search)
+            return "break"
+        if self.current_page in ("Practice Tests", "AI Tutor", "Settings"):
             return "break"
         if self.current_page == "Question Bank":
             self.question_bank.search.focus_set()
@@ -959,7 +965,12 @@ class Dashboard(ctk.CTk):
         if self.current_page == "Help":
             self.help_page.query.set("")
             return
-        if self.current_page in ("Practice Tests", "Flashcards", "Statistics", "AI Tutor", "Settings"):
+        if self.current_page == "Statistics":
+            knowledge = self.statistics_page.knowledge_map
+            if knowledge is not None and knowledge.visible():
+                knowledge.query.set("")
+            return
+        if self.current_page in ("Practice Tests", "Flashcards", "AI Tutor", "Settings"):
             return
         if self.current_page == "Question Bank":
             self.question_bank.query.set("")
