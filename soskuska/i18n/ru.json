@@ -1,4 +1,7 @@
 {
+  "Search map topics": "Поиск тем на карте",
+  "No matching topics in this period.": "За этот период подходящих тем нет.",
+  "{v0}–{v1} of {v2} matching topics": "{v0}–{v1} из {v2} найденных тем",
   "Focus Room": "Комната фокуса",
   "Open Focus Room": "Открыть комнату фокуса",
   "Back to Dashboard": "Вернуться к обзору",

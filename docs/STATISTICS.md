@@ -24,6 +24,8 @@ Choose **Practise this topic** on the knowledge map to open test setup for that 
 
 The Knowledge Map groups topics into connected branches by subject. Select a subject to collapse or expand its branch. Each topic node shows its percentage of correct answers in the selected period. Select it to see the counts and available practice or review shortcuts.
 
+Use **Search map topics** to find a topic or subject across all pages of the selected period. Choose a result to open its branch and jump to the topic. Use the Up and Down arrow keys to highlight a result, then press Enter to open it.
+
 Choose **Open questions** to see a topic in the Question Bank, including topics without current questions. A saved topic needs a matching live subject and topic. For an uncategorized result, the shortcut selects **No topic**. Existing search text stays in place.
 
 ## Implementation and limits

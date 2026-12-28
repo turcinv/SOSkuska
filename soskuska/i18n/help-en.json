@@ -142,6 +142,7 @@
       "page": "Statistics",
       "blocks": [
         {"text": "Open **Knowledge map** to see correct, wrong and unanswered questions by saved topic for the selected period. **Review test with mistakes** opens the latest relevant result. **Practise this topic** opens test setup for a matching topic with questions in the current bank. Select a subject node to collapse or expand its branch. Select a connected topic node to see the counts and available actions. **Open questions** opens the current Question Bank with that topic selected."},
+        {"text": "Use **Search map topics** to find a topic or subject across all pages of the selected period. Choose a result to open its branch and jump to the topic. Use the Up and Down arrow keys to highlight a result, then press Enter to open it."},
         {"bullets": [
           "Focus: saved study time and sessions, per subject and per day. Running or unsaved time is not included.",
           "Practice tests: accuracy over completed tests, where every question counts the same and unanswered questions count as incorrect.",

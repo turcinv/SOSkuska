@@ -1,4 +1,7 @@
 {
+  "Search map topics": "Hľadať témy na mape",
+  "No matching topics in this period.": "V tomto období nie sú žiadne zodpovedajúce témy.",
+  "{v0}–{v1} of {v2} matching topics": "{v0}–{v1} z {v2} zodpovedajúcich tém",
   "Focus Room": "Miestnosť na sústredenie",
   "Open Focus Room": "Otvoriť miestnosť na sústredenie",
   "Back to Dashboard": "Späť na prehľad",

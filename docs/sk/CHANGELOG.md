@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Vyhľadávanie tém a predmetov v mape znalostí s prechodom priamo na uzol témy.
+
 - Pridaná skratka Otvoriť otázky pre témy v mape znalostí.
 
 - Mapa znalostí zobrazuje prepojené uzly so zbaliteľnými vetvami predmetov a podrobnosťami vybratej témy.

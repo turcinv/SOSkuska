@@ -5,9 +5,12 @@ import customtkinter as ctk
 
 from localization import tr
 from panel_layout import wrap_labels
+from text_search import fold
 from theme import COLORS as C
+import ui_kit
 
 PAGE_SIZE = 12
+MATCH_PAGE_SIZE = 4
 
 
 def node_lines(text, font, width):
@@ -27,6 +30,11 @@ def node_lines(text, font, width):
 def graph_line(parent, **placement):
     line = ctk.CTkFrame(parent, width=2, height=2, corner_radius=0, fg_color=C['outline'])
     line.place(**placement)
+
+
+def subject_label(app, key):
+    subject_id, name = key
+    return name + tr(app, ' (subject deleted / unavailable)') if subject_id is None else name
 
 
 class KnowledgeMap(ctk.CTkFrame):
@@ -52,7 +60,22 @@ class KnowledgeMap(ctk.CTkFrame):
         app.label(header, tr(app, 'Topics from completed practice tests in the selected period.'),
                   13, 'secondary').grid(row=1, column=0, sticky='ew', padx=18)
         app.label(header, tr(app, 'Select a subject to fold its branch or a topic to see its results.'),
-                  13, 'secondary').grid(row=2, column=0, sticky='ew', padx=18, pady=(2, 14))
+                  13, 'secondary').grid(row=2, column=0, sticky='ew', padx=18, pady=(2, 12))
+        app.label(header, tr(app, 'Search map topics'), 13, bold=True).grid(
+            row=3, column=0, sticky='w', padx=18, pady=(0, 4))
+        self.query = ctk.StringVar()
+        self.search = ui_kit.search_entry(app, header, self.query)
+        self.search.grid(row=4, column=0, sticky='ew', padx=18, pady=(0, 14))
+        self.search.bind('<Up>', lambda _event: self.move_match(-1))
+        self.search.bind('<Down>', lambda _event: self.move_match(1))
+        self.search.bind('<Return>', self.open_active_match)
+        self.search_results = app.frame(header)
+        self.search_results.grid(row=5, column=0, sticky='ew', padx=18, pady=(0, 14))
+        self.search_results.grid_columnconfigure(0, weight=1)
+        self.search_results.grid_remove()
+        self.match_index = 0
+        self.matches = []
+        self.query.trace_add('write', self.search_changed)
         wrap_labels(header, app)
         self.cards = app.frame(self)
         self.cards.grid(row=1, column=0, sticky='ew')
@@ -81,6 +104,106 @@ class KnowledgeMap(ctk.CTkFrame):
         last_page = max(0, (len(self.rows) - 1) // PAGE_SIZE)
         self.page = 0 if reset else min(self.page, last_page)
         self.render()
+        self.filter_topics()
+
+    def search_changed(self, *_):
+        self.filter_topics()
+        focus = self.focus_get()
+        if self.visible() and getattr(focus, 'master', None) is self.search:
+            self.app.scroll.reveal_if_outside(self.search)
+
+    def filter_topics(self):
+        words = fold(self.query.get()).split()
+        self.match_index = 0
+        self.matches = []
+        if words:
+            no_topic = tr(self.app, 'No topic')
+            for index, row in enumerate(self.rows):
+                topic = no_topic if row['topic_name'] is None else row['topic_name']
+                names = fold(f"{topic} {row['subject_name']}")
+                if all(word in names for word in words):
+                    self.matches.append((index, topic))
+        self.render_matches()
+
+    def render_matches(self):
+        results = self.search_results
+        for child in results.winfo_children():
+            child.destroy()
+        if not self.query.get().strip():
+            results.grid_remove()
+            return
+        results.grid()
+        app = self.app
+        if not self.matches:
+            app.label(results, tr(app, 'No matching topics in this period.'), 13, 'secondary').grid(
+                row=0, column=0, sticky='w')
+            return
+        start = self.match_index // MATCH_PAGE_SIZE * MATCH_PAGE_SIZE
+        end = min(start + MATCH_PAGE_SIZE, len(self.matches))
+        app.label(results, tr(app, '{v0}–{v1} of {v2} matching topics',
+                              v0=start + 1, v1=end, v2=len(self.matches)), 13, 'secondary').grid(
+            row=0, column=0, sticky='w', pady=(0, 4))
+        active_button = None
+        for position, (index, topic) in enumerate(self.matches[start:end], 1):
+            row = self.rows[index]
+            subject = subject_label(app, (row['subject_id'], row['subject_name']))
+            active = start + position - 1 == self.match_index
+            button = app.button(results, '', None, anchor='w', primary=active)
+            font = button.cget('font')
+            label = tr(app, 'Topic: {v0}', v0=topic) if row['topic_name'] is not None else topic
+            text = node_lines(label, font, 360) + '\n' + node_lines(subject, font, 360)
+            button.configure(text=text, height=18 + 18 * (text.count('\n') + 1),
+                             command=lambda i=index, source=button: self.open_match(i, source=source))
+            button.grid(row=position, column=0, sticky='ew', pady=(0, 4))
+            if active:
+                active_button = button
+        if len(self.matches) > MATCH_PAGE_SIZE:
+            actions = app.frame(results)
+            actions.grid(row=MATCH_PAGE_SIZE + 1, column=0, sticky='w', pady=(4, 0))
+            for label, delta, enabled in (('Previous', -1, start > 0), ('Next', 1, end < len(self.matches))):
+                button = app.button(actions, tr(app, label), lambda step=delta: self.change_match_page(step))
+                button.configure(state='normal' if enabled else 'disabled')
+                button.pack(side='left', padx=(0, 8))
+        return active_button
+
+    def change_match_page(self, delta):
+        target = (self.match_index // MATCH_PAGE_SIZE + delta) * MATCH_PAGE_SIZE
+        if self.visible() and 0 <= target < len(self.matches):
+            self.match_index = target
+            self.app.scroll.reveal_if_outside(self.render_matches())
+
+    def move_match(self, delta):
+        target = self.match_index + delta
+        if self.visible() and 0 <= target < len(self.matches):
+            self.match_index = target
+            self.app.scroll.reveal_if_outside(self.render_matches())
+        return 'break'
+
+    def open_active_match(self, _event=None):
+        if self.matches:
+            self.open_match(self.matches[self.match_index][0])
+        return 'break'
+
+    def open_match(self, index, *, source=None):
+        if not self.visible() or (source is not None and not source.winfo_exists()):
+            return
+        row = self.rows[index]
+        branch_key = row['subject_id'], row['subject_name']
+        key = (*branch_key, row['topic_name'])
+        self.collapsed.discard(branch_key)
+        target = index // PAGE_SIZE
+        if target != self.page:
+            # Start from a mapped area before replacing the cards. Tk can
+            # leave new nodes unmapped at the old page's scroll offset.
+            self.app.scroll.scroll_to_top()
+            self.page = target
+            self.selection = key
+            self.render()
+        else:
+            self.branches[branch_key].update_expansion()
+            self.select_topic(key)
+        self.app.scroll.scroll_to_widget(self.selected_node)
+        self.selected_node.focus_set()
 
     def change_page(self, delta):
         if self.visible() and 0 <= self.page + delta <= (len(self.rows) - 1) // PAGE_SIZE:
@@ -283,9 +406,7 @@ class TopicBranch(ctk.CTkFrame):
 
     def update_expansion(self):
         expanded = self.key not in self.graph.collapsed
-        label = self.key[1]
-        if self.key[0] is None:
-            label += tr(self.app, ' (subject deleted / unavailable)')
+        label = subject_label(self.app, self.key)
         self.set_label(self.subject, ('− ' if expanded else '+ ') + label, 158)
         for index, (node, rail) in enumerate(self.links):
             if expanded:

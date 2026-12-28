@@ -4,6 +4,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import tkinter
 import traceback
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
@@ -37,7 +38,7 @@ def check_knowledge_map(app):
             app.store.save_practice_answer(test, item['position'], int(item['topic_name'] == 'Topic 01'))
     app.store.complete_practice(test)
     other = app.store.create_subject('Algorithms')
-    sorting = app.store.create_topic(other, 'Sorting')
+    sorting = app.store.create_topic(other, 'Topic 12')
     app.store.create_question(other, 'Sort?', ['one', 'two', 'three', 'four'], 0, topic_id=sorting)
     other_test = app.store.start_practice(other, 1)
     app.store.save_practice_answer(other_test, 0, 0)
@@ -52,7 +53,7 @@ def check_knowledge_map(app):
     assert len(knowledge.nodes) == 12
     subject_key = sid, 'Data structures'
     assert set(knowledge.branches) == {subject_key, (other, 'Algorithms')}
-    assert '100%' in knowledge.nodes[(other, 'Algorithms', 'Sorting')][2].cget('text')
+    assert '100%' in knowledge.nodes[(other, 'Algorithms', 'Topic 12')][2].cget('text')
 
     def select_topic(name):
         key = (*subject_key, name)
@@ -71,6 +72,69 @@ def check_knowledge_map(app):
     def topic_button(name):
         select_topic(name)
         return detail_button('Practise this topic')
+
+    def search_buttons():
+        return [button for button in knowledge.search_results.winfo_children()
+                if isinstance(button, ctk.CTkButton)]
+
+    def search_key(key):
+        editor = next(child for child in knowledge.search.winfo_children() if isinstance(child, tkinter.Entry))
+        editor.focus_force()
+        editor.event_generate(f'<KeyPress-{key}>')
+
+    with patch.object(app.store, 'statistics', side_effect=AssertionError('Map search re-read the database')):
+        knowledge.query.set('tópic 12')
+        first, second = search_buttons()
+        assert first.cget('text') == 'Topic: Topic 12\nAlgorithms'
+        assert second.cget('text') == 'Topic: Topic 12\nData structures'
+        assert '1–2 of 2 matching topics' in texts(knowledge.search_results)
+        first.invoke()
+        assert knowledge.selection == (other, 'Algorithms', 'Topic 12')
+        knowledge.branches[subject_key].subject.invoke()
+        assert subject_key in knowledge.collapsed
+        app.focus_search()
+        app.update_idletasks()
+        search_key('Down')
+        assert knowledge.match_index == 1
+        second = search_buttons()[1]
+        search_key('Return')
+        assert knowledge.page == 1 and subject_key not in knowledge.collapsed
+        assert knowledge.selection == (*subject_key, 'Topic 12')
+        node = knowledge.selected_node
+        viewport = app.scroll._parent_canvas
+        app.update_idletasks()
+        assert viewport.winfo_rooty() <= node.winfo_rooty(), (
+            viewport.winfo_rooty(), node.winfo_rooty(), node.winfo_ismapped(),
+            node.winfo_manager(), node.winfo_geometry(), node.master.winfo_geometry(),
+            knowledge.winfo_geometry(), viewport.yview(), viewport.bbox('all'),
+        )
+        assert node.winfo_rooty() + node.winfo_height() <= viewport.winfo_rooty() + viewport.winfo_height()
+        assert 'Topic: Topic 12' in texts(knowledge.detail)
+        assert detail_button('Open questions').cget('state') == 'normal'
+        stale_match = second.cget('command')
+        app.focus_search()
+        app.update_idletasks()
+        assert viewport.winfo_rooty() <= knowledge.search.winfo_rooty()
+        knowledge.query.set('topíc 01 DATA')
+        knowledge.open_active_match()
+        assert knowledge.page == 0 and knowledge.selection == (*subject_key, 'Topic 01')
+        stale_match()
+        assert knowledge.selection == (*subject_key, 'Topic 01')
+        knowledge.query.set('topic')
+        assert len(search_buttons()) == 4 and '1–4 of 15 matching topics' in texts(knowledge.search_results)
+        app.focus_search()
+        app.update_idletasks()
+        for _ in range(4):
+            search_key('Down')
+        assert '5–8 of 15 matching topics' in texts(knowledge.search_results)
+        knowledge.query.set('unfindable topic')
+        assert not search_buttons() and 'No matching topics in this period.' in texts(knowledge.search_results)
+        app.update_idletasks()
+        assert viewport.winfo_rooty() <= knowledge.search.winfo_rooty()
+        assert knowledge.selection == (*subject_key, 'Topic 01')
+        app.clear_search()
+        assert knowledge.query.get() == '' and not knowledge.search_results.winfo_manager()
+        knowledge.clear_detail()
 
     with patch.object(app.store, 'statistics', side_effect=AssertionError('Graph interaction re-read the database')):
         select_topic('Topic 02')
@@ -97,6 +161,20 @@ def check_knowledge_map(app):
     assert knowledge.page == 1 and page.period.get() == 'Last 7 days'
     page.refresh_button.invoke()
     assert knowledge.page == 0 and page.period.get() == 'All time'
+
+    old_date = datetime.now(timezone.utc) - timedelta(days=10)
+    old_topic = app.store.create_topic(other, 'Past topic')
+    app.store.create_question(other, 'Past question?', ['one', 'two', 'three', 'four'], 0, topic_id=old_topic)
+    with patch('storage.utc_now', return_value=old_date):
+        app.store.complete_practice(app.store.start_practice(other, 1, old_topic))
+    knowledge.query.set('past topic')
+    assert not search_buttons()  # Still searching the loaded report.
+    page.refresh_button.invoke()
+    assert len(search_buttons()) == 1
+    page.load('Last 7 days')
+    assert knowledge.query.get() == 'past topic' and not search_buttons()
+    app.clear_search()
+    page.load('All time')
 
     navigate = app.navigate
     active = []

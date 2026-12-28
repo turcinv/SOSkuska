@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Search for a topic or subject in the Knowledge Map and jump straight to its node.
+
 - Add an Open questions shortcut to Knowledge Map topics.
 
 - Show the Knowledge Map as a connected graph with collapsible subject branches and selectable topic details.
