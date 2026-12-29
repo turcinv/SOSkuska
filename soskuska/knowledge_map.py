@@ -37,11 +37,16 @@ def subject_label(app, key):
     return name + tr(app, ' (subject deleted / unavailable)') if subject_id is None else name
 
 
+def has_mistakes(row):
+    return row['wrong'] + row['unanswered'] > 0
+
+
 class KnowledgeMap(ctk.CTkFrame):
     def __init__(self, statistics):
         super().__init__(statistics, fg_color='transparent', corner_radius=0)
         self.statistics = statistics
         self.app = app = statistics.app
+        self.report_rows = ()
         self.rows = ()
         self.page = 0
         self.collapsed = set()
@@ -65,12 +70,17 @@ class KnowledgeMap(ctk.CTkFrame):
             row=3, column=0, sticky='w', padx=18, pady=(0, 4))
         self.query = ctk.StringVar()
         self.search = ui_kit.search_entry(app, header, self.query)
-        self.search.grid(row=4, column=0, sticky='ew', padx=18, pady=(0, 14))
+        self.search.grid(row=4, column=0, sticky='ew', padx=18, pady=(0, 8))
         self.search.bind('<Up>', lambda _event: self.move_match(-1))
         self.search.bind('<Down>', lambda _event: self.move_match(1))
         self.search.bind('<Return>', self.open_active_match)
+        self.mistakes_checkbox = ctk.CTkCheckBox(
+            header, text=tr(app, 'Only topics with mistakes'), command=self.change_mistakes_filter,
+            font=app.font(13), text_color=C['text'], fg_color=C['primary'], hover_color=C['primary_hover'],
+        )
+        self.mistakes_checkbox.grid(row=5, column=0, sticky='w', padx=18, pady=(0, 14))
         self.search_results = app.frame(header)
-        self.search_results.grid(row=5, column=0, sticky='ew', padx=18, pady=(0, 14))
+        self.search_results.grid(row=6, column=0, sticky='ew', padx=18, pady=(0, 14))
         self.search_results.grid_columnconfigure(0, weight=1)
         self.search_results.grid_remove()
         self.match_index = 0
@@ -97,12 +107,23 @@ class KnowledgeMap(ctk.CTkFrame):
                 and not self.app.data_restoring)
 
     def update_report(self, rows, *, reset=False):
-        self.rows = tuple(rows)
+        self.report_rows = tuple(rows)
         if reset:
             self.collapsed.clear()
             self.selection = None
+        self.render_report(reset_page=reset)
+
+    def change_mistakes_filter(self):
+        if self.visible():
+            self.render_report(reset_page=True)
+            self.app.scroll.reveal_if_outside(self.mistakes_checkbox)
+
+    def render_report(self, *, reset_page):
+        # Search and graph pagination must use the same positions after filtering.
+        self.rows = (tuple(row for row in self.report_rows if has_mistakes(row))
+                     if self.mistakes_checkbox.get() else self.report_rows)
         last_page = max(0, (len(self.rows) - 1) // PAGE_SIZE)
-        self.page = 0 if reset else min(self.page, last_page)
+        self.page = 0 if reset_page else min(self.page, last_page)
         self.render()
         self.filter_topics()
 
@@ -135,7 +156,9 @@ class KnowledgeMap(ctk.CTkFrame):
         results.grid()
         app = self.app
         if not self.matches:
-            app.label(results, tr(app, 'No matching topics in this period.'), 13, 'secondary').grid(
+            message = ('No matching topics with mistakes.' if self.mistakes_checkbox.get()
+                       else 'No matching topics in this period.')
+            app.label(results, tr(app, message), 13, 'secondary').grid(
                 row=0, column=0, sticky='w')
             return
         start = self.match_index // MATCH_PAGE_SIZE * MATCH_PAGE_SIZE
@@ -221,7 +244,10 @@ class KnowledgeMap(ctk.CTkFrame):
         for child in self.cards.winfo_children():
             child.destroy()
         if not self.rows:
-            self.app.label(self.cards, tr(self.app, 'Complete a practice test to see topic results here.'),
+            self.selection = None
+            message = ('No topics with mistakes in this period.' if self.report_rows
+                       else 'Complete a practice test to see topic results here.')
+            self.app.label(self.cards, tr(self.app, message),
                            14, 'secondary').grid(row=0, column=0, sticky='ew', pady=(8, 12))
             self.pager.grid_remove()
             return
@@ -386,7 +412,7 @@ class TopicBranch(ctk.CTkFrame):
 
     @staticmethod
     def topic_color(row):
-        return C['warning'] if row['wrong'] or row['unanswered'] else C['green']
+        return C['warning'] if has_mistakes(row) else C['green']
 
     def pick(self, key, button):
         if button.winfo_exists() and key in self.graph.nodes:

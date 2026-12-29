@@ -26,6 +26,8 @@ Mapa znalostí seskupuje témata do propojených větví podle předmětů. Výb
 
 V poli **Hledat témata na mapě** najdete téma nebo předmět na všech stránkách vybraného období. Vyberte výsledek, aby se rozbalila jeho větev a zobrazil uzel tématu. Šipkami nahoru a dolů označte výsledek a otevřete ho klávesou Enter.
 
+Zaškrtněte **Pouze témata s chybami**, aby se zobrazila témata s chybnými nebo nezodpovězenými otázkami za vybrané období. Hledání používá stejný filtr. Pokud banka otázek obsahuje otázky k tématu, můžete po jeho otevření zvolit **Procvičit toto téma**.
+
 Volba **Otevřít otázky** zobrazí téma v bance otázek, i když zatím nemá žádné otázky. Uložené téma musí odpovídat existujícímu předmětu a tématu. U výsledku bez tématu zkratka vybere **Bez tématu**. Vyhledávací dotaz zůstane zachován.
 
 ## Implementace a omezení
