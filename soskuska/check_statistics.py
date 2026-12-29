@@ -273,6 +273,56 @@ def check_knowledge_map(app):
     app.store.discard_practice(practice.active_id)
     app.navigate('Statistics')
 
+    flashcards = app.flashcard_page
+    unrelated = app.store.create_deck(sid, 'General cards')
+    app.store.create_deck(other, 'Other subject cards', topic_id=sorting)
+    select_topic('Topic 01')
+    detail_button('Open flashcards').invoke()
+    assert app.current_page == 'Flashcards' and flashcards.view == 'topic_decks'
+    assert 'Decks linked to topic: Topic 01' in texts(flashcards.body)
+    assert any('No decks linked to this topic.' in text for text in texts(flashcards.body))
+    flashcards.new_deck_button.invoke()
+    footer = flashcards.save_button.master
+    next(w for w in footer.winfo_children() if isinstance(w, ctk.CTkButton) and w.cget('text') == 'Cancel').invoke()
+    assert flashcards.view == 'topic_decks'
+    flashcards.new_deck_button.invoke()
+    flashcards.name_entry.insert(0, 'Topic review')
+    app.navigate('Statistics')
+    select_topic('Topic 01')
+    detail_button('Open flashcards').invoke()
+    assert app.current_page == 'Statistics'
+    assert 'Finish your current work in Flashcards before opening decks from the Knowledge Map.' in texts(knowledge.detail)
+    app.navigate('Flashcards')
+    assert flashcards.name_entry.get() == 'Topic review'
+    flashcards.save_button.invoke()
+    linked_deck = flashcards.deck_id
+    assert app.store.deck(linked_deck)['topic_id'] == destination
+    app.store.create_flashcard(linked_deck, 'Topic question', 'Topic answer')
+    flashcards.deck_form(unrelated)
+    flashcards.deck_topic.set('Topic: Topic 01')
+    flashcards.save_button.invoke()
+    assert app.store.deck(unrelated)['topic_id'] == destination
+    app.navigate('Statistics')
+    select_topic('Topic 01')
+    with patch.object(app.store, 'topic_decks', side_effect=sqlite3.OperationalError('locked')):
+        detail_button('Open flashcards').invoke()
+    assert app.current_page == 'Statistics'
+    assert 'Could not access flashcard data. Please retry.' in texts(knowledge.detail)
+    detail_button('Open flashcards').invoke()
+    assert {'Topic review', 'General cards'} <= set(texts(flashcards.body))
+    assert 'Other subject cards' not in texts(flashcards.body)
+    listed_deck = next(child for child in flashcards.body.winfo_children() if 'Topic review' in texts(child))
+    actions = next(child for child in listed_deck.winfo_children() if isinstance(child, ctk.CTkFrame))
+    open_deck, study_due = [child for child in actions.winfo_children() if isinstance(child, ctk.CTkButton)]
+    app.store.update_deck(linked_deck, 'Topic review', topic_id=None)
+    for action in (open_deck, study_due):
+        action.invoke()
+        assert flashcards.view == 'topic_decks' and 'no longer linked' in flashcards.status.cget('text')
+    app.store.update_deck(linked_deck, 'Topic review', topic_id=destination)
+    open_deck.invoke()
+    assert 'Topic question' in texts(flashcards.body)
+    app.navigate('Statistics')
+
     bank = app.question_bank
     draft_subject = app.store.create_subject('Retained draft subject')
     app.open_question_bank(draft_subject)
@@ -323,6 +373,9 @@ def check_knowledge_map(app):
 
     button = topic_button('Topic 01')
     app.store.delete_topic(destination)
+    detail_button('Open flashcards').invoke()
+    assert app.current_page == 'Statistics' and 'This topic no longer exists in this subject.' in texts(knowledge.detail)
+    assert app.store.deck(linked_deck)['topic_id'] is None
     detail_button('Open questions').invoke()
     assert app.current_page == 'Statistics' and 'This topic no longer exists in this subject.' in texts(knowledge.detail)
     button.invoke()

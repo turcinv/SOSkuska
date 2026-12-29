@@ -50,6 +50,8 @@ def validate_records(store, tables, check):
             elif name == 'decks':
                 if deck_fields(row['name'],row['description'])[1] != row['name_key']:
                     raise ValueError('Invalid deck name key.')
+                if row['topic_id'] is not None:
+                    store._validate_question_topic(row['subject_id'], row['topic_id'])
             elif name == 'flashcards':
                 card_fields(row['front'],row['back'])
                 if row['revision'] > MAX_COUNTER or row['review_count'] > MAX_COUNTER:

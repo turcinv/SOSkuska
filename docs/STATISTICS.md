@@ -28,6 +28,8 @@ Use **Search map topics** to find a topic or subject across all pages of the sel
 
 Select **Only topics with mistakes** to show topics with wrong or unanswered questions in the selected period. Search uses the same filter. Open a topic and choose **Practise this topic** when the current question bank has questions for it.
 
+Choose **Open flashcards** on a topic in the Knowledge Map to see its linked decks. For existing decks, use **Edit deck → Topic (optional)** to assign a topic from the same subject. A new deck created from the filtered list is linked automatically. Deleting a topic removes the link and keeps the deck and cards. The map uses the same live subject and saved topic name to resolve both the question and flashcard shortcuts.
+
 Choose **Open questions** to see a topic in the Question Bank, including topics without current questions. A saved topic needs a matching live subject and topic. For an uncategorized result, the shortcut selects **No topic**. Existing search text stays in place.
 
 ## Implementation and limits

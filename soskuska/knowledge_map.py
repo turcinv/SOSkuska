@@ -327,6 +327,13 @@ class KnowledgeMap(ctk.CTkFrame):
             questions.configure(state='disabled')
             notice.configure(text=tr(app, 'This saved topic is unavailable in Question Bank.'))
             notice.grid(row=7, column=0, sticky='ew', padx=18, pady=(0, 12))
+        deck_notice = app.label(card, '', 13, 'secondary')
+        decks = app.button(card, tr(app, 'Open flashcards'), lambda: self.open_flashcards(card, row, deck_notice))
+        decks.grid(row=8, column=0, sticky='w', padx=18, pady=(0, 12))
+        if row['bank_topic_id'] is None:
+            decks.configure(state='disabled')
+            deck_notice.configure(text=tr(app, 'Flashcard decks can be linked to an existing topic.'))
+            deck_notice.grid(row=9, column=0, sticky='ew', padx=18, pady=(0, 12))
         wrap_labels(card, app)
         if index < len(branch.rows) - 1:
             bridge = self.detail_bridge = ctk.CTkFrame(branch, width=44, fg_color='transparent')
@@ -362,6 +369,17 @@ class KnowledgeMap(ctk.CTkFrame):
             message = str(exc) if isinstance(exc, ValueError) else 'Could not open questions. Please try again.'
             notice.configure(text=tr(self.app, message))
             notice.grid(row=7, column=0, sticky='ew', padx=18, pady=(0, 12))
+            self.app.scroll.reveal_if_outside(notice)
+
+    def open_flashcards(self, card, row, notice):
+        if not self.visible() or not card.winfo_exists() or row['bank_topic_id'] is None:
+            return
+        try:
+            self.app.open_topic_flashcards(row['subject_id'], row['bank_topic_id'])
+        except (ValueError, sqlite3.Error) as exc:
+            message = str(exc) if isinstance(exc, ValueError) else 'Could not access flashcard data. Please retry.'
+            notice.configure(text=tr(self.app, message))
+            notice.grid(row=9, column=0, sticky='ew', padx=18, pady=(0, 12))
             self.app.scroll.reveal_if_outside(notice)
 
 

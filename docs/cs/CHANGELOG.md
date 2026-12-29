@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Přechod z tématu na mapě znalostí k přiřazeným balíčkům kartiček a možnost přiřadit téma v úpravách balíčku.
+
 - Filtrování mapy znalostí na témata s chybnými nebo nezodpovězenými otázkami.
 
 ## 0.36.0 — 2026-12-28

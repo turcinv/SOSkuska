@@ -28,6 +28,8 @@ V poli **Hľadať témy na mape** nájdete tému alebo predmet na všetkých str
 
 Začiarknite **Len témy s chybami**, aby sa zobrazili témy s nesprávnymi alebo nezodpovedanými otázkami za vybrané obdobie. Vyhľadávanie používa rovnaký filter. Ak banka otázok obsahuje otázky k téme, po jej otvorení môžete zvoliť **Precvičiť túto tému**.
 
+Zvoľte **Otvoriť kartičky** pri téme na mape znalostí a zobrazia sa jej balíčky. V úpravách existujúceho balíčka vyberte v poli **Téma (nepovinná)** tému z rovnakého predmetu. Nový balíček vytvorený z filtrovaného zoznamu sa priradí automaticky. Odstránením témy sa zruší priradenie a balíček aj kartičky zostanú uložené. Skratky pre otázky aj kartičky hľadajú existujúcu tému podľa predmetu a názvu uloženého v teste.
+
 Voľba **Otvoriť otázky** zobrazí tému v banke otázok, aj keď zatiaľ nemá žiadne otázky. Uložená téma musí zodpovedať existujúcemu predmetu a téme. Pri výsledku bez témy skratka vyberie **Bez témy**. Vyhľadávací dopyt zostane zachovaný.
 
 ## Implementácia a obmedzenia

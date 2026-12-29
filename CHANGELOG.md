@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Open linked flashcard decks from Knowledge Map topics and assign a topic in Edit deck.
+
 - Filter the Knowledge Map to topics with wrong or unanswered questions.
 
 ## 0.36.0 — 2026-12-28

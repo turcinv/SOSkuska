@@ -64,6 +64,7 @@ class PreferencesTests(unittest.TestCase):
         self.store.close()
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("ALTER TABLE preferences DROP COLUMN mochi_animations")
+            db.execute("ALTER TABLE decks DROP COLUMN topic_id")
             db.execute("PRAGMA user_version=10")
         with closing(Store(self.path)) as updated:
             self.assertEqual(updated.db.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
@@ -166,6 +167,8 @@ class PreferencesMigrationTests(unittest.TestCase):
         try:
             self.assertEqual(store.db.execute('PRAGMA user_version').fetchone()[0],SCHEMA_VERSION)
             for table,rows in self.before.items():
+                if table == 'decks':
+                    rows = [row + (None,) for row in rows]
                 self.assertEqual([tuple(r) for r in store.db.execute(f'SELECT * FROM {table}')],rows,table)
             self.assertEqual(store.preferences()['revision'],0)
             self.assertEqual(store.preferences()['focus_minutes'],15)

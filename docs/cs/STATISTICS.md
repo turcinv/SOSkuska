@@ -28,6 +28,8 @@ V poli **Hledat témata na mapě** najdete téma nebo předmět na všech strán
 
 Zaškrtněte **Pouze témata s chybami**, aby se zobrazila témata s chybnými nebo nezodpovězenými otázkami za vybrané období. Hledání používá stejný filtr. Pokud banka otázek obsahuje otázky k tématu, můžete po jeho otevření zvolit **Procvičit toto téma**.
 
+Zvolte **Otevřít kartičky** u tématu na mapě znalostí a zobrazí se jeho balíčky. V úpravách existujícího balíčku vyberte v poli **Téma (volitelné)** téma ze stejného předmětu. Nový balíček vytvořený z filtrovaného seznamu se přiřadí automaticky. Smazáním tématu se zruší přiřazení a balíček i kartičky zůstanou uložené. Zkratky pro otázky i kartičky hledají existující téma podle předmětu a názvu uloženého v testu.
+
 Volba **Otevřít otázky** zobrazí téma v bance otázek, i když zatím nemá žádné otázky. Uložené téma musí odpovídat existujícímu předmětu a tématu. U výsledku bez tématu zkratka vybere **Bez tématu**. Vyhledávací dotaz zůstane zachován.
 
 ## Implementace a omezení
