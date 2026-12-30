@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Give sidebar tabs a brief lavender highlight as pages switch. Reselecting a tab keeps its view mounted.
+
 - Make daily focus time easier to compare in Statistics and select any day to see its exact activity.
 
 - Choose a study subject in AI Study Studio to answer with excerpts from its saved materials.

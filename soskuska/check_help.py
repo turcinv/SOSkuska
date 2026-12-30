@@ -129,7 +129,7 @@ def overlay_checks(app, page, viewport):
             patch.object(app, 'defer_refresh') as deferred:
         app.show_focus_retry(); deferred.assert_called_once_with()
     assert app.help_btn.cget('fg_color') == 'transparent'
-    assert app.nav_buttons[0].cget('fg_color') == C['nav_selected']
+    assert app.nav_buttons[0].cget('text_color') == C['nav_accent']
     app.navigate('Statistics')
 
 
@@ -152,7 +152,7 @@ def verify(app, language, subject_id):
     assert app.open_help() == 'break'
     page = app.help_page
     assert app.current_page == 'Help' and page.selected == PAGE_TOPICS['My Subjects']
-    assert app.help_btn.cget('fg_color') == C['nav_selected']
+    assert app.help_btn.cget('text_color') == C['nav_accent']
     assert not app.content.winfo_manager() and not app.subject_page.winfo_manager()
     app.update()
     # Compact: topics are listed above the article in two columns.
