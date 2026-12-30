@@ -13,6 +13,7 @@ import customtkinter as ctk
 from app import Dashboard
 from flashcard_page import ANSWER_HIGHLIGHT
 from storage import Store
+from theme import COLORS as C
 
 
 def run_check(path, reopen=False):
@@ -112,6 +113,7 @@ def run_check(path, reopen=False):
         assert page.answer.cget("text") == page.current_card["back"]
         assert all(b.cget("state") == "normal" for b in page.rating_buttons.values())
         assert panel_colors() == ANSWER_HIGHLIGHT[0] != ANSWER_HIGHLIGHT[-1]
+        assert page.answer_panel.cget("border_width") > 0  # Without a border the outline color is invisible.
         app.update_idletasks()
         assert page.answer.winfo_ismapped() and page.rating_buttons["Good"].winfo_ismapped()
         when_settled(rating)
@@ -138,7 +140,8 @@ def run_check(path, reopen=False):
 
     def rating():
         assert page.answer.winfo_ismapped()
-        assert panel_colors() == ANSWER_HIGHLIGHT[-1]
+        # At rest the outline matches the fill, so the panel looks as it did before the highlight.
+        assert panel_colors() == {"fg_color": C["raised"], "border_color": C["raised"]}
         stale = dict(page.current_card)
         other = Store(path)
         try:
@@ -228,7 +231,15 @@ def run_check(path, reopen=False):
         page.show_history()
         assert "Fresh back" in " ".join(texts(page.body))
         assert app.store.seconds() == 0
+        # Closing during the highlight must cancel its callback along with the window.
+        subject = app.store.create_subject("Close check")
+        did = app.store.create_deck(subject, "Close check")
+        app.store.create_flashcard(did, "Front", "Back")
+        page.start_review(did)
+        page.reveal_button.invoke()
+        assert page.answer_highlight.job is not None
         app.close()
+        assert page.answer_highlight.job is None
 
     def callback_error(kind, value, tb):
         errors.append(str(value))
