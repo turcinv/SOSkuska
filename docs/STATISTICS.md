@@ -6,6 +6,8 @@
 
 Statistics groups the period selector and Refresh in a header, with three summary cards side by side on wide screens or stacked in compact windows. Subject and daily activity remain below, with readable wrapped labels. Resizing preserves the existing report and does not query the database; failed Refresh keeps the prior snapshot. Definitions, weighted accuracy and self-rating counts are unchanged.
 
+Select a day in the chart to see its saved focus time, completed tests and flashcard reviews. You can also move to the chart with Tab and change days with the Left and Right arrow keys.
+
 Select Last 7 days, Last 30 days or All time. Statistics shows saved focus time/sessions, question-weighted accuracy for completed practice tests, flashcard self-rating counts, subject time and daily activity. Refresh or reopening loads a new snapshot. These numbers do not measure mastery.
 
 ## What the numbers mean

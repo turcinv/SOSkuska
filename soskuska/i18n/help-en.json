@@ -141,6 +141,7 @@
       "summary": "See what you have done in the last 7 days, the last 30 days or all time.",
       "page": "Statistics",
       "blocks": [
+        {"text": "Select a day in the chart to see its saved focus time, completed tests and flashcard reviews. You can also move to the chart with Tab and change days with the Left and Right arrow keys."},
         {"text": "Open **Knowledge map** to see correct, wrong and unanswered questions by saved topic for the selected period. **Review test with mistakes** opens the latest relevant result. **Practise this topic** opens test setup for a matching topic with questions in the current bank. Select a subject node to collapse or expand its branch. Select a connected topic node to see the counts and available actions. **Open questions** opens the current Question Bank with that topic selected."},
         {"text": "Use **Search map topics** to find a topic or subject across all pages of the selected period. Choose a result to open its branch and jump to the topic. Use the Up and Down arrow keys to highlight a result, then press Enter to open it."},
         {"text": "Select **Only topics with mistakes** to show topics with wrong or unanswered questions in the selected period. Search uses the same filter. Open a topic and choose **Practise this topic** when the current question bank has questions for it."},

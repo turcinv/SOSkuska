@@ -425,7 +425,8 @@ def run_check(path, reopen=False):
         assert app.current_page == "Statistics" and page.winfo_ismapped()
         assert page.report["focus_seconds"] == page.report["reviews"] == 0
         assert "No completed tests" in texts(page.body)
-        assert len(page.daily_bars) == 7
+        assert len(page.daily_chart.columns) == 7
+        assert f"{today} · 0m 0s · 0 tests · 0 reviews" in texts(page.body)
         page.map_button.invoke()
         assert 'Complete a practice test to see topic results here.' in texts(page.knowledge_map)
         page.knowledge_map.mistakes_checkbox.toggle()
@@ -449,6 +450,7 @@ def run_check(path, reopen=False):
         assert page.report["focus_seconds"] == 75
         assert page.report["practice_accuracy"] == 100
         assert page.report["reviews"] == 1
+        assert f"{today} · 1m 15s · 1 tests · 1 reviews" in texts(page.body)
         page.map_button.invoke()
         knowledge = page.knowledge_map
         _, _, node, _ = next(iter(knowledge.nodes.values()))
@@ -463,18 +465,43 @@ def run_check(path, reopen=False):
         page.map_button.invoke()
         choose("Last 30 days")
         assert page.report["focus_seconds"] == 200
-        assert len(page.daily_bars) == 30
+        chart = page.daily_chart
+        assert len(chart.columns) == 30
+        app.update_idletasks()
+        historical_day = today - timedelta(days=10)
+        column = chart.columns[19]
+        with patch.object(app.store, "statistics", side_effect=AssertionError("Chart queried statistics")):
+            preceding = chart.tk_focusPrev()
+            preceding.focus_force()
+            app.update()
+            preceding.event_generate("<KeyPress-Tab>", when="tail")
+            app.update()
+            assert chart.focus_get() is chart, (preceding, chart.focus_get(), chart)
+            assert chart.outline.cget("border_width") == 2
+            # CTkFrame.bind targets its native canvas. Exercise the actual pointer binding.
+            canvas = next(child for child in tkinter.Frame.winfo_children(column) if isinstance(child, tkinter.Canvas))
+            canvas.event_generate("<Button-1>")
+            assert page.selected_day == historical_day.isoformat()
+            assert f"{historical_day} · 2m 5s · 0 tests · 0 reviews" in texts(page.body)
+            chart.event_generate("<Right>")
+            assert page.selected_day == (historical_day + timedelta(days=1)).isoformat()
+            chart.event_generate("<Left>")
+            assert page.selected_day == historical_day.isoformat()
         choose("All time")
         assert page.report["focus_seconds"] == 200
         assert page.report["start_day"] is None
+        assert page.selected_day == historical_day.isoformat()
         old = page.report
         with patch.object(app.store, "statistics", side_effect=sqlite3.OperationalError("locked")):
             choose("Last 30 days")
         assert page.report is old and "Could not refresh" in page.status.cget("text")
         assert page.period.get() == "All time"
+        assert page.selected_day == historical_day.isoformat()
         page.refresh_button.invoke()
         assert page.period.get() == page.report["period"] == "Last 30 days"
         assert "Could not refresh" not in page.status.cget("text")
+        choose("Last 7 days")
+        assert page.selected_day == today.isoformat()
         choose("All time")
         # Saved snapshots remain after deleting their source content.
         app.store.delete_subject(sid)
@@ -500,7 +527,8 @@ def run_check(path, reopen=False):
         right = app.winfo_rootx() + app.winfo_width()
         assert page.period_picker.winfo_rootx() + page.period_picker.winfo_width() <= right
         assert page.refresh_button.winfo_rootx() + page.refresh_button.winfo_width() <= right
-        assert all(bar.winfo_rootx() + bar.winfo_width() <= right for bar in page.daily_bars + page.subject_bars)
+        assert all(widget.winfo_rootx() + widget.winfo_width() <= right
+                   for widget in [page.daily_chart, *page.subject_bars])
         assert "subject deleted / unavailable" in " ".join(texts(page.body))
         app.scroll.scroll_to_top()
         # Long reports remain reachable through the shared scroll container.
@@ -532,7 +560,7 @@ def run_check(path, reopen=False):
         assert page.report["practice_completed"] == 1
         assert page.report["practice_accuracy"] == 100
         assert page.report["reviews"] == 1
-        assert len(page.daily_bars) == 30
+        assert len(page.daily_chart.columns) == 30
         check_knowledge_map(app)
         app.close()
 

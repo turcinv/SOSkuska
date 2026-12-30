@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Statistiky usnadňují porovnání času soustředění a umožňují zobrazit aktivitu za vybraný den.
+
 - Výběr studijního předmětu v AI studovně umožňuje odpovídat s využitím jeho uložených materiálů.
 
 - Přechod z tématu na mapě znalostí k přiřazeným balíčkům kartiček a možnost přiřadit téma v úpravách balíčku.

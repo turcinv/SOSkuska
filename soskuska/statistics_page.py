@@ -5,6 +5,7 @@ import sqlite3
 
 import customtkinter as ctk
 from knowledge_map import KnowledgeMap
+from statistics_chart import DailyFocusChart
 from study_statistics import PERIODS, RATINGS, duration
 import ui_kit
 
@@ -17,6 +18,7 @@ class StatisticsPage(ctk.CTkFrame):
         self.pending_period = None
         self.summary_cards = []
         self.summary_columns = None
+        self.selected_day = None
         self.map_visible = False
         self.knowledge_map = None
         self.grid_columnconfigure(0, weight=1)
@@ -139,7 +141,20 @@ class StatisticsPage(ctk.CTkFrame):
         self.text(reviews, tr(self.app, 'Self-assessments, not measured accuracy or mastery. Repeated reviews count separately.'), 3, 12)
         self.summary_cards=[focus,practice,reviews]
         self.layout_summary()
-        subjects = self.card(tr(self.app, 'Focus by subject'), 1)
+        daily = self.card(tr(self.app, 'Daily activity'), 1)
+        self.text(daily, tr(self.app, 'Bars show saved focus time. Select a day or use Tab and the Left and Right arrow keys.'), 1, 12)
+        detail = self.text(daily, "", 2, 14, True)
+
+        def show_day(day):
+            self.selected_day = day["day"]
+            detail.configure(text=tr(self.app, '{v0} · {v1} · {v2} tests · {v3} reviews',
+                                     v0=day["day"], v1=duration_text(self.app, duration(day["seconds"])),
+                                     v2=day["practice"], v3=day["reviews"]))
+
+        self.daily_chart = DailyFocusChart(daily, self.app, report["daily"], self.selected_day, show_day)
+        self.daily_chart.grid(row=3, column=0, sticky="ew", padx=18, pady=(0, 12))
+
+        subjects = self.card(tr(self.app, 'Focus by subject'), 2)
         self.subject_bars = []
         if not report["focus_by_subject"]:
             self.text(subjects, tr(self.app, 'No saved focus sessions in this period.'), 1)
@@ -149,23 +164,16 @@ class StatisticsPage(ctk.CTkFrame):
             name = row["name"] or tr(self.app,"Unassigned sessions")
             if row["subject_id"] is None and row["name"]:
                 name += tr(self.app," (subject deleted / unavailable)")
-            self.text(subjects, tr(self.app, '{v0}\n{v1} · {v2} sessions', v0=name, v1=duration(row['seconds']), v2=row['sessions']), index * 2 + 1)
+            self.text(subjects, name, index * 3 + 1, bold=True).grid_configure(pady=(8, 0))
+            self.text(subjects, tr(self.app, '{v0} · {v1} sessions',
+                                   v0=duration_text(self.app, duration(row["seconds"])), v1=row["sessions"]),
+                      index * 3 + 2, 12).grid_configure(pady=(0, 4))
             bar = ctk.CTkProgressBar(subjects, height=8, fg_color=C["raised"], progress_color=C["accent"])
-            bar.grid(row=index * 2 + 2, column=0, sticky="ew", padx=18, pady=(0, 12))
+            bar.grid(row=index * 3 + 3, column=0, sticky="ew", padx=18, pady=(0, 12))
             bar.set(row["seconds"] / maximum)
             self.subject_bars.append(bar)
         if len(report["focus_by_subject"]) > 50:
-            self.text(subjects, tr(self.app, 'Showing the 50 subjects with the most focus time. Totals include all subjects.'), 102, 12)
-        daily = self.card(tr(self.app, 'Daily activity'), 2)
-        self.text(daily, tr(self.app, 'Chart: {v0} → {v1}. Bars compare saved focus time; counts show completed tests and reviews.', v0=report['chart_start_day'], v1=report['end_day']), 1, 12)
-        self.daily_bars = []
-        maximum = max((row["seconds"] for row in report["daily"]), default=0) or 1
-        for index, row in enumerate(reversed(report["daily"])):
-            self.text(daily, tr(self.app, '{v0} · {v1} · {v2} tests · {v3} reviews', v0=row['day'], v1=duration(row['seconds']), v2=row['practice'], v3=row['reviews']), index * 2 + 2, 13)
-            bar = ctk.CTkProgressBar(daily, height=8, fg_color=C["raised"], progress_color=C["accent"])
-            bar.grid(row=index * 2 + 3, column=0, sticky="ew", padx=18, pady=(0, 12))
-            bar.set(row["seconds"] / maximum)
-            self.daily_bars.append(bar)
+            self.text(subjects, tr(self.app, 'Showing the 50 subjects with the most focus time. Totals include all subjects.'), 151, 12)
         footer = self.app.frame(self.body)
         footer.grid(row=3, column=0, sticky="ew")
         footer.grid_columnconfigure(0, weight=1)
