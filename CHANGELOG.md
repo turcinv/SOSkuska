@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Make daily focus time easier to compare in Statistics and select any day to see its exact activity.
+
 - Choose a study subject in AI Study Studio to answer with excerpts from its saved materials.
 
 - Open linked flashcard decks from Knowledge Map topics and assign a topic in Edit deck.

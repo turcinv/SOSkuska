@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import traceback
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -36,21 +37,29 @@ def report_layout(app,scale):
     assert [int(c.grid_info()['column']) for c in stats.summary_cards]==[0,0,0]
     sid=app.store.create_subject(('Длинный предмет ' + 'математика '*9).strip())
     app.store.add_session(1500,sid)
+    with app.store.db:
+        app.store.db.execute("INSERT INTO sessions(day,seconds) VALUES (?,?)",
+                             ((date.today() - timedelta(days=1)).isoformat(), 1))
     stats.load();snapshot=stats.report;cards=tuple(stats.summary_cards);bars=tuple(stats.subject_bars)
     with patch.object(app.store,'statistics',side_effect=AssertionError('Geometry queried statistics')):
         app.geometry('1440x900');app.update()
         assert [int(c.grid_info()['column']) for c in stats.summary_cards]==[0,1,2]
         assert stats.report is snapshot and tuple(stats.summary_cards)==cards and tuple(stats.subject_bars)==bars
         app.geometry('1024x700');app.update()
-    horizontal([stats.period_picker,stats.refresh_button,*stats.summary_cards,*stats.subject_bars])
+    horizontal([stats.period_picker,stats.refresh_button,*stats.summary_cards,*stats.subject_bars,
+                stats.daily_chart,*stats.daily_chart.date_labels])
+    tiny_bar, = stats.daily_chart.columns[-2].winfo_children()
+    full_bar, = stats.daily_chart.columns[-1].winfo_children()
+    assert tiny_bar.winfo_ismapped() and 0 < tiny_bar.winfo_height() < full_bar.winfo_height()
+    assert not stats.daily_chart.columns[-3].winfo_children()
     for label in widgets(stats.body):
-        if isinstance(label,ctk.CTkLabel):
+        if isinstance(label,ctk.CTkLabel) and label not in stats.daily_chart.date_labels:
             assert label.cget('justify')=='left' and 0<label.cget('wraplength')<=label.master.winfo_width()/scale-30
     with patch.object(app.store,'statistics',side_effect=sqlite3.OperationalError('locked')):
         stats.load()
     assert stats.report is snapshot and tuple(stats.summary_cards)==cards
     assert app.translator.text('Could not refresh statistics. Previous report, if any, is unchanged. Press Refresh to retry.')==stats.status.cget('text')
-    stats.load();assert stats.report['focus_seconds']==1500
+    stats.load();assert stats.report['focus_seconds']==1501
 
     saved=app.store.begin_tutor_turn(None,'http://127.0.0.1:11434','study-model:latest','Длинная история '+ 'вопрос '*30,'Russian')
     answer='Подробный ответ для проверки чтения. '*100

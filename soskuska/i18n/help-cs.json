@@ -141,6 +141,7 @@
       "summary": "Podívejte se, co jste udělali za posledních 7 dní, 30 dní nebo za celou dobu.",
       "page": "Statistics",
       "blocks": [
+        {"text": "Vyberte den v grafu a zobrazí se uložený čas soustředění, dokončené testy a opakování kartiček. Na graf můžete přejít klávesou Tab a mezi dny se pohybovat šipkami doleva a doprava."},
         {"text": "Otevřete **Mapa znalostí** a zobrazte správné, chybné a nezodpovězené otázky podle uložených témat za vybrané období. **Otevřít test s chybami** zobrazí poslední příslušný výsledek. **Procvičit toto téma** otevře nastavení testu, pokud v bance otázek existuje odpovídající téma s otázkami. Výběrem uzlu předmětu sbalíte nebo rozbalíte jeho větev. Výběrem propojeného uzlu tématu zobrazíte výsledky a dostupné akce. **Otevřít otázky** otevře banku otázek s vybraným tématem."},
         {"text": "V poli **Hledat témata na mapě** najdete téma nebo předmět na všech stránkách vybraného období. Vyberte výsledek, aby se rozbalila jeho větev a zobrazil uzel tématu. Šipkami nahoru a dolů označte výsledek a otevřete ho klávesou Enter."},
         {"text": "Zaškrtněte **Pouze témata s chybami**, aby se zobrazila témata s chybnými nebo nezodpovězenými otázkami za vybrané období. Hledání používá stejný filtr. Pokud banka otázek obsahuje otázky k tématu, můžete po jeho otevření zvolit **Procvičit toto téma**."},
