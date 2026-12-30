@@ -6,7 +6,7 @@ Aktuální vydání: **v0.36.0**, schéma **11**.
 
 ## Plán funkcí semestrálního projektu
 
-Cílem je offline aplikace pro přípravu na zkoušky s jednotným levandulovým stylem, místním AI tutorem a Mochi. Přehled zachycuje stav větve `main` a nové přechody mezi kartami v [PR #130](https://github.com/turcinv/SOSkuska/pull/130). Přehled vydaných funkcí je v [seznamu změn](CHANGELOG.md).
+Cílem je offline aplikace pro přípravu na zkoušky s jednotným levandulovým stylem, místním AI tutorem a Mochi. Přehled zachycuje stav větve `main` včetně dosud nevydaných změn. Přehled vydaných funkcí je v [seznamu změn](CHANGELOG.md).
 
 | Oblast | Hotovo | Zbývající nápady |
 | --- | --- | --- |
@@ -16,10 +16,10 @@ Cílem je offline aplikace pro přípravu na zkoušky s jednotným levandulovým
 | Mapa znalostí | Propojené uzly předmětů a témat, barevně rozlišené výsledky procvičování, vyhledávání, filtr chyb a zkratky k otázkám, výsledkům, procvičování a kartičkám. | Vyladit přechody na mapě a zpřehlednit stav témat. |
 | Mochi | Čekání, psaní a dokončení ve studovně, soustředění a přestávka v místnosti a možnost vypnout animace v místnosti pro soustředění. | Přidat krátkou reakci po testu a povzbuzení podle situace. |
 | Místnost pro soustředění | Samostatný časovač, ukazatel průběhu, oslava po uložení sezení a automatická přestávka. | Vyzkoušet celý cyklus a zvážit možnost spustit po přestávce další sezení. |
-| Vizuální úpravy | Kočičí logo, světlý a tmavý motiv, interaktivní denní graf soustředění a zvýraznění karet v PR #130. | Vyladit odhalování kartiček, přehled pokroku podle předmětu, ilustrace prázdných stavů, odezvu tlačítek a jednotný vzhled. |
+| Vizuální úpravy | Kočičí logo, světlý a tmavý motiv, interaktivní denní graf soustředění, zvýraznění karet v postranním panelu a zvýraznění odhalené odpovědi na kartičce. | Vyladit přehled pokroku podle předmětu, ilustrace prázdných stavů, odezvu tlačítek a jednotný vzhled. |
 | Propojení AI | Kontext vybraného předmětu, vysvětlení z výsledků testu, kartičky z chatu a poznámky z textové vrstvy PDF pro návrhy. | Přidat doporučení slabého tématu a ověřit možnosti lepší přípravy poznámek z PDF. |
 
-Doporučené pořadí dalších úprav je odhalování kartiček, přechody na Mapě znalostí a potom zbývající vizuální detaily. Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
+Doporučené pořadí dalších úprav: nejprve přechody na Mapě znalostí, potom zbývající vizuální detaily. Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
 
 ## Od 26. listopadu 2026
 

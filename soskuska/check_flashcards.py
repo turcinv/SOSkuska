@@ -11,7 +11,9 @@ from unittest.mock import patch
 
 import customtkinter as ctk
 from app import Dashboard
+from flashcard_page import ANSWER_HIGHLIGHT
 from storage import Store
+from theme import COLORS as C
 
 
 def run_check(path, reopen=False):
@@ -107,8 +109,26 @@ def run_check(path, reopen=False):
         page.rate("Good", cid, page.current_card["revision"])
         assert app.store.flashcard_history() == []
         page.reveal_button.invoke()
+        # The answer and ratings are usable at once; only the panel colors settle afterwards.
         assert page.answer.cget("text") == page.current_card["back"]
-        later(rating)
+        assert all(b.cget("state") == "normal" for b in page.rating_buttons.values())
+        assert panel_colors() == ANSWER_HIGHLIGHT[0] != ANSWER_HIGHLIGHT[-1]
+        assert page.answer_panel.cget("border_width") > 0  # Without a border the outline color is invisible.
+        app.update_idletasks()
+        assert page.answer.winfo_ismapped() and page.rating_buttons["Good"].winfo_ismapped()
+        when_settled(rating)
+
+    def panel_colors():
+        return {name: page.answer_panel.cget(name) for name in ANSWER_HIGHLIGHT[0]}
+
+    def when_settled(callback, attempts=100):
+        def poll():
+            if page.answer_highlight.job is None:
+                callback()
+            else:
+                assert attempts, "answer highlight never settled"
+                when_settled(callback, attempts - 1)
+        app.after(20, guarded(poll))
 
     def texts(widget):
         result = []
@@ -120,6 +140,8 @@ def run_check(path, reopen=False):
 
     def rating():
         assert page.answer.winfo_ismapped()
+        # At rest the outline matches the fill, so the panel looks as it did before the highlight.
+        assert panel_colors() == {"fg_color": C["raised"], "border_color": C["raised"]}
         stale = dict(page.current_card)
         other = Store(path)
         try:
@@ -130,6 +152,7 @@ def run_check(path, reopen=False):
         assert not page.revealed and app.store.flashcard_history() == []
         page.reveal_button.invoke()
         app.update_idletasks()
+        assert page.answer_highlight.job is not None
         right = app.winfo_rootx() + app.winfo_width()
         assert all(button.winfo_rootx() + button.winfo_width() <= right for button in page.rating_buttons.values())
         first = dict(page.current_card)
@@ -140,6 +163,8 @@ def run_check(path, reopen=False):
         assert app.store.flashcard_history() == []
         page.rating_buttons["Good"].invoke()
         assert len(app.store.flashcard_history()) == 1
+        # Rating during the highlight must not leave a callback for the destroyed answer panel.
+        assert page.answer_highlight.job is None
         page.rate("Good", first["id"], first["revision"])
         assert len(app.store.flashcard_history()) == 1  # Stale button cannot rate the next card.
         app.navigate("Dashboard")
@@ -206,7 +231,15 @@ def run_check(path, reopen=False):
         page.show_history()
         assert "Fresh back" in " ".join(texts(page.body))
         assert app.store.seconds() == 0
+        # Closing during the highlight must cancel its callback along with the window.
+        subject = app.store.create_subject("Close check")
+        did = app.store.create_deck(subject, "Close check")
+        app.store.create_flashcard(did, "Front", "Back")
+        page.start_review(did)
+        page.reveal_button.invoke()
+        assert page.answer_highlight.job is not None
         app.close()
+        assert page.answer_highlight.job is None
 
     def callback_error(kind, value, tb):
         errors.append(str(value))

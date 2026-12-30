@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Revealing a flashcard answer briefly outlines it in lavender. The answer and rating buttons are ready immediately.
+
 - Give sidebar tabs a brief lavender highlight as pages switch. Reselecting a tab keeps its view mounted.
 
 - Make daily focus time easier to compare in Statistics and select any day to see its exact activity.

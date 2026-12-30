@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Odhalená odpoveď na kartičke sa krátko orámuje levanduľovou farbou. Odpoveď aj tlačidlá hodnotenia sú k dispozícii ihneď.
+
 - Pri prepnutí stránky sa vybraná karta v bočnom paneli krátko zvýrazní levanduľovou farbou. Opätovný výber karty nepreruší zobrazenie stránky.
 
 - Štatistiky uľahčujú porovnanie času sústredenia a umožňujú zobraziť aktivitu za vybraný deň.

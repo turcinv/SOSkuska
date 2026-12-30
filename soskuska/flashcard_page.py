@@ -13,6 +13,12 @@ from ai_generation_panel import NoteGenerationPanel
 from panel_layout import wrap_labels
 import ui_kit
 
+# The outline carries the highlight; the fills differ too little to be noticed alone.
+# The last step matches the panel fill, so the outline disappears at rest.
+ANSWER_HIGHLIGHT = (dict(fg_color=C['secondary_hover'], border_color=C['outline']),
+                    dict(fg_color=C['selected'], border_color=C['focus_track']),
+                    dict(fg_color=C['raised'], border_color=C['raised']))
+
 
 def safe(method):
     @wraps(method)
@@ -64,6 +70,7 @@ class FlashcardPage(ctk.CTkFrame):
         self.review_refresh_pending = False
         self.rated = {rating: 0 for rating in RATINGS}
         self.review_deck_name = ""
+        self.answer_highlight = ui_kit.Highlight(app)
         self.query = ctk.StringVar()
         self.grid_columnconfigure(0, weight=1)
         header = ui_kit.page_header(app, self, tr(self.app, 'Flashcards'),
@@ -126,6 +133,7 @@ class FlashcardPage(ctk.CTkFrame):
                 self._generator.grid_remove()
         if view != "deck":
             self.deck_snapshot = None
+        self.answer_highlight.cancel()
         for child in self.body.winfo_children():
             child.destroy()
         self.view = view
@@ -140,6 +148,10 @@ class FlashcardPage(ctk.CTkFrame):
             self.revealed = False
         if self.app.current_page == "Flashcards":
             self.app.scroll.scroll_to_top()
+
+    def destroy(self):
+        self.answer_highlight.cancel()
+        super().destroy()
 
     def label(self, parent, text, row, size=14, bold=False):
         label = self.app.label(parent, text, size, bold=bold, wraplength=600, justify='left')
@@ -635,7 +647,7 @@ class FlashcardPage(ctk.CTkFrame):
         self.front_label = self.label(panel, card["front"], 1, 22, True)
         self.front_label.grid(pady=(8,22))
         self.answer_panel = self.app.frame(panel, card=True)
-        self.answer_panel.configure(fg_color=C['raised'], border_width=0)
+        self.answer_panel.configure(border_width=2, **ANSWER_HIGHLIGHT[-1])
         self.answer_panel.grid(row=2,column=0,sticky='ew',padx=18,pady=(0,18))
         self.answer_panel.grid_columnconfigure(0,weight=1)
         self.app.label(self.answer_panel,tr(self.app,'Answer'),12,'secondary').grid(
@@ -695,6 +707,7 @@ class FlashcardPage(ctk.CTkFrame):
         self.rating_actions.grid()
         for button in self.rating_buttons.values():
             button.configure(state="normal")
+        self.answer_highlight.start(self.answer_panel, ANSWER_HIGHLIGHT)
 
     @safe
     def rate(self, rating, card_id, revision):

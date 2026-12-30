@@ -6,7 +6,7 @@ Aktuálne vydanie: **v0.36.0**, schéma **11**.
 
 ## Plán funkcií semestrálneho projektu
 
-Cieľom je offline aplikácia na prípravu na skúšky s jednotným levanduľovým štýlom, lokálnym AI tútorom a Mochi. Prehľad zachytáva stav vetvy `main` a nové prechody medzi kartami v [PR #130](https://github.com/turcinv/SOSkuska/pull/130). Prehľad vydaných funkcií je v [zozname zmien](CHANGELOG.md).
+Cieľom je offline aplikácia na prípravu na skúšky s jednotným levanduľovým štýlom, lokálnym AI tútorom a Mochi. Prehľad zachytáva stav vetvy `main` vrátane zatiaľ nevydaných zmien. Prehľad vydaných funkcií je v [zozname zmien](CHANGELOG.md).
 
 | Oblasť | Hotovo | Zostávajúce nápady |
 | --- | --- | --- |
@@ -16,10 +16,10 @@ Cieľom je offline aplikácia na prípravu na skúšky s jednotným levanduľov�
 | Mapa znalostí | Prepojené uzly predmetov a tém, farebne odlíšené výsledky precvičovania, vyhľadávanie, filter chýb a odkazy na otázky, výsledky, precvičovanie a kartičky. | Doladiť prechody na mape a sprehľadniť stav tém. |
 | Mochi | Čakanie, písanie a dokončenie v študovni, sústredenie a prestávka v miestnosti a možnosť vypnúť animácie v miestnosti na sústredenie. | Pridať krátku reakciu po teste a povzbudenie podľa situácie. |
 | Miestnosť na sústredenie | Samostatný časovač, ukazovateľ priebehu, oslava po uložení relácie a automatická prestávka. | Vyskúšať celý cyklus a zvážiť možnosť spustiť po prestávke ďalšiu reláciu. |
-| Vizuálne úpravy | Mačacie logo, svetlý a tmavý motív, interaktívny denný graf sústredenia a zvýraznenie kariet v PR #130. | Doladiť odhaľovanie kartičiek, prehľad pokroku podľa predmetu, ilustrácie prázdnych stavov, odozvu tlačidiel a jednotný vzhľad. |
+| Vizuálne úpravy | Mačacie logo, svetlý a tmavý motív, interaktívny denný graf sústredenia, zvýraznenie kariet v bočnom paneli a zvýraznenie odhalenej odpovede na kartičke. | Doladiť prehľad pokroku podľa predmetu, ilustrácie prázdnych stavov, odozvu tlačidiel a jednotný vzhľad. |
 | Prepojenie AI | Kontext vybraného predmetu, vysvetlenia z výsledkov testu, kartičky z chatu a poznámky z textovej vrstvy PDF na tvorbu návrhov. | Pridať odporúčanie slabej témy a overiť možnosti lepšej prípravy poznámok z PDF. |
 
-Odporúčané poradie ďalších úprav je odhaľovanie kartičiek, prechody na Mape znalostí a potom zvyšné vizuálne detaily. Pri ukážke vyberte predmet, spustite ústnu skúšku, odpovedzte na otázku, prejdite rozbor a uložte a otvorte výslednú kartičku. Tento postup si nacvičte pred prípadnými ďalšími úpravami.
+Odporúčané poradie ďalších úprav: najprv prechody na Mape znalostí, potom zvyšné vizuálne detaily. Pri ukážke vyberte predmet, spustite ústnu skúšku, odpovedzte na otázku, prejdite rozbor a uložte a otvorte výslednú kartičku. Tento postup si nacvičte pred prípadnými ďalšími úpravami.
 
 ## Od 26. novembra 2026
 

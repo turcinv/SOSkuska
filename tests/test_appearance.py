@@ -115,6 +115,7 @@ class AppearanceTests(unittest.TestCase):
         # Covers actual shared helper roles rather than pinning particular hex values.
         pairs = [('hover', 'selected'), ('text', 'raised'),
                  ('text', 'secondary_hover'), ('secondary', 'raised'),
+                 ('secondary', 'secondary_hover'), ('text', 'selected'), ('secondary', 'selected'),
                  ('on_primary', 'primary_hover'), ('on_primary', 'danger_hover')]
         for mode in (0, 1):
             for foreground, background in pairs:
