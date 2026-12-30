@@ -52,7 +52,7 @@ Show saved answer selection independently of correctness and restore both radio 
 
 Keep reveal/rating controls in the same footer; order is Again, Hard, Good, Easy. Hidden ratings remain disabled until Reveal. Treat `review_refresh_pending` as UI-only committed-write state: invalidate the old card and disable its ratings before reading the next card, then clear the flag only after that read succeeds. A failed write retains the revealed card for retry. Surface errors beside the footer as well as the page status; localize referenced action names. Test the next-card read separately from precommit Store validation.
 
-Reveal shows the answer and enables ratings first, then `ui_kit.Highlight` steps the answer panel colors down to rest. Keep the highlight to colors: animating height rewraps the card and moves the footer on every step. Any code that destroys the panel cancels the highlight first (`clear`, `destroy`).
+The reveal flips a temporary front and back inside the existing card bounds. Keep the real answer hidden and ratings disabled until the flip completes. Then lay out the answer once and run the color-only `ui_kit.Highlight`. Cancel the pending flip on tab changes, review rebuild and close before destroying its widgets. The flip owns no scheduling or database state.
 
 
 ## Astra v0.26 review fixes

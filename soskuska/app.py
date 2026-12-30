@@ -776,6 +776,8 @@ class Dashboard(ctk.CTk):
 
     def show_page_view(self, view):
         """Switch persistent views. Leave the already visible view mapped."""
+        if view is not self.flashcard_page:
+            self.flashcard_page.cancel_flip()
         pages = (self.content, self.subject_page, self.question_bank, self.practice_page,
                  self.flashcard_page, self.statistics_page, self.tutor_page, self.settings_page,
                  self.help_page, self.focus_room)

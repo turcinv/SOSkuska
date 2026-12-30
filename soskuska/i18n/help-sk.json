@@ -122,7 +122,7 @@
         {"steps": [
           "Otvorte **Kartičky** a zvoľte **Nový balíček**. Každý balíček patrí k jednému predmetu.",
           "Zvoľte **Otvoriť balíček** a potom **Nová kartička**. Napíšte líce (otázku) a rub (odpoveď).",
-          "Zvoľte **Študovať splatné** a zopakujte kartičky, ktoré sú na rade. Skúste si odpoveď vybaviť a potom zvoľte **Odhaliť odpoveď**.",
+          "Zvoľte **Študovať splatné** a zopakujte kartičky, ktoré sú na rade. Skúste si odpoveď vybaviť a potom zvoľte **Odhaliť odpoveď**. Kartička sa pri odhalení odpovede krátko otočí. Hodnotenie sa sprístupní po otočení.",
           "Ohodnoťte sa úprimne: **Znovu**, **Ťažké**, **Dobré** alebo **Ľahké**."
         ]},
         {"heading": "Kedy sa kartičky vrátia"},

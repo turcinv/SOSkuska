@@ -2,7 +2,9 @@
 from theme import COLORS as C
 from localization import tr, duration_text
 import sqlite3
+import time
 from functools import wraps
+from math import cos, pi
 
 import customtkinter as ctk
 from study_time import display_time, is_due
@@ -14,6 +16,8 @@ from panel_layout import wrap_labels
 import ui_kit
 
 ANSWER_HIGHLIGHT = ui_kit.highlight_steps(C['raised'])
+FLIP_SECONDS = 0.22
+FLIP_FRAME_MS = 16
 
 
 def safe(method):
@@ -67,6 +71,8 @@ class FlashcardPage(ctk.CTkFrame):
         self.rated = {rating: 0 for rating in RATINGS}
         self.review_deck_name = ""
         self.answer_highlight = ui_kit.Highlight(app)
+        self.flip_job = None
+        self.flip_backdrop = None
         self.query = ctk.StringVar()
         self.grid_columnconfigure(0, weight=1)
         header = ui_kit.page_header(app, self, tr(self.app, 'Flashcards'),
@@ -130,6 +136,7 @@ class FlashcardPage(ctk.CTkFrame):
         if view != "deck":
             self.deck_snapshot = None
         self.answer_highlight.cancel()
+        self.cancel_flip()
         for child in self.body.winfo_children():
             child.destroy()
         self.view = view
@@ -146,6 +153,7 @@ class FlashcardPage(ctk.CTkFrame):
             self.app.scroll.scroll_to_top()
 
     def destroy(self):
+        self.cancel_flip()
         self.answer_highlight.cancel()
         super().destroy()
 
@@ -638,8 +646,9 @@ class FlashcardPage(ctk.CTkFrame):
         panel = self.app.frame(self.body, card=True)
         panel.grid(row=1, column=0, sticky="ew", pady=(0,16))
         panel.grid_columnconfigure(0, weight=1)
-        self.app.label(panel, tr(self.app, 'Prompt'), 12, 'secondary').grid(
-            row=0, column=0, sticky='w', padx=18, pady=(16,0))
+        self.review_card_panel = panel
+        self.prompt_label = self.app.label(panel, tr(self.app, 'Prompt'), 12, 'secondary')
+        self.prompt_label.grid(row=0, column=0, sticky='w', padx=18, pady=(16,0))
         self.front_label = self.label(panel, card["front"], 1, 22, True)
         self.front_label.grid(pady=(8,22))
         self.answer_panel = self.app.frame(panel, card=True)
@@ -693,17 +702,66 @@ class FlashcardPage(ctk.CTkFrame):
                 pady=(0,8))
 
     def reveal(self):
-        if self.app.current_page != "Flashcards" or self.view != "review" or self.current_card is None:
+        if (self.app.current_page != "Flashcards" or self.view != "review" or self.current_card is None
+                or self.revealed or self.flip_job is not None or self.app.data_restoring):
             return
+        self.reveal_button.configure(state="disabled")
+        self.flip_job = self.after_idle(self.start_flip)
+
+    def start_flip(self):
+        # A temporary face turns inside the original card bounds. The real text keeps its
+        # wrapping, and the footer moves only when the full answer is laid out at the end.
+        width = max(200, round(self.app.scroll.logical_pixels(self.review_card_panel.winfo_width())) - 36)
+        self.flip_backdrop = ctk.CTkFrame(
+            self.review_card_panel, fg_color=C["bg"], bg_color=C["bg"], corner_radius=0)
+        self.flip_backdrop.place(relwidth=1, relheight=1)
+        self.flip_surface = ctk.CTkFrame(
+            self.flip_backdrop, fg_color=C["card"], corner_radius=16,
+            border_width=1, border_color=C["outline"])
+        self.flip_title = self.app.label(self.flip_surface, tr(self.app, "Prompt"), 12,
+                                         "secondary", width=width)
+        self.flip_title.place(x=18, y=self.app.scroll.logical_pixels(self.prompt_label.winfo_y()))
+        self.flip_text = self.app.label(self.flip_surface, self.current_card["front"], 22,
+                                        bold=True, width=width, wraplength=width, justify="left")
+        self.flip_text.place(x=18, y=self.app.scroll.logical_pixels(self.front_label.winfo_y()))
+        self.flip_showing_back = False
+        self.draw_flip(time.monotonic())
+
+    def draw_flip(self, started):
+        self.flip_job = None
+        progress = min(1.0, (time.monotonic() - started) / FLIP_SECONDS)
+        if progress < 1.0:
+            if progress >= 0.5 and not self.flip_showing_back:
+                self.flip_showing_back = True
+                self.flip_surface.configure(fg_color=C["raised"])
+                self.flip_title.configure(text=tr(self.app, "Answer"))
+                self.flip_text.configure(text=self.current_card["back"], font=self.answer.cget("font"))
+            width = max(0.035, abs(cos(pi * progress)))
+            self.flip_surface.place(relx=0.5, relwidth=width, relheight=1, anchor="n")
+            self.flip_job = self.after(FLIP_FRAME_MS, self.draw_flip, started)
+            return
+        self.remove_flip_surface()
         self.revealed = True
         self.answer.configure(text=self.current_card["back"])
         self.answer_panel.grid()
-        self.reveal_button.configure(state="disabled")
         self.reveal_button.grid_remove()
         self.rating_actions.grid()
         for button in self.rating_buttons.values():
             button.configure(state="normal")
         self.answer_highlight.start(self.answer_panel, ANSWER_HIGHLIGHT)
+
+    def remove_flip_surface(self):
+        if self.flip_backdrop is not None:
+            self.flip_backdrop.destroy()
+            self.flip_backdrop = None
+
+    def cancel_flip(self):
+        if self.flip_job is None:
+            return
+        self.after_cancel(self.flip_job)
+        self.flip_job = None
+        self.remove_flip_surface()
+        self.reveal_button.configure(state="normal")
 
     @safe
     def rate(self, rating, card_id, revision):

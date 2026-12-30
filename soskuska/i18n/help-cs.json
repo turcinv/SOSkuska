@@ -122,7 +122,7 @@
         {"steps": [
           "Otevřete **Kartičky** a zvolte **Nový balíček**. Každý balíček patří k jednomu předmětu.",
           "Zvolte **Otevřít balíček** a pak **Nová kartička**. Napište líc (otázku) a rub (odpověď).",
-          "Zvolte **Studovat splatné** a zopakujte kartičky, které jsou na řadě. Zkuste si odpověď vybavit a pak zvolte **Odhalit odpověď**.",
+          "Zvolte **Studovat splatné** a zopakujte kartičky, které jsou na řadě. Zkuste si odpověď vybavit a pak zvolte **Odhalit odpověď**. Kartička se při odhalení odpovědi krátce otočí. Hodnocení se zpřístupní po otočení.",
           "Ohodnoťte se poctivě: **Znovu**, **Těžké**, **Dobré** nebo **Snadné**."
         ]},
         {"heading": "Kdy se kartičky vrátí"},

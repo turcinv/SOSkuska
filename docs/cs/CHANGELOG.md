@@ -4,9 +4,9 @@
 
 ## Nevydáno
 
-- Mapa znalostí u každého tématu značkou ukazuje, zda je vše správně, nebo obsahuje chyby. U předmětů počítá obojí a na obrazovku se vejde víc témat. Otevřené téma zůstane na místě a jeho výsledky se krátce orámují.
+- Při odhalení odpovědi se kartička otočí, odpověď se zvýrazní levandulovou barvou a zpřístupní se hodnocení.
 
-- Odhalená odpověď na kartičce se krátce orámuje levandulovou barvou. Odpověď i tlačítka hodnocení jsou k dispozici ihned.
+- Mapa znalostí u každého tématu značkou ukazuje, zda je vše správně, nebo obsahuje chyby. U předmětů počítá obojí a na obrazovku se vejde víc témat. Otevřené téma zůstane na místě a jeho výsledky se krátce orámují.
 
 - Při přepnutí stránky se vybraná karta v postranním panelu krátce zvýrazní levandulovou barvou. Opětovný výběr karty nepřeruší zobrazení stránky.
 

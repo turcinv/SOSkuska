@@ -4,6 +4,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import tkinter
 import traceback
 from pathlib import Path
@@ -11,9 +12,29 @@ from unittest.mock import patch
 
 import customtkinter as ctk
 from app import Dashboard
-from flashcard_page import ANSWER_HIGHLIGHT
+from flashcard_page import ANSWER_HIGHLIGHT, FLIP_SECONDS
 from storage import Store
 from theme import COLORS as C
+
+
+def wait_for_flip(page):
+    """Wait for the native animation in probes that continue straight to rating."""
+    if page.flip_job is None:
+        return
+    waiter = tkinter.Frame(page)
+    completed = False
+
+    def poll(remaining):
+        nonlocal completed
+        if page.flip_job is None or remaining == 0:
+            completed = page.revealed
+            waiter.destroy()
+        else:
+            waiter.after(20, poll, remaining - 1)
+
+    waiter.after(0, poll, 100)
+    page.wait_window(waiter)
+    assert completed, "Flashcard flip did not complete"
 
 
 def run_check(path, reopen=False):
@@ -33,6 +54,12 @@ def run_check(path, reopen=False):
 
     def later(callback):
         app.after(250, guarded(callback))
+
+    def show_edge_on_frame():
+        page.after_cancel(page.flip_job)
+        now = time.monotonic()
+        with patch("flashcard_page.time.monotonic", return_value=now):
+            page.draw_flip(now - FLIP_SECONDS * 0.55)
 
     def initial():
         app.geometry("1024x700")
@@ -102,6 +129,7 @@ def run_check(path, reopen=False):
         page.search.delete(0, "end")
         page.search_cards()
         page.study_button.invoke()
+        app.update_idletasks()
         assert page.current_card["id"] == app.store.due_flashcards(did)[0]["id"]
         assert not page.revealed
         assert page.answer_panel.winfo_manager()=='' and page.rating_actions.winfo_manager()==''
@@ -109,7 +137,28 @@ def run_check(path, reopen=False):
         page.rate("Good", cid, page.current_card["revision"])
         assert app.store.flashcard_history() == []
         page.reveal_button.invoke()
-        # The answer and ratings are usable at once; only the panel colors settle afterwards.
+        starting_job = page.flip_job
+        assert starting_job is not None and not page.revealed
+        page.reveal()
+        assert page.flip_job == starting_job  # Repeated reveal does not restart the flip.
+        assert page.answer.cget("text") == ""
+        page.rate("Good", cid, page.current_card["revision"])
+        assert app.store.flashcard_history() == []
+        width = page.front_label.cget("wraplength")
+        footer_top = page.review_footer.winfo_rooty()
+        # Drive one edge-on frame without relying on runner timer precision.
+        app.update_idletasks()
+        assert page.flip_text.cget("text") == page.current_card["front"]
+        show_edge_on_frame()
+        app.update_idletasks()
+        assert page.flip_text.cget("text") == page.current_card["back"]
+        assert page.flip_surface.winfo_width() < page.review_card_panel.winfo_width() / 4
+        assert page.review_footer.winfo_rooty() == footer_top
+        assert page.answer.cget("text") == "" and not page.answer_panel.winfo_manager()
+        assert page.front_label.cget("wraplength") == width
+        assert all(b.cget("state") == "disabled" for b in page.rating_buttons.values())
+        wait_for_flip(page)
+        # The answer and ratings become usable once the card faces forward.
         assert page.answer.cget("text") == page.current_card["back"]
         assert all(b.cget("state") == "normal" for b in page.rating_buttons.values())
         assert panel_colors() == ANSWER_HIGHLIGHT[0] != ANSWER_HIGHLIGHT[-1]
@@ -151,6 +200,7 @@ def run_check(path, reopen=False):
         page.rating_buttons["Good"].invoke()
         assert not page.revealed and app.store.flashcard_history() == []
         page.reveal_button.invoke()
+        wait_for_flip(page)
         app.update_idletasks()
         assert page.answer_highlight.job is not None
         right = app.winfo_rootx() + app.winfo_width()
@@ -171,6 +221,14 @@ def run_check(path, reopen=False):
         app.navigate("Flashcards")
         assert page.view == "review" and not page.revealed
         page.reveal_button.invoke()
+        app.update_idletasks()
+        show_edge_on_frame()
+        app.navigate("Dashboard")
+        assert page.flip_job is None and not page.revealed and page.answer.cget("text") == ""
+        assert page.flip_backdrop is None
+        app.navigate("Flashcards")
+        page.reveal_button.invoke()
+        wait_for_flip(page)
         page.rating_buttons["Again"].invoke()
         assert page.current_card is None
         assert len(app.store.flashcard_history()) == 2
@@ -219,6 +277,7 @@ def run_check(path, reopen=False):
         page.study_button.invoke()
         assert page.current_card["front"] == "Fresh front"
         page.reveal_button.invoke()
+        wait_for_flip(page)
         assert page.answer.cget("text") == "Fresh back"
         page.rating_buttons["Good"].invoke()
         assert len(app.store.flashcard_history()) == 3
@@ -231,14 +290,15 @@ def run_check(path, reopen=False):
         page.show_history()
         assert "Fresh back" in " ".join(texts(page.body))
         assert app.store.seconds() == 0
-        # Closing during the highlight must cancel its callback along with the window.
+        # Closing during the flip must cancel its callback along with the window.
         subject = app.store.create_subject("Close check")
         did = app.store.create_deck(subject, "Close check")
         app.store.create_flashcard(did, "Front", "Back")
         page.start_review(did)
         page.reveal_button.invoke()
-        assert page.answer_highlight.job is not None
+        assert page.flip_job is not None
         app.close()
+        assert page.flip_job is None
         assert page.answer_highlight.job is None
 
     def callback_error(kind, value, tb):

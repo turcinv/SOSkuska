@@ -122,7 +122,7 @@
         {"steps": [
           "Open **Flashcards** and choose **New deck**. Each deck belongs to one subject.",
           "Choose **Open deck**, then **New card**. Write the front (question) and the back (answer).",
-          "Choose **Study due** to review cards that are due. Try to recall the answer, then choose **Reveal answer**.",
+          "Choose **Study due** to review cards that are due. Try to recall the answer, then choose **Reveal answer**. The card briefly flips to reveal the answer. Recall ratings become available once the flip finishes.",
           "Rate yourself honestly: **Again**, **Hard**, **Good** or **Easy**."
         ]},
         {"heading": "When cards come back"},
