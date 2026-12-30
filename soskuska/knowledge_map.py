@@ -11,6 +11,9 @@ import ui_kit
 
 PAGE_SIZE = 12
 MATCH_PAGE_SIZE = 4
+CORRECT_MARK = '✓'
+MISTAKES_MARK = '!'
+DETAIL_HIGHLIGHT = ui_kit.highlight_steps(C['selected'])
 
 
 def node_lines(text, font, width):
@@ -41,6 +44,17 @@ def has_mistakes(row):
     return row['wrong'] + row['unanswered'] > 0
 
 
+def status_mark(row):
+    """Topic status that does not depend on telling two border colors apart."""
+    return MISTAKES_MARK if has_mistakes(row) else CORRECT_MARK
+
+
+def status_counts(rows):
+    mistakes = sum(map(has_mistakes, rows))
+    return ' · '.join(f'{mark} {count}' for mark, count in
+                      ((MISTAKES_MARK, mistakes), (CORRECT_MARK, len(rows) - mistakes)) if count)
+
+
 class KnowledgeMap(ctk.CTkFrame):
     def __init__(self, statistics):
         super().__init__(statistics, fg_color='transparent', corner_radius=0)
@@ -56,6 +70,7 @@ class KnowledgeMap(ctk.CTkFrame):
         self.detail_bridge = None
         self.branches = {}
         self.nodes = {}
+        self.highlight = ui_kit.Highlight(app)
         self.grid_columnconfigure(0, weight=1)
         header = app.frame(self, card=True)
         header.grid(row=0, column=0, sticky='ew', pady=(0, 12))
@@ -83,6 +98,9 @@ class KnowledgeMap(ctk.CTkFrame):
         self.search_results.grid(row=6, column=0, sticky='ew', padx=18, pady=(0, 14))
         self.search_results.grid_columnconfigure(0, weight=1)
         self.search_results.grid_remove()
+        self.legend = app.label(header, tr(app, '✓ all questions correct · ! wrong or unanswered questions. '
+                                                'Each subject counts its topics with either mark.'), 13, 'secondary')
+        self.legend.grid(row=7, column=0, sticky='ew', padx=18, pady=(0, 14))
         self.match_index = 0
         self.matches = []
         self.query.trace_add('write', self.search_changed)
@@ -101,6 +119,10 @@ class KnowledgeMap(ctk.CTkFrame):
         self.previous.pack(side='left', padx=(0, 8))
         self.next = app.button(actions, tr(app, 'Next'), lambda: self.change_page(1))
         self.next.pack(side='left')
+
+    def destroy(self):
+        self.highlight.cancel()
+        super().destroy()
 
     def visible(self):
         return (self.statistics.map_visible and self.app.current_page == 'Statistics'
@@ -177,6 +199,7 @@ class KnowledgeMap(ctk.CTkFrame):
             text = node_lines(label, font, 360) + '\n' + node_lines(subject, font, 360)
             button.configure(text=text, height=18 + 18 * (text.count('\n') + 1),
                              command=lambda i=index, source=button: self.open_match(i, source=source))
+            ui_kit.left_align_lines(button)
             button.grid(row=position, column=0, sticky='ew', pady=(0, 4))
             if active:
                 active_button = button
@@ -225,6 +248,7 @@ class KnowledgeMap(ctk.CTkFrame):
         else:
             self.branches[branch_key].update_expansion()
             self.select_topic(key)
+        self.highlight.start(self.detail, DETAIL_HIGHLIGHT)
         self.app.scroll.scroll_to_widget(self.selected_node)
         self.selected_node.focus_set()
 
@@ -236,6 +260,7 @@ class KnowledgeMap(ctk.CTkFrame):
             self.app.scroll.scroll_to_top()
 
     def render(self):
+        self.highlight.cancel()
         self.selected_node = None
         self.detail = None
         self.detail_bridge = None
@@ -243,6 +268,10 @@ class KnowledgeMap(ctk.CTkFrame):
         self.nodes.clear()
         for child in self.cards.winfo_children():
             child.destroy()
+        if self.report_rows:
+            self.legend.grid()
+        else:
+            self.legend.grid_remove()
         if not self.rows:
             self.selection = None
             message = ('No topics with mistakes in this period.' if self.report_rows
@@ -275,6 +304,7 @@ class KnowledgeMap(ctk.CTkFrame):
             self.pager.grid_remove()
 
     def clear_detail(self):
+        self.highlight.cancel()
         self.selection = None
         if self.detail_bridge is not None:
             self.detail_bridge.destroy()
@@ -293,13 +323,14 @@ class KnowledgeMap(ctk.CTkFrame):
         if source is not None and key == self.selection:
             self.clear_detail()
             return
+        top = node.winfo_rooty()  # Closing another topic's card moves the nodes below it.
         self.clear_detail()
         self.selection = key
         self.selected_node = node
         node.configure(fg_color=C['selected'])
         app = self.app
-        card = self.detail = ctk.CTkFrame(branch, fg_color=C['selected'], corner_radius=12)
-        card.grid(row=2 * index + 1, column=2, sticky='ew', pady=(0, 8))
+        card = self.detail = ctk.CTkFrame(branch, corner_radius=12, border_width=2, **DETAIL_HIGHLIGHT[-1])
+        card.grid(row=2 * index + 1, column=2, sticky='ew', padx=(0, 14), pady=(0, 8))
         card.grid_columnconfigure(0, weight=1)
         topic = tr(app, 'No topic') if row['topic_name'] is None else tr(app, 'Topic: {v0}', v0=row['topic_name'])
         app.label(card, topic, 17, bold=True).grid(row=0, column=0, sticky='ew', padx=18, pady=(12, 2))
@@ -336,11 +367,12 @@ class KnowledgeMap(ctk.CTkFrame):
             deck_notice.grid(row=9, column=0, sticky='ew', padx=18, pady=(0, 12))
         wrap_labels(card, app)
         if index < len(branch.rows) - 1:
-            bridge = self.detail_bridge = ctk.CTkFrame(branch, width=44, fg_color='transparent')
+            bridge = self.detail_bridge = ctk.CTkFrame(branch, width=44, height=2, fg_color='transparent')
             bridge.grid(row=2 * index + 1, column=1, sticky='ns')
             graph_line(bridge, relx=0.5, y=0, relheight=1)
         if source is not None:
-            app.scroll.reveal_if_outside(card)
+            self.highlight.start(card, DETAIL_HIGHLIGHT)
+            app.scroll.keep_in_place(node, top, card)
 
     def open_result(self, card, attempt_id):
         if not self.visible() or not card.winfo_exists():
@@ -405,27 +437,33 @@ class TopicBranch(ctk.CTkFrame):
         self.key = key
         self.rows = rows
         self.links = []
+        # The whole subject in this period, whichever page or filter is showing.
+        self.counts = status_counts([row for row in graph.report_rows
+                                     if (row['subject_id'], row['subject_name']) == key])
         self.grid_columnconfigure(2, weight=1)
         self.subject = app.button(self, '', self.toggle, width=190, primary=True)
         self.subject.grid(row=0, column=0, padx=(14, 0), pady=8)
         for index, row in enumerate(rows):
             topic_key = (*key, row['topic_name'])
             label = tr(app, 'No topic') if row['topic_name'] is None else row['topic_name']
-            node = app.button(self, '', None, width=220)
-            self.set_label(node, tr(app, '{v0} · {v1}%', v0=label, v1=topic_percent(row)), 190)
+            node = app.button(self, '', None, width=220, anchor='w')
+            self.set_label(node, status_mark(row) + '  ' + tr(app, '{v0} · {v1}%', v0=label, v1=topic_percent(row)), 190)
+            ui_kit.left_align_lines(node)
             node.configure(border_color=self.topic_color(row), border_width=2,
                            command=lambda k=topic_key, button=node: self.pick(k, button))
-            rail = ctk.CTkFrame(self, width=44, fg_color='transparent')
+            # CTkFrame is 200 px tall by default, which would stretch every topic row.
+            rail = ctk.CTkFrame(self, width=44, height=2, fg_color='transparent')
             first, last = index == 0, index == len(rows) - 1
             graph_line(rail, relx=0 if first else 0.5, rely=0.5, relwidth=1 if first else 0.5)
             if not (first and last):
-                graph_line(rail, relx=0.5, rely=0.5 if first else 0, relheight=0.5 if first or last else 1)
+                # The first line overruns its rail and is clipped there; half of an odd height would leave a gap.
+                graph_line(rail, relx=0.5, rely=0.5 if first else 0, relheight=0.5 if last else 1)
             self.links.append((node, rail))
             graph.nodes[topic_key] = self, index, node, row
         self.update_expansion()
 
-    def set_label(self, button, label, width):
-        text = node_lines(label, button.cget('font'), width)
+    def set_label(self, button, label, width, footer=''):
+        text = node_lines(label, button.cget('font'), width) + footer
         button.configure(text=text, height=max(38, 18 + 18 * (text.count('\n') + 1)))
 
     @staticmethod
@@ -451,7 +489,7 @@ class TopicBranch(ctk.CTkFrame):
     def update_expansion(self):
         expanded = self.key not in self.graph.collapsed
         label = subject_label(self.app, self.key)
-        self.set_label(self.subject, ('− ' if expanded else '+ ') + label, 158)
+        self.set_label(self.subject, ('− ' if expanded else '+ ') + label, 158, '\n' + self.counts)
         for index, (node, rail) in enumerate(self.links):
             if expanded:
                 node.grid(row=2 * index, column=2, sticky='ew', padx=(0, 14), pady=8)

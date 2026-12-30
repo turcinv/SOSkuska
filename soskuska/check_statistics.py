@@ -8,10 +8,13 @@ import tkinter
 import traceback
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
+from time import monotonic
 from unittest.mock import patch
 
 import customtkinter as ctk
 from app import Dashboard
+from knowledge_map import DETAIL_HIGHLIGHT
+from theme import COLORS as C
 
 
 def texts(widget):
@@ -21,6 +24,78 @@ def texts(widget):
             result.append(child.cget("text"))
         result.extend(texts(child))
     return result
+
+
+def check_map_status_and_transitions(app, knowledge, subject_key):
+    """Topic status without relying on color, and a detail card that opens in place."""
+    branch = knowledge.branches[subject_key]
+    nodes = {key[2]: node for key, (owner, _, node, _) in knowledge.nodes.items() if owner is branch}
+    first, _, third = list(nodes)[:3]  # In the order shown: topics with mistakes come first.
+    viewport = app.scroll._parent_canvas
+
+    def top(widget):
+        app.update_idletasks()
+        return widget.winfo_rooty() - viewport.winfo_rooty()
+
+    def bottom(widget):
+        return top(widget) + widget.winfo_height()
+
+    def colors():
+        return {name: knowledge.detail.cget(name) for name in DETAIL_HIGHLIGHT[0]}
+
+    # Fixture: Topic 01 is wrong, Topic 02 is unanswered and the other eleven are correct.
+    assert nodes['Topic 00'].cget('text').startswith('✓') and nodes['Topic 01'].cget('text').startswith('!')
+    assert nodes['Topic 02'].cget('text').startswith('!')
+    # The subject counts all of its topics, including those on the next page, folded or not.
+    assert branch.subject.cget('text').splitlines()[-1] == '! 2 · ✓ 11'
+    branch.subject.invoke()
+    assert branch.subject.cget('text').startswith('+') and branch.subject.cget('text').endswith('! 2 · ✓ 11')
+    branch.subject.invoke()
+    app.update_idletasks()
+    # Rows are as tall as their nodes; the connecting lines must not stretch them.
+    step = nodes['Topic 04'].winfo_rooty() - nodes['Topic 03'].winfo_rooty()
+    assert step <= nodes['Topic 03'].winfo_height() + app.scroll.native_pixels(24), step
+
+    # Closing the card above must not move the clicked topic away from the pointer.
+    nodes[first].invoke()
+    app.scroll.scroll_to_widget(nodes[third])
+    before = top(nodes[third])
+    assert bottom(knowledge.detail) < before
+    nodes[third].invoke()
+    assert abs(top(nodes[third]) - before) <= 2, (before, top(nodes[third]))
+    assert knowledge.detail.winfo_rootx() + knowledge.detail.winfo_width() == (
+        nodes[third].winfo_rootx() + nodes[third].winfo_width())
+    # A topic near the lower edge moves up only as far as its card needs.
+    nodes[first].invoke()
+    app.scroll.scroll_to_widget(nodes[first])
+    lowest = [name for name in nodes if bottom(nodes[name]) <= viewport.winfo_height()][-1]
+    before = top(nodes[lowest])
+    nodes[lowest].invoke()
+    assert 0 <= top(nodes[lowest]) < before
+    assert viewport.winfo_height() - 40 <= bottom(knowledge.detail) <= viewport.winfo_height(), bottom(knowledge.detail)
+
+    # The card is complete at once; only its colors settle.
+    assert lowest != 'Topic 01'
+    nodes['Topic 01'].invoke()
+    assert colors() == DETAIL_HIGHLIGHT[0] and knowledge.detail.cget('border_width') > 0
+    limit = monotonic() + 5
+    while knowledge.highlight.job is not None:
+        assert monotonic() < limit, 'topic highlight never settled'
+        app.update()
+    assert colors() == {'fg_color': C['selected'], 'border_color': C['selected']}
+    knowledge.render()  # Refreshing the report keeps the open topic, which is not new.
+    assert knowledge.detail is not None and knowledge.highlight.job is None
+    assert colors() == DETAIL_HIGHLIGHT[-1]
+    knowledge.query.set('topic 01')
+    knowledge.open_active_match()
+    assert knowledge.highlight.job is not None
+    knowledge.nodes[(*subject_key, 'Topic 01')][2].invoke()
+    assert knowledge.detail is None and knowledge.highlight.job is None
+    knowledge.open_active_match()
+    knowledge.next.invoke()
+    assert knowledge.page == 1 and knowledge.highlight.job is None
+    knowledge.previous.invoke()
+    app.clear_search()
 
 
 def check_knowledge_map(app):
@@ -162,6 +237,7 @@ def check_knowledge_map(app):
         knowledge.mistakes_checkbox.toggle()
         assert len(knowledge.nodes) == 12 and knowledge.selection == (*subject_key, 'Topic 02')
         knowledge.clear_detail()
+        check_map_status_and_transitions(app, knowledge, subject_key)
 
     with patch.object(app.store, 'statistics', side_effect=AssertionError('Graph interaction re-read the database')):
         select_topic('Topic 02')

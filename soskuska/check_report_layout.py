@@ -5,6 +5,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import tkinter
 import traceback
 from datetime import date, timedelta
 from pathlib import Path
@@ -131,6 +132,9 @@ def report_layout(app,scale):
         assert graph.selection == key
         details = graph.detail
         actions = [item for item in details.winfo_children() if isinstance(item, ctk.CTkButton)]
+        # A long name wraps; its lines share the left edge with the status mark.
+        assert '\n' in node.cget('text') and [str(child.cget('justify')) for child in node.winfo_children()
+                                              if isinstance(child, tkinter.Label)] == ['left']
         assert len(actions) == 4 and '99' in node.cget('text') and '100%' not in node.cget('text')
         for size in ('1440x900', '1024x700'):
             app.geometry(size)

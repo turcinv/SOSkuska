@@ -13,11 +13,7 @@ from ai_generation_panel import NoteGenerationPanel
 from panel_layout import wrap_labels
 import ui_kit
 
-# The outline carries the highlight; the fills differ too little to be noticed alone.
-# The last step matches the panel fill, so the outline disappears at rest.
-ANSWER_HIGHLIGHT = (dict(fg_color=C['secondary_hover'], border_color=C['outline']),
-                    dict(fg_color=C['selected'], border_color=C['focus_track']),
-                    dict(fg_color=C['raised'], border_color=C['raised']))
+ANSWER_HIGHLIGHT = ui_kit.highlight_steps(C['raised'])
 
 
 def safe(method):

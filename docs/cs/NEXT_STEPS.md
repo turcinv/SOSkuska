@@ -13,13 +13,13 @@ Cílem je offline aplikace pro přípravu na zkoušky s jednotným levandulovým
 | AI studovna | Levandulové rozhraní, stavy odpovědi Mochi, formátované zprávy, rychlé akce a výběr předmětu. | Sbalitelná nastavení připojení, samostatná akce pro rozbor chyb čitelnější formátování kódu a animace při psaní odpovědi. |
 | Ústní zkouška | Otázky z předmětu, odpovědi vlastními slovy, rozbor, průběh a upravitelný návrh kartičky. | Vyzkoušet celý postup s místním modelem na počítači pro prezentaci. |
 | Kartička z odpovědi AI | Zkopírovat dotaz a odpověď do upravitelného návrhu, vybrat balíček a uložit kartičku lokálně. | Nechat AI z konverzace navrhnout konkrétní otázku s odpovědí, zvážit filtr balíčků podle předmětu a ověřit formulaci s dalším místním modelem. |
-| Mapa znalostí | Propojené uzly předmětů a témat, barevně rozlišené výsledky procvičování, vyhledávání, filtr chyb a zkratky k otázkám, výsledkům, procvičování a kartičkám. | Vyladit přechody na mapě a zpřehlednit stav témat. |
+| Mapa znalostí | Propojené uzly předmětů a témat, výsledky procvičování rozlišené barvou a značkou, počty témat u předmětů, vyhledávání, filtr chyb a zkratky k otázkám, výsledkům, procvičování a kartičkám. | Zatím žádné. |
 | Mochi | Čekání, psaní a dokončení ve studovně, soustředění a přestávka v místnosti a možnost vypnout animace v místnosti pro soustředění. | Přidat krátkou reakci po testu a povzbuzení podle situace. |
 | Místnost pro soustředění | Samostatný časovač, ukazatel průběhu, oslava po uložení sezení a automatická přestávka. | Vyzkoušet celý cyklus a zvážit možnost spustit po přestávce další sezení. |
 | Vizuální úpravy | Kočičí logo, světlý a tmavý motiv, interaktivní denní graf soustředění, zvýraznění karet v postranním panelu a zvýraznění odhalené odpovědi na kartičce. | Vyladit přehled pokroku podle předmětu, ilustrace prázdných stavů, odezvu tlačítek a jednotný vzhled. |
 | Propojení AI | Kontext vybraného předmětu, vysvětlení z výsledků testu, kartičky z chatu a poznámky z textové vrstvy PDF pro návrhy. | Přidat doporučení slabého tématu a ověřit možnosti lepší přípravy poznámek z PDF. |
 
-Doporučené pořadí dalších úprav: nejprve přechody na Mapě znalostí, potom zbývající vizuální detaily. Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
+Doporučené pořadí dalších úprav: přehled pokroku podle předmětu, ilustrace prázdných stavů, odezva tlačítek a nakonec jednotný vzhled. Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
 
 ## Od 26. listopadu 2026
 

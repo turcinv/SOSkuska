@@ -4,6 +4,7 @@ Widget construction and color changes only (Tk main thread); no reads, writes or
 Colours come from the paired Light/Dark roles in theme.py, so appearance changes
 apply to these widgets like any other.
 """
+import tkinter
 from types import SimpleNamespace
 
 import customtkinter as ctk
@@ -100,6 +101,17 @@ def set_emphasis(app, button, primary):
                      border_width=0 if primary else 1)
 
 
+def highlight_steps(rest):
+    """Colors for Highlight on a frame that rests on the fill `rest`.
+
+    The outline carries the highlight; the fills differ too little to be noticed alone.
+    In the last step it matches the fill, so it disappears at rest.
+    """
+    return (dict(fg_color=C['secondary_hover'], border_color=C['outline']),
+            dict(fg_color=C['selected'], border_color=C['focus_track']),
+            dict(fg_color=rest, border_color=rest))
+
+
 class Highlight:
     """Draw attention to new content by stepping a widget's colors down to their resting values.
 
@@ -130,6 +142,13 @@ class Highlight:
         if self.job is not None:
             self.app.after_cancel(self.job)
             self.job = None
+
+
+def left_align_lines(button):
+    """Align every line of a multi-line button; CTkButton's anchor only places the text as a block."""
+    for child in button.winfo_children():
+        if isinstance(child, tkinter.Label):
+            child.configure(justify='left')
 
 
 def danger_button(app, parent, text, command, **kwargs):
