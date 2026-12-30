@@ -20,7 +20,9 @@ V ponuke **Statistics** zvoľ Last 7 days, Last 30 days alebo All time. Prehľad
 
 Obdobie zahŕňa dnešok a predchádzajúcich 6 alebo 29 miestnych kalendárnych dní. All time zahŕňa všetko až do dneška, denný graf však iba posledných 30 dní. Budúce kalendárne dni sa nezapočítajú. Relácie používajú uložený miestny dátum; testy a hodnotenia prevádzajú UTC čas do aktuálneho systémového pásma. Zmena pásma môže presunúť historickú udalosť medzi dňami. Relácia cez polnoc zostáva celá v dni uloženia.
 
-História zahŕňa aj záznamy nad limit posledných 20 hodnotení na obrazovke Flashcards. Zmazanie predmetu, kartičky či balíčka neodstráni uložené historické výsledky. Živé predmety sa zoskupujú podľa ID a aktuálneho názvu; záznamy bez dostupného predmetu podľa uloženého názvu, pôvodné bez názvu ako Unassigned sessions. Po zmazaní môžu rovnako pomenované predmety splynúť do jedného riadka. Zobrazuje sa najviac 50 skupín podľa času, celkové súčty zahŕňajú všetky. Pruhy porovnávajú hodnoty medzi riadkami, nie pokrok voči cieľu.
+História zahŕňa aj záznamy nad limit posledných 20 hodnotení na obrazovke Flashcards. Zmazanie predmetu, kartičky či balíčka neodstráni uložené historické výsledky. Živé predmety sa zoskupujú podľa ID a aktuálneho názvu; záznamy bez dostupného predmetu podľa uloženého názvu, pôvodné bez názvu ako Unassigned sessions. Po zmazaní môžu rovnako pomenované predmety splynúť do jedného riadka. Každý prehľad zobrazuje až 50 skupín s aktivitou pre vybranú metriku. Celkové súčty a podiely času zahŕňajú všetku zodpovedajúcu aktivitu.
+
+V časti Pokrok podľa predmetu porovnajte predmety za vybrané obdobie. Uložený čas sústredenia ukazuje čas, počet sedení a podiel predmetu na celkovom uloženom čase. Úspešnosť v testoch ukazuje správne odpovede zo všetkých otázok a počet dokončených testov. Najmenej úspešné predmety sú hore.
 
 Tlačidlo **Precvičiť túto tému** v mape znalostí otvorí nastavenie testu pre daný predmet a tému. Zobrazí sa, ak má zodpovedajúca téma v banke otázky. Mapa zachováva názvy z dokončených testov. Premenovaná téma sa pod novým názvom môže objaviť až po ďalšom dokončenom teste.
 
@@ -36,6 +38,6 @@ Voľba **Otvoriť otázky** zobrazí tému v banke otázok, aj keď zatiaľ nem�
 
 ## Implementácia a obmedzenia
 
-`statistics_page.py` zobrazuje prehľad; `study_statistics.py` obsahuje dotazy a zostavenie reportu cez `Store.statistics()`. Štyri agregácie bežia v jednej čítacej transakcii. Aktuálna schéma je 11; štatistiky nepridávajú závislosti ani zápisy do údajov. Aktualizácia je ručná alebo pri návrate, bez časovača na pozadí. Pri chybe načítania zostane predchádzajúci prehľad a možno skúsiť Refresh; nemusí byť aktuálny.
+`statistics_page.py` zobrazuje prehľad a `study_statistics.py` spúšťa dotazy cez `Store.statistics()`. Dotazy zdieľajú jednu čítaciu transakciu. Štatistiky používajú existujúcu databázovú schému a závislosti. Prehľad aktualizujte ručne alebo opätovným otvorením stránky. Pri chybe načítania zostane viditeľný predchádzajúci prehľad s výzvou na opakovanie.
 
 Export, vlastný rozsah dátumov, filter predmetu a pokročilé grafy zatiaľ nie sú súčasťou funkcie. AI Tutor má voliteľný chat s miestnou históriou cez Ollamu.

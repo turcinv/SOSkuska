@@ -16,10 +16,10 @@ The goal is an offline exam-prep app with a consistent lavender style, a local A
 | Knowledge Map | Connected subject and topic nodes, practice results marked by color and symbol, topic counts per subject, search, a mistakes filter and shortcuts to questions, results, practice and flashcards. | None recorded. |
 | Mochi | Waiting, writing and completion feedback in the studio, focus and break states in Focus Room, and a setting to disable Focus Room animations. | Add a short reaction after a practice test and more contextual encouragement. |
 | Focus Room | Dedicated timer, progress, celebration after a saved session and an automatic break. | Rehearse the full cycle and consider an option to start the next session after a break. |
-| Visual polish | Cat logo, light and dark themes, interactive daily focus chart, a tab highlight and a flashcard flip with answer highlighting. | Polish subject progress, empty-state illustrations, button feedback and visual consistency. |
+| Visual polish | Cat logo, light and dark themes, an interactive daily focus chart, a tab highlight, a flashcard flip with answer highlighting, and subject progress comparisons. | Polish empty-state illustrations, button feedback and visual consistency. |
 | AI integration | Selected subject context, explanations from practice results, chat-to-card and text-based PDF notes for drafting. | Add a weak-topic study suggestion and evaluate improvements to PDF note preparation. |
 
-Suggested implementation order for the remaining UI work is subject progress, empty-state illustrations, button feedback and then visual consistency. For the demo, choose a subject, run an oral exam, answer a question, review the feedback, and save and open the resulting flashcard. Rehearse this flow before adding optional work.
+Suggested implementation order for the remaining UI work is empty-state illustrations, button feedback and then visual consistency. For the demo, choose a subject, run an oral exam, answer a question, review the feedback, and save and open the resulting flashcard. Rehearse this flow before adding optional work.
 
 ## Since 26 November 2026
 

@@ -1,4 +1,11 @@
 {
+  "Subject progress": "Pokrok podľa predmetu",
+  "Practice accuracy": "Úspešnosť v testoch",
+  "Bars show each subject’s share of saved focus time.": "Pruhy ukazujú podiel každého predmetu na uloženom čase sústredenia.",
+  "Bars show correct answers out of all questions. Lowest accuracy appears first.": "Pruhy ukazujú správne odpovede zo všetkých otázok. Najnižšia úspešnosť je hore.",
+  "Showing the 50 subjects with the lowest accuracy. Totals include all subjects.": "Zobrazuje sa 50 predmetov s najnižšou úspešnosťou. Súhrny zahŕňajú všetky predmety.",
+  "{v0} · Sessions: {v1} · {v2:.1f}%": "{v0} · Sedenia: {v1} · {v2:.1f}%",
+  "{v0:.1f}% · {v1}/{v2} correct · Tests: {v3}": "{v0:.1f}% · {v1}/{v2} správne · Testy: {v3}",
   "Study subject": "Študijný predmet",
   "No subject context": "Bez materiálov predmetu",
   "Selected subject unavailable": "Vybraný predmet nie je dostupný",

@@ -62,6 +62,7 @@ class StatisticsTests(unittest.TestCase):
         self.assertIsNone(report["practice_accuracy"])
         self.assertEqual(report["reviews"], 0)
         self.assertEqual(report["focus_by_subject"], [])
+        self.assertEqual(report["practice_by_subject"], [])
         self.assertEqual(report["practice_by_topic"], [])
         self.assertEqual(len(report["daily"]), 7)
         self.assertTrue(all(row["seconds"] == row["practice"] == row["reviews"] == 0 for row in report["daily"]))
@@ -99,6 +100,26 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(report["practice_answered"], 3)
         self.assertEqual(report["practice_correct"], 1)
         self.assertEqual(report["practice_accuracy"], 20)
+        row, = report["practice_by_subject"]
+        self.assertEqual((row["subject_id"], row["attempts"], row["correct"], row["questions"]),
+                         (self.sid, 2, 1, 5))
+
+    def test_subject_results_use_live_identity_and_keep_deleted_names_separate(self):
+        self.practice(TODAY, correct=0)
+        self.store.update_subject(self.sid, "Renamed")
+        self.practice(TODAY - timedelta(days=8))
+        rows = self.report("All time")["practice_by_subject"]
+        self.assertEqual(rows, [dict(subject_id=self.sid, name="Renamed", attempts=2, questions=2, correct=1)])
+        self.store.delete_subject(self.sid)
+        self.sid = self.store.create_subject("Математика")
+        self.store.create_question(self.sid, "New question?", ["yes", "no", "maybe", "never"], 0)
+        self.practice(TODAY)
+        report = self.report()
+        rows = {row["subject_id"]: row for row in report["practice_by_subject"]}
+        self.assertEqual(set(rows), {None, self.sid})
+        self.assertEqual((rows[None]["name"], rows[None]["correct"]), ("Математика", 0))
+        self.assertEqual((rows[self.sid]["name"], rows[self.sid]["correct"]), ("Математика", 1))
+        self.assertEqual(report["daily"][-1]["practice"], 2)
 
     def test_in_progress_and_discarded_attempts_are_not_results(self):
         aid = self.store.start_practice(self.sid, 1)
@@ -269,6 +290,7 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(report["focus_seconds"], 60)
         self.assertEqual(sum(row["seconds"] for row in report["focus_by_subject"]), 60)
         self.assertEqual(report["practice_by_topic"], [])
+        self.assertEqual(report["practice_by_subject"], [])
         latest = self.report()
         self.assertEqual(latest["focus_seconds"], 150)
         self.assertEqual(latest["practice_by_topic"][0]["unanswered"], 1)

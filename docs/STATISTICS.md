@@ -20,7 +20,9 @@ Select Last 7 days, Last 30 days or All time. Statistics shows saved focus time/
 
 The periods include today and the preceding 6 or 29 local calendar days. All time includes everything through today, but the daily chart covers only the latest 30 days. Future calendar days are excluded. Focus sessions use their stored local day; practice/review UTC timestamps convert using the current system time zone. Changing zone may rebucket historical events. A focus session crossing midnight stays entirely on its save day.
 
-Reports include history beyond Flashcards’ 20-row review-history display limit. Deleting a subject, card or deck does not remove retained historical results. Existing subjects group by ID/current name; unavailable subjects group by saved name, and unnamed legacy sessions appear as Unassigned sessions. Deleted subjects with identical names may merge into one row. At most 50 subject groups are displayed by time; totals include all groups. Bars compare rows, not progress toward a goal.
+Reports include history beyond Flashcards’ 20-row review-history display limit. Deleting a subject, card or deck does not remove retained historical results. Existing subjects group by ID/current name; unavailable subjects group by saved name, and unnamed legacy sessions appear as Unassigned sessions. Deleted subjects with identical names may merge into one row. Each view shows up to 50 groups with activity for its metric. Summary totals and focus shares include all matching activity.
+
+Use Subject progress to compare subjects in the selected period. Saved focus time shows time, sessions and each subject’s share of all saved time. Practice accuracy shows correct answers out of all questions and the number of completed tests, with the lowest accuracy first.
 
 Choose **Practise this topic** on the knowledge map to open test setup for that subject and topic. The shortcut is available when the question bank contains a matching topic with questions. The map keeps names from completed tests, so a renamed topic may need another completed test to appear under its current name.
 
@@ -36,6 +38,6 @@ Choose **Open questions** to see a topic in the Question Bank, including topics 
 
 ## Implementation and limits
 
-`statistics_page.py` renders the report; `study_statistics.py` runs queries through `Store.statistics()`. Four aggregates share one read transaction. The feature introduced no schema change (schema 5 at v0.6.0; current schema is 11) or new dependencies and does not write data. Refresh is manual or on reopening, without a background timer. Read failures keep the previous report with a retry notice; it may be stale.
+`statistics_page.py` renders the report and `study_statistics.py` runs the queries through `Store.statistics()`. The queries share one read transaction. Statistics uses the existing database schema and dependencies. Refresh manually or reopen the page to update the report. If a read fails, the previous report stays visible with a retry notice.
 
 Export, custom date ranges, subject filters and advanced charts remain future work. AI Tutor provides separate optional chat with local history through Ollama.

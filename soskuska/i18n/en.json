@@ -1,4 +1,11 @@
 {
+  "Subject progress": "Subject progress",
+  "Practice accuracy": "Practice accuracy",
+  "Bars show each subject’s share of saved focus time.": "Bars show each subject’s share of saved focus time.",
+  "Bars show correct answers out of all questions. Lowest accuracy appears first.": "Bars show correct answers out of all questions. Lowest accuracy appears first.",
+  "Showing the 50 subjects with the lowest accuracy. Totals include all subjects.": "Showing the 50 subjects with the lowest accuracy. Totals include all subjects.",
+  "{v0} · Sessions: {v1} · {v2:.1f}%": "{v0} · Sessions: {v1} · {v2:.1f}%",
+  "{v0:.1f}% · {v1}/{v2} correct · Tests: {v3}": "{v0:.1f}% · {v1}/{v2} correct · Tests: {v3}",
   "Study subject": "Study subject",
   "No subject context": "No subject context",
   "Selected subject unavailable": "Selected subject unavailable",

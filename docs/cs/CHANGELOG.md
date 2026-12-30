@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Ve statistikách porovnejte podíl předmětů na uloženém čase soustředění a úspěšnost v testech.
+
 - Při odhalení odpovědi se kartička otočí, odpověď se zvýrazní levandulovou barvou a zpřístupní se hodnocení.
 
 - Mapa znalostí u každého tématu značkou ukazuje, zda je vše správně, nebo obsahuje chyby. U předmětů počítá obojí a na obrazovku se vejde víc témat. Otevřené téma zůstane na místě a jeho výsledky se krátce orámují.

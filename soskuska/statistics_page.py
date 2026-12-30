@@ -19,6 +19,9 @@ class StatisticsPage(ctk.CTkFrame):
         self.summary_cards = []
         self.summary_columns = None
         self.selected_day = None
+        self.subject_metric = ctk.StringVar(master=self, value='Saved focus time')
+        self.subject_card = None
+        self.subject_rows = None
         self.map_visible = False
         self.knowledge_map = None
         self.grid_columnconfigure(0, weight=1)
@@ -62,7 +65,8 @@ class StatisticsPage(ctk.CTkFrame):
         self.summary_cards = []
         self.summary_columns = None
         for child in self.body.winfo_children():
-            child.destroy()
+            if child is not self.subject_card:
+                child.destroy()
         start = report["start_day"] or tr(self.app,"First saved activity")
         self.status.configure(text=tr(self.app, '{v0} → {v1} · Local calendar days · Refresh or reopen to update', v0=start, v1=report['end_day']))
         self.render(report)
@@ -154,27 +158,62 @@ class StatisticsPage(ctk.CTkFrame):
         self.daily_chart = DailyFocusChart(daily, self.app, report["daily"], self.selected_day, show_day)
         self.daily_chart.grid(row=3, column=0, sticky="ew", padx=18, pady=(0, 12))
 
-        subjects = self.card(tr(self.app, 'Focus by subject'), 2)
-        self.subject_bars = []
-        if not report["focus_by_subject"]:
-            self.text(subjects, tr(self.app, 'No saved focus sessions in this period.'), 1)
-        maximum = max((row["seconds"] for row in report["focus_by_subject"]), default=1)
-        # Limit rendered rows, not totals. All rows remain in the report.
-        for index, row in enumerate(report["focus_by_subject"][:50]):
-            name = row["name"] or tr(self.app,"Unassigned sessions")
-            if row["subject_id"] is None and row["name"]:
-                name += tr(self.app," (subject deleted / unavailable)")
-            self.text(subjects, name, index * 3 + 1, bold=True).grid_configure(pady=(8, 0))
-            self.text(subjects, tr(self.app, '{v0} · {v1} sessions',
-                                   v0=duration_text(self.app, duration(row["seconds"])), v1=row["sessions"]),
-                      index * 3 + 2, 12).grid_configure(pady=(0, 4))
-            bar = ctk.CTkProgressBar(subjects, height=8, fg_color=C["raised"], progress_color=C["accent"])
-            bar.grid(row=index * 3 + 3, column=0, sticky="ew", padx=18, pady=(0, 12))
-            bar.set(row["seconds"] / maximum)
-            self.subject_bars.append(bar)
-        if len(report["focus_by_subject"]) > 50:
-            self.text(subjects, tr(self.app, 'Showing the 50 subjects with the most focus time. Totals include all subjects.'), 151, 12)
+        if self.subject_card is None:
+            # Keep the dropdown alive across report refreshes. CTk can retain scaling
+            # callbacks for a destroyed native menu.
+            self.subject_card = self.card(tr(self.app, 'Subject progress'), 2)
+            metrics = ['Saved focus time', 'Practice accuracy']
+            metric_font = self.app.font()
+            picker_width = max(metric_font.measure(tr(self.app, metric)) for metric in metrics) + 56
+            self.subject_picker = ui_kit.option_menu(
+                self.app, self.subject_card, self.subject_metric, metrics,
+                command=self.render_subject_progress, width=picker_width, font=metric_font)
+            self.subject_picker.grid(row=1, column=0, sticky="w", padx=18, pady=(0, 8))
+        self.render_subject_progress()
         footer = self.app.frame(self.body)
         footer.grid(row=3, column=0, sticky="ew")
         footer.grid_columnconfigure(0, weight=1)
         self.text(footer, tr(self.app, 'Saved history survives source edits/deletions. Focus uses its saved date; tests use completion time and reviews use rating time in the system time zone. No study time is inferred from tests or flashcards.'), 0, 12)
+
+    def render_subject_progress(self, _selection=None):
+        if self.subject_rows is not None:
+            self.subject_rows.destroy()
+        # Rebuild only this panel from the currently displayed snapshot.
+        subjects = self.subject_rows = self.app.frame(self.subject_card)
+        subjects.grid(row=2, column=0, sticky="ew")
+        subjects.grid_columnconfigure(0, weight=1)
+        self.subject_bars = []
+        focus_mode = self.subject_metric.get() == 'Saved focus time'
+        if focus_mode:
+            rows = self.report['focus_by_subject']
+            caption = 'Bars show each subject’s share of saved focus time.'
+            empty = 'No saved focus sessions in this period.'
+            limit = 'Showing the 50 subjects with the most focus time. Totals include all subjects.'
+        else:
+            rows = sorted(self.report['practice_by_subject'], key=lambda row: (
+                row['correct'] / row['questions'], -row['questions'], (row['name'] or '').casefold()))
+            caption = 'Bars show correct answers out of all questions. Lowest accuracy appears first.'
+            empty = 'No completed tests'
+            limit = 'Showing the 50 subjects with the lowest accuracy. Totals include all subjects.'
+        self.text(subjects, tr(self.app, caption if rows else empty), 0, 12).grid_configure(pady=(2, 8))
+        for index, row in enumerate(rows[:50], start=1):
+            name = row["name"] or tr(self.app, "Unassigned sessions")
+            if row["subject_id"] is None and row["name"]:
+                name += tr(self.app, " (subject deleted / unavailable)")
+            if focus_mode:
+                ratio = row['seconds'] / self.report['focus_seconds']
+                detail = tr(self.app, '{v0} · Sessions: {v1} · {v2:.1f}%',
+                            v0=duration_text(self.app, duration(row['seconds'])), v1=row['sessions'], v2=ratio * 100)
+            else:
+                ratio = row['correct'] / row['questions']
+                detail = tr(self.app, '{v0:.1f}% · {v1}/{v2} correct · Tests: {v3}',
+                            v0=ratio * 100, v1=row['correct'], v2=row['questions'], v3=row['attempts'])
+            self.text(subjects, name, index * 3 - 2, bold=True).grid_configure(pady=(8, 0))
+            self.text(subjects, detail, index * 3 - 1, 12).grid_configure(pady=(0, 4))
+            bar = ctk.CTkProgressBar(subjects, height=8, fg_color=C['raised'],
+                                     progress_color=C['accent'] if ratio else C['raised'])
+            bar.grid(row=index * 3, column=0, sticky="ew", padx=18, pady=(0, 12))
+            bar.set(ratio)
+            self.subject_bars.append(bar)
+        if len(rows) > 50:
+            self.text(subjects, tr(self.app, limit), 151, 12)

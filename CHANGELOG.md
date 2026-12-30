@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Compare each subject’s share of saved focus time and practice accuracy in Statistics.
+
 - Flip the flashcard on Reveal answer, then highlight the answer in lavender and enable ratings.
 
 - The Knowledge Map marks each topic as all correct or with mistakes, counts both for every subject and fits more topics on the screen. Opening a topic keeps it in place and briefly outlines its results.

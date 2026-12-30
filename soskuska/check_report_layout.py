@@ -34,21 +34,31 @@ def report_layout(app,scale):
             assert w.winfo_rooty()>=canvas.winfo_rooty(),(w,scale)
             assert w.winfo_rooty()+w.winfo_height()<=canvas.winfo_rooty()+canvas.winfo_height(),(w,scale)
     app.navigate('Statistics');stats=app.statistics_page;app.update_idletasks()
+    subject_picker = stats.subject_picker
     assert stats.report['focus_seconds']==0 and stats.report['practice_accuracy'] is None
     assert [int(c.grid_info()['column']) for c in stats.summary_cards]==[0,0,0]
-    sid=app.store.create_subject(('Длинный предмет ' + 'математика '*9).strip())
+    subject_name = ('Длинный предмет ' + 'математика ' * 9).strip()
+    sid=app.store.create_subject(subject_name)
     app.store.add_session(1500,sid)
     with app.store.db:
         app.store.db.execute("INSERT INTO sessions(day,seconds) VALUES (?,?)",
                              ((date.today() - timedelta(days=1)).isoformat(), 1))
     stats.load();snapshot=stats.report;cards=tuple(stats.summary_cards);bars=tuple(stats.subject_bars)
+    assert stats.subject_picker is subject_picker
     with patch.object(app.store,'statistics',side_effect=AssertionError('Geometry queried statistics')):
         app.geometry('1440x900');app.update()
         assert [int(c.grid_info()['column']) for c in stats.summary_cards]==[0,1,2]
         assert stats.report is snapshot and tuple(stats.summary_cards)==cards and tuple(stats.subject_bars)==bars
         app.geometry('1024x700');app.update()
-    horizontal([stats.period_picker,stats.refresh_button,*stats.summary_cards,*stats.subject_bars,
+    horizontal([stats.period_picker,stats.refresh_button,stats.subject_picker,*stats.summary_cards,*stats.subject_bars,
                 stats.daily_chart,*stats.daily_chart.date_labels])
+    picker_label = next(label for label in stats.subject_picker.winfo_children()
+                        if isinstance(label, tkinter.Label))
+    with patch.object(app.store, 'statistics', side_effect=AssertionError('Subject metric queried statistics')):
+        for metric in ('Practice accuracy', 'Saved focus time'):
+            stats.subject_picker.selected(app.translator.text(metric))
+            app.update_idletasks()
+            assert picker_label.winfo_reqwidth() <= picker_label.winfo_width()
     tiny_bar, = stats.daily_chart.columns[-2].winfo_children()
     full_bar, = stats.daily_chart.columns[-1].winfo_children()
     assert tiny_bar.winfo_ismapped() and 0 < tiny_bar.winfo_height() < full_bar.winfo_height()
@@ -121,6 +131,12 @@ def report_layout(app,scale):
     app.store.save_practice_answer(attempt, 0, 1)
     app.store.complete_practice(attempt)
     app.navigate('Statistics')
+    with patch.object(app.store, 'statistics', side_effect=AssertionError('Subject metric queried statistics')):
+        stats.subject_picker.selected(app.translator.text('Practice accuracy'))
+        assert [bar.get() for bar in stats.subject_bars] == [0]
+        horizontal([stats.subject_picker, *stats.subject_bars])
+        assert any(isinstance(label, ctk.CTkLabel) and label.cget('text') == subject_name
+                   for label in widgets(stats.subject_rows))
     stats.map_button.invoke()
     graph = stats.knowledge_map
     result, = stats.report['practice_by_topic']
