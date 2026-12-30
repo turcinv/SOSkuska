@@ -220,6 +220,8 @@ def check_knowledge_map(app):
         assert knowledge.page == 0 and knowledge.selection is None and knowledge.detail is None
         assert set(knowledge.nodes) == {(*subject_key, 'Topic 01'), (*subject_key, 'Topic 02')}
         assert set(knowledge.branches) == {subject_key}
+        # The subject still counts the topics that the filter hides.
+        assert knowledge.branches[subject_key].subject.cget('text').endswith('! 2 · ✓ 11')
         assert not knowledge.pager.winfo_manager()
         assert not search_buttons() and 'No matching topics with mistakes.' in texts(knowledge.search_results)
         stale_result()

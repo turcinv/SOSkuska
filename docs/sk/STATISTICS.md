@@ -24,7 +24,7 @@ História zahŕňa aj záznamy nad limit posledných 20 hodnotení na obrazovke 
 
 Tlačidlo **Precvičiť túto tému** v mape znalostí otvorí nastavenie testu pre daný predmet a tému. Zobrazí sa, ak má zodpovedajúca téma v banke otázky. Mapa zachováva názvy z dokončených testov. Premenovaná téma sa pod novým názvom môže objaviť až po ďalšom dokončenom teste.
 
-Mapa znalostí zoskupuje témy do prepojených vetiev podľa predmetov. Výberom predmetu jeho vetvu zbalíte alebo rozbalíte. Uzol témy zobrazuje podiel správnych odpovedí za vybrané obdobie. Značka **✓** znamená, že boli všetky otázky správne, **!** označuje nesprávne alebo nezodpovedané otázky. Pri predmete je počet tém s každou značkou vrátane tém na ďalších stránkach alebo skrytých filtrom chýb. Jeho výberom zobrazíte počty a dostupné tlačidlá na precvičenie alebo prezeranie výsledkov.
+Mapa znalostí zoskupuje témy do prepojených vetiev podľa predmetov. Výberom predmetu jeho vetvu zbalíte alebo rozbalíte. Uzol témy zobrazuje podiel správnych odpovedí za vybrané obdobie. Značka **✓** znamená, že boli všetky otázky správne, **!** označuje nesprávne alebo nezodpovedané otázky. Pri predmete je počet tém s každou značkou vrátane tém na ďalších stránkach alebo skrytých filtrom chýb. Výberom témy zobrazíte počty a dostupné tlačidlá na precvičenie alebo prezeranie výsledkov.
 
 V poli **Hľadať témy na mape** nájdete tému alebo predmet na všetkých stranách vybraného obdobia. Vyberte výsledok, aby sa rozbalila jeho vetva a zobrazil uzol témy. Šípkami nahor a nadol označte výsledok a otvorte ho klávesom Enter.
 

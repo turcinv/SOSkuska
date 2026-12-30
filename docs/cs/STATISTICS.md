@@ -24,7 +24,7 @@ Historie zahrnuje i záznamy nad limit posledních 20 hodnocení na obrazovce Fl
 
 Tlačítko **Procvičit toto téma** v mapě znalostí otevře nastavení testu pro daný předmět a téma. Zobrazí se, pokud má odpovídající téma v bance otázky. Mapa zachovává názvy z dokončených testů. Přejmenované téma se pod novým názvem může objevit až po dalším dokončeném testu.
 
-Mapa znalostí seskupuje témata do propojených větví podle předmětů. Výběrem předmětu jeho větev sbalíte nebo rozbalíte. Uzel tématu zobrazuje podíl správných odpovědí za vybrané období. Značka **✓** znamená, že byly všechny otázky správně, **!** označuje chybné nebo nezodpovězené otázky. U předmětu je počet témat s každou značkou včetně témat na dalších stránkách nebo skrytých filtrem chyb. Jeho výběrem zobrazíte počty a dostupná tlačítka pro procvičení nebo prohlížení výsledků.
+Mapa znalostí seskupuje témata do propojených větví podle předmětů. Výběrem předmětu jeho větev sbalíte nebo rozbalíte. Uzel tématu zobrazuje podíl správných odpovědí za vybrané období. Značka **✓** znamená, že byly všechny otázky správně, **!** označuje chybné nebo nezodpovězené otázky. U předmětu je počet témat s každou značkou včetně témat na dalších stránkách nebo skrytých filtrem chyb. Výběrem tématu zobrazíte počty a dostupná tlačítka pro procvičení nebo prohlížení výsledků.
 
 V poli **Hledat témata na mapě** najdete téma nebo předmět na všech stránkách vybraného období. Vyberte výsledek, aby se rozbalila jeho větev a zobrazil uzel tématu. Šipkami nahoru a dolů označte výsledek a otevřete ho klávesou Enter.
 

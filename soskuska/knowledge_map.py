@@ -447,7 +447,8 @@ class TopicBranch(ctk.CTkFrame):
             topic_key = (*key, row['topic_name'])
             label = tr(app, 'No topic') if row['topic_name'] is None else row['topic_name']
             node = app.button(self, '', None, width=220, anchor='w')
-            self.set_label(node, status_mark(row) + '  ' + tr(app, '{v0} · {v1}%', v0=label, v1=topic_percent(row)), 190)
+            # No-break spaces: a long first word must not leave the mark alone on its line.
+            self.set_label(node, status_mark(row) + '\u00a0\u00a0' + tr(app, '{v0} · {v1}%', v0=label, v1=topic_percent(row)), 190)
             ui_kit.left_align_lines(node)
             node.configure(border_color=self.topic_color(row), border_width=2,
                            command=lambda k=topic_key, button=node: self.pick(k, button))
