@@ -170,6 +170,7 @@
         ]},
         {"text": "V rozboru režimu **Ústní zkouška** vyberte **Uložit jako kartičku**. Vyberte balíček, upravte obě strany a zvolte **Uložit kartičku**. Po uložení zvolte **Otevřít balíček** a uloženou kartičku najdete v sekci **Kartičky**."},
         {"text": "V nabídce **Odpověď pro kartičku** vyberte dokončenou odpověď z chatu a zvolte **Uložit jako kartičku**. Upravte obě strany, vyberte balíček a kartičku uložte. Funguje to i offline z uložené konverzace."},
+        {"text": "Zvolte **Studijní předmět**, aby se po výběru **Odeslat** připojily související úryvky z popisu předmětu, uložených otázek a kartiček. Pro běžný chat zvolte **Bez materiálů předmětu**."},
         {"heading": "Soukromí a omezení"},
         {"bullets": [
           "**Připojit / obnovit** načte seznam modelů a **Odeslat** odešle aktuální chat.",

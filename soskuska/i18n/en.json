@@ -1,4 +1,12 @@
 {
+  "Study subject": "Study subject",
+  "No subject context": "No subject context",
+  "Selected subject unavailable": "Selected subject unavailable",
+  "Send shares excerpts from this subject with the displayed Ollama server.": "Send shares excerpts from this subject with the displayed Ollama server.",
+  "The selected subject is no longer available. Choose another subject or No subject context.": "The selected subject is no longer available. Choose another subject or No subject context.",
+  "Could not load study subjects. Reopen AI Study Studio to retry.": "Could not load study subjects. Reopen AI Study Studio to retry.",
+  "Could not read the selected subject. Your question is kept. Try Send again.": "Could not read the selected subject. Your question is kept. Try Send again.",
+  "Chats are saved locally and included in backups. Send shares the chat and any selected subject excerpts with Ollama. Check important facts in AI replies.": "Chats are saved locally and included in backups. Send shares the chat and any selected subject excerpts with Ollama. Check important facts in AI replies.",
   "This deck is no longer linked to the selected topic. Refresh the list.": "This deck is no longer linked to the selected topic. Refresh the list.",
   "Open flashcards": "Open flashcards",
   "Decks linked to topic: {v0}": "Decks linked to topic: {v0}",

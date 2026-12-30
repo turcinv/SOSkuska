@@ -249,6 +249,55 @@ def check(path):
         assert page.turns[-1]['status'] == 'failed'
         assert page.turns[-1]['answer'] == ''
         assert page.send_button.cget('state') == 'normal'
+        subject_context()
+
+    def subject_context():
+        subject = app.store.create_subject('Optics', 'Context for light')
+        topic = app.store.create_topic(subject, 'Reflection')
+        app.store.create_question(subject, 'How does a mirror work?', ['A', 'B', 'C', 'D'], 1,
+                                  topic_id=topic, explanation='Angle of incidence')
+        deck = app.store.create_deck(subject, 'Optics notes')
+        app.store.create_flashcard(deck, 'Mirror', 'Reflects light')
+        other = app.store.create_subject('Another subject', 'Hidden material')
+        app.store.create_question(other, 'Not for this chat?', ['A', 'B', 'C', 'D'], 0)
+        before = len(fixture.requests)
+        app.navigate('Dashboard')
+        app.navigate('AI Tutor')
+        assert page.subject_context.get() == 'No subject context'
+        page.subject_context_menu.selected('Subject: Optics')
+        assert page.subject_context_notice.winfo_manager() and len(fixture.requests) == before
+        app.store.update_subject(subject, 'Optics renamed', 'Context for light')
+        app.navigate('Dashboard')
+        app.navigate('AI Tutor')
+        assert page.subject_context.get() == 'Subject: Optics renamed'
+        fixture.mode = 'ok'
+        page.prompt.insert('1.0', 'Explain a mirror')
+        with patch.object(app.store, 'tutor_subject_materials', side_effect=sqlite3.OperationalError('busy')):
+            page.send()
+        assert page.task is None and len(fixture.requests) == before
+        assert page.prompt.get('1.0', 'end-1c') == 'Explain a mirror'
+        assert 'Could not read the selected subject' in page.status.cget('text')
+        page.send()
+        wait_for(lambda: page.task is None, subject_reply)
+
+    def subject_reply():
+        messages = fixture.requests[-1][2]['messages']
+        assert 'Angle of incidence' in messages[-1]['content'] and 'Reflects light' in messages[-1]['content']
+        assert 'Not for this chat?' not in messages[-1]['content'] and 'Hidden material' not in messages[-1]['content']
+        assert page.turns[-1]['status'] == 'completed'
+        stored = app.store.tutor_conversation(page.conversation_id)['turns'][-1]
+        assert stored['prompt'] == 'Explain a mirror'
+        selected_id = page.context_subject_ids[page.subject_context.get()]
+        app.store.delete_subject(selected_id)
+        page.prompt.insert('1.0', 'Is the subject still here?')
+        before = len(fixture.requests)
+        page.send()
+        assert page.task is None and len(fixture.requests) == before
+        assert page.prompt.get('1.0', 'end-1c') == 'Is the subject still here?'
+        assert 'no longer available' in page.status.cget('text')
+        page.new_chat()
+        page.new_chat()
+        assert page.subject_context.get() == 'No subject context'
         close_during_stream()
 
     def close_during_stream():

@@ -1,4 +1,12 @@
 {
+  "Study subject": "Studijní předmět",
+  "No subject context": "Bez materiálů předmětu",
+  "Selected subject unavailable": "Vybraný předmět není dostupný",
+  "Send shares excerpts from this subject with the displayed Ollama server.": "Odesláním předáte úryvky z tohoto předmětu zobrazenému serveru Ollama.",
+  "The selected subject is no longer available. Choose another subject or No subject context.": "Vybraný předmět už není dostupný. Vyberte jiný předmět nebo možnost Bez materiálů předmětu.",
+  "Could not load study subjects. Reopen AI Study Studio to retry.": "Studijní předměty se nepodařilo načíst. Otevřete AI studovnu znovu.",
+  "Could not read the selected subject. Your question is kept. Try Send again.": "Vybraný předmět se nepodařilo načíst. Otázka zůstala zachována. Zkuste ji odeslat znovu.",
+  "Chats are saved locally and included in backups. Send shares the chat and any selected subject excerpts with Ollama. Check important facts in AI replies.": "Chaty se ukládají místně a jsou součástí záloh. Odesláním předáte Ollamě chat a úryvky z vybraného předmětu. Důležité údaje v odpovědích AI si ověřte.",
   "This deck is no longer linked to the selected topic. Refresh the list.": "Tento balíček už není přiřazen k vybranému tématu. Obnovte seznam.",
   "Open flashcards": "Otevřít kartičky",
   "Decks linked to topic: {v0}": "Balíčky přiřazené k tématu: {v0}",

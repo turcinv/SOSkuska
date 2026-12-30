@@ -143,9 +143,12 @@ def run(path, language='English', scale=1, layout=False):
                             bounds(button)
             page.prepare_explanation(identity)
             assert tutor.prompt.get('1.0', 'end-1c') == prompt
+            bounds(tutor.subject_context_menu)
             app.update_idletasks()
             canvas = app.scroll._parent_canvas
-            assert canvas.winfo_rooty() <= tutor.prompt.winfo_rooty() < canvas.winfo_rooty()+canvas.winfo_height()
+            assert canvas.winfo_rooty() <= tutor.prompt.winfo_rooty() < canvas.winfo_rooty()+canvas.winfo_height(), (
+                canvas.winfo_rooty(), canvas.winfo_height(), tutor.prompt.winfo_rooty(), canvas.yview(),
+            )
             assert fixture.requests == []
             return
         page.cancel_explanation()
@@ -225,11 +228,25 @@ def run(path, language='English', scale=1, layout=False):
         # Explicit Stop still retains a partial and one ordinary saved turn.
         tutor.new_chat()
         tutor.new_chat()
+        context_subject = app.store.create_subject('Study material')
+        app.store.create_question(context_subject, 'Ktorá odpoveď platí?',
+                                  ['A', 'B', 'C', 'D'], 2, explanation='Stored reference not in the preview')
+        app.navigate('AI Tutor')
+        tutor.subject_context_menu.selected('Subject: Study material')
+        assert tutor.subject_context.get() == 'Subject: Study material'
         identity = preview()
+        page.explanation_mode_menu.selected(tr(app, 'Give me a hint'))
+        identity = page.explanation_identity
         page.prepare_explanation(identity)
+        assert tutor.subject_context.get() == 'No subject context'
+        assert tutor.subject_context_menu.cget('state') == 'disabled'
+        tutor.subject_context_menu.selected('Subject: Study material')
+        tutor.subject_context.set('Subject: Study material')  # Even a stale choice cannot widen the preview.
         fixture.mode = 'slow'
         tutor.send()
         wait(lambda: tutor.turns and tutor.turns[-1]['answer'] == 'Hello ')
+        sent = fixture.requests[-1][2]['messages'][-1]['content']
+        assert sent == identity[2] and 'Stored reference not in the preview' not in sent
         tutor.stop()
         wait(lambda: tutor.task is None)
         assert tutor.turns[-1]['status'] == 'stopped'

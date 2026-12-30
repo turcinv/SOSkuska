@@ -22,7 +22,11 @@ V AI Tutor připoj vlastní Ollama server přes Connect / refresh, vyber model a
 
 ## Soukromí a limity
 
-AI studovna kontaktuje Ollamu po výběru **Připojit**, **Odeslat** nebo **Získat rozbor**. Spuštění aplikace ani navigace nic neodesílá. Na zvolený server jde otázka a omezený kontext tohoto chatu, bez automatických příloh. Výslovně připravený koncept z dokončené otázky obsahuje vybraný snímek a odešle se po Send. Režim nápovědy zahrnuje pouze otázku a možnosti; ostatní režimy také vaši odpověď, uložený klíč a vysvětlení. Ostatní záznamy SQLite, předměty, výsledky a soubory se nepřikládají. Výchozí server je místní; při změně adresy rozhoduje zvolený server/model o zpracování dat. Před připojením k jinému serveru je potřeba New chat. Automatický přechod na cloud neexistuje.
+AI studovna kontaktuje Ollamu po výběru **Připojit**, **Odeslat** nebo **Získat rozbor**. Spuštění aplikace ani navigace nic neodesílá. Na zvolený server jde otázka, omezená historie chatu a úryvky z výslovně vybraného předmětu. Výslovně připravený koncept z dokončené otázky obsahuje vybraný snímek a odešle se po Send. Režim nápovědy zahrnuje pouze otázku a možnosti; ostatní režimy také vaši odpověď, uložený klíč a vysvětlení. Ostatní předměty, výsledky testů ani PDF soubory se nepřikládají. Výchozí server je místní; při změně adresy rozhoduje zvolený server/model o zpracování dat. Před připojením k jinému serveru je potřeba New chat. Automatický přechod na cloud neexistuje.
+
+V poli **Studijní předmět** vyberte předmět, jehož uložené materiály má Mochi použít. Po volbě **Odeslat** dostane zobrazený server Ollama výběr z popisu předmětu, otázek s uloženými odpověďmi a vysvětleními a kartiček. Aplikace hledá výrazy z vaší otázky až v 80 posledních otázkách a 80 posledních kartičkách. Odešle nejvýše osm úryvků v rozsahu do 4 800 znaků. Historie uchovává napsanou otázku a odpověď. Nový chat nebo otevření jiné uložené konverzace výběr předmětu zruší.
+
+Otázka připravená z výsledků testu používá zobrazený návrh. Výběr předmětu je vypnutý až do odeslání nebo nahrazení návrhu.
 
 Konverzace se ukládají do místní databáze. Volby spojení lze uložit zvlášť přes [Settings](SETTINGS.md). Limit je 12 dotazů na chat, otázka 4 000 znaků, odpověď 16 000 znaků. Kontext zahrnuje nejvýše šest posledních úplných dvojic, celkem 24 000 znaků; starší obsah model nemusí znát. Text je prostý, bez vykreslování Markdown/LaTeX či připojených materiálů. Nejde o ověřené správné odpovědi ani automatické hodnocení učiva.
 

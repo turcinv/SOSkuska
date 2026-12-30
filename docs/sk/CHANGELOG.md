@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Výber študijného predmetu v AI študovni umožňuje odpovedať s použitím jeho uložených materiálov.
+
 - Prechod z témy na mape znalostí k priradeným balíčkom kartičiek a možnosť priradiť tému v úpravách balíčka.
 
 - Filtrovanie mapy znalostí na témy s nesprávnymi alebo nezodpovedanými otázkami.

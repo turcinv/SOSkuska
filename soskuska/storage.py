@@ -274,6 +274,23 @@ class Store(FocusStoreMixin):
                 self.db.execute("ALTER TABLE decks ADD COLUMN topic_id INTEGER REFERENCES topics(id) ON DELETE SET NULL")
             self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
+    def tutor_subject_materials(self, subject_id):
+        """Bounded, subject-scoped source data from one read snapshot."""
+        with self.db:
+            self.db.execute("BEGIN")
+            subject = self.subject(subject_id)
+            if subject is None:
+                raise ValueError("The selected subject is no longer available. Choose another subject or No subject context.")
+            questions = self.db.execute("""SELECT q.prompt,q.option_a,q.option_b,q.option_c,q.option_d,
+                q.correct_option,q.explanation,t.name AS topic_name
+                FROM questions q LEFT JOIN topics t ON t.id=q.topic_id
+                WHERE q.subject_id=? ORDER BY q.id DESC LIMIT 80""", (subject_id,)).fetchall()
+            cards = self.db.execute("""SELECT f.front,f.back,d.name AS deck_name,t.name AS topic_name
+                FROM decks d CROSS JOIN flashcards f ON f.deck_id=d.id
+                LEFT JOIN topics t ON t.id=d.topic_id
+                WHERE d.subject_id=? ORDER BY f.id DESC LIMIT 80""", (subject_id,)).fetchall()
+        return subject, questions, cards
+
     def tutor_conversations(self, offset=0):
         if type(offset) is not int or offset < 0:
             raise ValueError('Invalid conversation page.')
@@ -359,6 +376,9 @@ class Store(FocusStoreMixin):
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO tasks VALUES (?, ?, ?)",
                             (date.today().isoformat(), name, int(done)))
+
+    def subject_choices(self):
+        return [dict(row) for row in self.db.execute("SELECT id,name FROM subjects ORDER BY name_key,id")]
 
     def subjects(self):
         return [dict(row) for row in self.db.execute("""
