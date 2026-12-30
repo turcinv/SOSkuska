@@ -2,6 +2,10 @@
 
 [English](../CURRENT_ARCHITECTURE.md) · [Čeština](CURRENT_ARCHITECTURE.md) · [Slovenčina](../sk/CURRENT_ARCHITECTURE.md) · [Русский](../ru/CURRENT_ARCHITECTURE.md)
 
+## Nevydáno — materiály předmětu v AI studovně
+
+Tutor načte jeden vybraný předmět a jeho poslední uložené otázky a kartičky v jedné čtecí transakci SQLite. Omezený kontext JSON připojí pouze k odchozímu požadavku a uloží původní dotaz studenta. Návrhy z výsledků testu zachovávají kontext z náhledu. Schéma zůstává 12.
+
 ## v0.36.0 — Mapa znalostí a Mochi
 
 Mapa znalostí načítá výsledky dokončených cvičných testů za vybrané období. Hledání porovnává názvy témat a předmětů v načteném přehledu a otevře příslušný uzel. Zkratka do banky otázek před přechodem ověří, že předmět a téma stále existují.

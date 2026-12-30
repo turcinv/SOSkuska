@@ -36,7 +36,8 @@ class Entry:
 class SettingsUiTests(unittest.TestCase):
     def tutor(self, preferences, endpoint=None):
         page = TutorPage.__new__(TutorPage)
-        page.app = SimpleNamespace(preferences=preferences, ai_status=Mock(), tutor_page=page)
+        page.app = SimpleNamespace(preferences=preferences, ai_status=Mock(), tutor_page=page,
+                                   current_page='AI Tutor', data_restoring=False)
         page.endpoint = Entry()
         page.endpoint.insert(0, endpoint or preferences['ollama_endpoint'])
         page.preferred_model = preferences['ollama_model']
@@ -49,6 +50,7 @@ class SettingsUiTests(unittest.TestCase):
         page.models = []
         page.turns = []
         page.task = None
+        page.oral_active = False
         page.chat_cards = None
         page.controls = Mock()
         return page

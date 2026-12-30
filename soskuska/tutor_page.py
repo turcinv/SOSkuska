@@ -8,7 +8,8 @@ from chat_flashcards import ChatFlashcards
 from ollama_client import OllamaError, endpoint_url
 from oral_exam import FEEDBACK_FORMAT, exam_messages, parse_feedback
 from oral_exam_panel import OralExamPanel
-from tutor import LANGUAGES, TutorTask, chat_messages
+from tutor import LANGUAGES, TutorTask, chat_messages, validated_prompt
+from tutor_subject import subject_reference
 from panel_layout import wrap_labels
 from theme import COLORS as C
 from tutor_visuals import CHAT, CHAT_TEXT, HERO, HERO_BORDER, MOCHI_LABELS, mochi_image, style_transcript
@@ -20,6 +21,8 @@ QUICK_ACTIONS = (
     ('Give me a hint', 'Give me one hint, without revealing the answer:'),
     ('Quiz me', 'Ask me one practice question at a time about:'),
 )
+NO_SUBJECT_CONTEXT = 'No subject context'
+UNAVAILABLE_SUBJECT = 'Selected subject unavailable'
 
 
 class TutorPage(ctk.CTkFrame):
@@ -32,6 +35,7 @@ class TutorPage(ctk.CTkFrame):
         self.app = app
         self.turns = []
         self.task = None
+        self.prepared_question = False
         self.chat_cards = None
         self.oral_exam = None
         self.oral_active = False
@@ -66,7 +70,7 @@ class TutorPage(ctk.CTkFrame):
         self.exam_toggle = app.button(heading, tr(app, 'Oral exam'), self.toggle_exam)
         self.exam_toggle.grid(row=3, column=0, sticky='w', pady=(8, 2))
         wrap_labels(heading, app, inset=0)
-        self.chat_info = tr(app, 'Chats are saved in the local database and included in backups. Only this chat is sent after Send; opening history never connects. AI answers may be incorrect; check important facts.')
+        self.chat_info = tr(app, 'Chats are saved locally and included in backups. Send shares the chat and any selected subject excerpts with Ollama. Check important facts in AI replies.')
         self.info = app.label(hero, self.chat_info, 12, 'secondary')
         self.info.grid(row=1, column=0, columnspan=2, sticky='ew', padx=18, pady=(0, 12))
         wrap_labels(hero, app)
@@ -137,12 +141,27 @@ class TutorPage(ctk.CTkFrame):
         )
         style_transcript(self.transcript)
         self.transcript.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,12))
-        app.label(conversation,tr(app,'Your question (up to 4,000 characters)'),12,'secondary').grid(row=3,column=0,sticky='ew',padx=18)
+        scope = app.frame(conversation)
+        scope.grid(row=3, column=0, sticky='ew', padx=18, pady=(0, 10))
+        scope.grid_columnconfigure(0, weight=1)
+        app.label(scope, tr(app, 'Study subject'), 12, 'secondary').grid(row=0, column=0, sticky='w')
+        self.subject_context = ctk.StringVar(master=self, value=NO_SUBJECT_CONTEXT)
+        self.context_subject_ids = {}
+        self.subject_context_menu = ui_kit.option_menu(
+            app, scope, self.subject_context, [NO_SUBJECT_CONTEXT],
+            command=self.set_subject_context, translate_values='named_choices')
+        self.subject_context_menu.grid(row=1, column=0, sticky='ew', pady=(4, 0))
+        self.subject_context_notice = app.label(
+            scope, tr(app, 'Send shares excerpts from this subject with the displayed Ollama server.'), 12, 'secondary')
+        self.subject_context_notice.grid(row=2, column=0, sticky='ew', pady=(4, 0))
+        self.subject_context_notice.grid_remove()
+        wrap_labels(scope, app, inset=0)
+        app.label(conversation,tr(app,'Your question (up to 4,000 characters)'),12,'secondary').grid(row=4,column=0,sticky='ew',padx=18)
         self.prompt=ui_kit.textbox(app,conversation,100)
         self.prompt.configure(border_color=C['outline'])
-        self.prompt.grid(row=5,column=0,sticky='ew',padx=18,pady=(4,12))
+        self.prompt.grid(row=6,column=0,sticky='ew',padx=18,pady=(4,12))
         shortcuts = app.frame(conversation)
-        shortcuts.grid(row=4, column=0, sticky='ew', padx=18, pady=(4, 2))
+        shortcuts.grid(row=5, column=0, sticky='ew', padx=18, pady=(4, 2))
         self.quick_buttons = []
         for column, (label, template) in enumerate(QUICK_ACTIONS):
             button = app.button(shortcuts, tr(app, label), lambda text=template: self.quick_draft(text))
@@ -151,18 +170,18 @@ class TutorPage(ctk.CTkFrame):
             button.grid(row=0, column=column, sticky='w', padx=(0, 8))
             self.quick_buttons.append(button)
         actions=app.frame(conversation)
-        actions.grid(row=6,column=0,sticky='ew',padx=18,pady=(0,12))
+        actions.grid(row=7,column=0,sticky='ew',padx=18,pady=(0,12))
         self.send_button=app.button(actions,tr(app,'Send'),self.send,primary=True,width=95);self.send_button.pack(side='left',padx=(0,8))
         self.stop_button=app.button(actions,tr(app,'Stop'),self.stop,width=85);self.stop_button.pack(side='left',padx=(0,8))
         self.clear_button=app.button(actions,tr(app,'New chat'),self.new_chat,width=120);self.clear_button.pack(side='left')
         self.recovery=app.frame(conversation)
-        self.recovery.grid(row=7,column=0,sticky='ew',padx=18,pady=(0,16))
+        self.recovery.grid(row=8,column=0,sticky='ew',padx=18,pady=(0,16))
         self.retry_button=app.button(self.recovery,tr(app,'Retry save reply'),self.retry_save,width=145)
         self.discard_button=app.button(self.recovery,tr(app,'Discard unsaved'),self.discard_unsaved,width=155)
         self.recover_button=app.button(self.recovery,tr(app,'Mark interrupted'),self.recover_pending,width=155)
         self.recovery.bind('<Configure>',self.layout_recovery,add='+')
         self.feedback=app.label(conversation,self.status.cget("text"),12,"secondary")
-        self.feedback.grid(row=8,column=0,sticky="ew",padx=18,pady=(0,16))
+        self.feedback.grid(row=9,column=0,sticky="ew",padx=18,pady=(0,16))
         wrap_labels(conversation,app)
         self.bind('<Configure>', self.resize, add='+')
         self.endpoint_trace = self.endpoint_text.trace_add('write', self.update_exam_destination)
@@ -186,9 +205,11 @@ class TutorPage(ctk.CTkFrame):
             self.set_status(tr(self.app, 'Your draft is kept. Clear the question to use a quick action.'))
         else:
             self.pending_clear = False
+            self.prepared_question = False
             self.clear_button.configure(text=tr(self.app, 'New chat'))
             self.prompt.insert('1.0', tr(self.app, template) + ' ')
             self.set_status(tr(self.app, 'Add your topic, then select Send.'))
+            self.controls()
         self.prompt.focus_set()
         self.prompt.see('insert')
 
@@ -276,8 +297,13 @@ class TutorPage(ctk.CTkFrame):
             return False
         if self.oral_active:
             self.toggle_exam()
+        # A practice explanation (especially Hint) owns exactly the subject
+        # data shown in its preview. Do not inherit a chat's selected records.
+        self.prepared_question = True
+        self.set_subject_context(NO_SUBJECT_CONTEXT)
         self.prompt.insert('1.0', prompt)
         self.set_status(tr(self.app, 'Question draft prepared. Review the server, model and answer language. Connect if needed; only Send generates an answer.'))
+        self.controls()
         self.prompt.focus_set()
         self.prompt.see('1.0')
         self.after_idle(lambda: self.reveal_question_draft(prompt))
@@ -294,10 +320,37 @@ class TutorPage(ctk.CTkFrame):
         self.cancel_delete()
         self.cancel_recovery()
         self.refresh_history()
+        self.refresh_context_subjects()
         if self.oral_active:
             self.oral_exam.cancel_end()
             self.oral_exam.refresh_subjects()
             self.oral_exam.controls()
+
+    def set_subject_context(self, choice):
+        if self.prepared_question:
+            choice = NO_SUBJECT_CONTEXT
+        self.subject_context.set(choice)
+        if choice in self.context_subject_ids and choice != UNAVAILABLE_SUBJECT:
+            self.subject_context_notice.grid()
+        else:
+            self.subject_context_notice.grid_remove()
+
+    def refresh_context_subjects(self):
+        try:
+            subjects = self.app.store.subject_choices()
+        except sqlite3.Error:
+            self.set_status(tr(self.app, 'Could not load study subjects. Reopen AI Study Studio to retry.'))
+            return
+        current = self.subject_context.get()
+        current_id = self.context_subject_ids.get(current)
+        choices = {f'Subject: {subject["name"]}': subject['id'] for subject in subjects}
+        self.subject_context_menu.configure(values=[NO_SUBJECT_CONTEXT, *choices])
+        selected = next((name for name, sid in choices.items() if sid == current_id), NO_SUBJECT_CONTEXT)
+        if current_id is not None and selected == NO_SUBJECT_CONTEXT:
+            choices[UNAVAILABLE_SUBJECT] = current_id
+            selected = UNAVAILABLE_SUBJECT
+        self.context_subject_ids = choices
+        self.set_subject_context(selected)
 
     def apply_preferences(self, saved, previous):
         # Called only after explicit Settings Save; never starts networking.
@@ -337,6 +390,7 @@ class TutorPage(ctk.CTkFrame):
         self.connect_button.configure(state='disabled' if busy else 'normal')
         self.model_menu.configure(state='normal' if self.models and not busy else 'disabled')
         self.language_menu.configure(state='disabled' if busy else 'normal')
+        self.subject_context_menu.configure(state='disabled' if chat_locked or self.prepared_question else 'normal')
         self.send_button.configure(state='normal' if self.models and not chat_locked else 'disabled')
         self.stop_button.configure(state='normal' if busy else 'disabled')
         self.clear_button.configure(state='disabled' if chat_locked else 'normal')
@@ -421,7 +475,8 @@ class TutorPage(ctk.CTkFrame):
         self.controls()
 
     def send(self):
-        if self.task is not None or self.unsaved_reply or self.chat_card_editing:
+        if (self.closed or self.app.current_page != 'AI Tutor' or self.app.data_restoring
+                or self.task is not None or self.unsaved_reply or self.chat_card_editing or self.oral_active):
             return
         self.pending_clear = False
         self.clear_button.configure(text=tr(self.app, 'New chat'))
@@ -432,14 +487,25 @@ class TutorPage(ctk.CTkFrame):
                 raise OllamaError('Connect and choose an available model.')
             if self.conversation_id is not None and (self.connected_endpoint,self.model.get()) != (self.conversation_endpoint,self.conversation_model):
                 raise OllamaError('Start a New chat before changing this conversation’s server or model.')
-            messages = chat_messages(self.turns, self.prompt.get('1.0', 'end-1c'), self.language.get())
+            question = validated_prompt(self.prompt.get('1.0', 'end-1c'))
             if len(self.turns) >= 12:
                 raise OllamaError('This session has 12 turns. Start a new chat to continue.')
+            reference = None
+            choice = NO_SUBJECT_CONTEXT if self.prepared_question else self.subject_context.get()
+            if choice != NO_SUBJECT_CONTEXT:
+                subject_id = self.context_subject_ids.get(choice)
+                if choice == UNAVAILABLE_SUBJECT or subject_id is None:
+                    raise ValueError('The selected subject is no longer available. Choose another subject or No subject context.')
+                materials = self.app.store.tutor_subject_materials(subject_id)
+                reference = subject_reference(*materials, question)
+            messages = chat_messages(self.turns, question, self.language.get(), subject_context=reference)
             task = TutorTask('chat', self.connected_endpoint, model=self.model.get(), messages=messages)
-        except OllamaError as exc:
+        except ValueError as exc:
             self.set_status(tr(self.app, str(exc)))
             return
-        question = messages[-1]['content']
+        except sqlite3.Error:
+            self.set_status(tr(self.app, 'Could not read the selected subject. Your question is kept. Try Send again.'))
+            return
         try:
             saved = self.app.store.begin_tutor_turn(self.conversation_id,self.connected_endpoint,self.model.get(),question,self.language.get(),expected_revision=self.conversation_revision)
         except (ValueError,sqlite3.Error) as exc:
@@ -448,6 +514,9 @@ class TutorPage(ctk.CTkFrame):
         self.conversation_endpoint=saved['endpoint'];self.conversation_model=saved['model']
         self.owner.configure(text=tr(self.app, '{v0} · {v1} · {v2}', v0=saved['title'], v1=self.conversation_endpoint, v2=self.conversation_model))
         self.turns.append({'id':saved['turn_id'],'prompt':question,'answer':'','status':'pending'})
+        if self.prepared_question:
+            self.set_subject_context(NO_SUBJECT_CONTEXT)
+            self.prepared_question = False
         self.prompt.delete('1.0', 'end')
         self.show_turn(question, self.model.get())
         self.task = task
@@ -533,6 +602,8 @@ class TutorPage(ctk.CTkFrame):
             return
         self.pending_clear = False
         self.turns.clear()
+        self.prepared_question = False
+        self.set_subject_context(NO_SUBJECT_CONTEXT)
         self.set_mochi('waiting')
         self.conversation_id=None;self.conversation_revision=0;self.conversation_endpoint=None;self.conversation_model=None
         self.prompt.delete('1.0','end');self.owner.configure(text=tr(self.app, 'New chat — saved locally when you Send.'))
@@ -653,6 +724,9 @@ class TutorPage(ctk.CTkFrame):
         try:saved=self.app.store.tutor_conversation(selected['id'])
         except (ValueError,sqlite3.Error) as exc:
             self.set_status(tr(self.app,tr(self.app, str(exc)) if isinstance(exc, ValueError) else tr(self.app, 'Could not open history. Retry Open; current chat is kept.')));return
+        if saved['id'] != self.conversation_id:
+            self.prepared_question = False
+            self.set_subject_context(NO_SUBJECT_CONTEXT)
         self.conversation_id=saved['id'];self.conversation_revision=saved['revision']
         self.conversation_endpoint=saved['endpoint'];self.conversation_model=saved['model']
         self.turns=saved['turns'];self.cancel_delete();self.pending_clear=False
@@ -690,6 +764,7 @@ class TutorPage(ctk.CTkFrame):
         if self.conversation_id==identity[0]:
             # Current chat is already saved; detach it without losing a prompt draft.
             self.turns=[];self.conversation_id=None;self.conversation_revision=0;self.conversation_endpoint=None;self.conversation_model=None
+            self.set_subject_context(NO_SUBJECT_CONTEXT)
             self.transcript.configure(state='normal');self.transcript.delete('1.0','end');self.transcript.configure(state='disabled')
             self.owner.configure(text=tr(self.app, 'New chat — saved locally when you Send.'))
             self.set_mochi('waiting')

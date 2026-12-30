@@ -1,4 +1,12 @@
 {
+  "Study subject": "Учебный предмет",
+  "No subject context": "Без материалов предмета",
+  "Selected subject unavailable": "Выбранный предмет недоступен",
+  "Send shares excerpts from this subject with the displayed Ollama server.": "При отправке фрагменты из этого предмета будут переданы указанному серверу Ollama.",
+  "The selected subject is no longer available. Choose another subject or No subject context.": "Выбранный предмет больше недоступен. Выберите другой предмет или вариант «Без материалов предмета».",
+  "Could not load study subjects. Reopen AI Study Studio to retry.": "Не удалось загрузить список предметов. Откройте ИИ-студию снова.",
+  "Could not read the selected subject. Your question is kept. Try Send again.": "Не удалось прочитать материалы выбранного предмета. Вопрос сохранён в поле ввода. Попробуйте отправить его снова.",
+  "Chats are saved locally and included in backups. Send shares the chat and any selected subject excerpts with Ollama. Check important facts in AI replies.": "Беседы хранятся локально и входят в резервные копии. При отправке Ollama получает беседу и фрагменты выбранного предмета. Проверяйте важные факты в ответах ИИ.",
   "This deck is no longer linked to the selected topic. Refresh the list.": "Эта колода больше не привязана к выбранной теме. Обновите список.",
   "Open flashcards": "Открыть карточки",
   "Decks linked to topic: {v0}": "Колоды по теме «{v0}»",

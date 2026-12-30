@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Výběr studijního předmětu v AI studovně umožňuje odpovídat s využitím jeho uložených materiálů.
+
 - Přechod z tématu na mapě znalostí k přiřazeným balíčkům kartiček a možnost přiřadit téma v úpravách balíčku.
 
 - Filtrování mapy znalostí na témata s chybnými nebo nezodpovězenými otázkami.

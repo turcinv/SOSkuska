@@ -2,6 +2,10 @@
 
 [English](CURRENT_ARCHITECTURE.md) · [Čeština](cs/CURRENT_ARCHITECTURE.md) · [Slovenčina](sk/CURRENT_ARCHITECTURE.md) · [Русский](ru/CURRENT_ARCHITECTURE.md)
 
+## Unreleased — AI Study Studio subject context
+
+The Tutor reads one selected subject and its recent saved questions and flashcards in a single SQLite snapshot. It attaches a bounded JSON reference only to the outgoing request and saves the original student prompt. Prepared practice drafts keep their previewed context. Schema stays at 12.
+
 ## v0.36.0 — Knowledge Map and Mochi
 
 The Knowledge Map reads the selected Statistics period from completed practice snapshots. Search matches topic and subject names in the loaded report and opens the corresponding graph node. The Question Bank shortcut checks the live subject and topic before switching views.
