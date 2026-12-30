@@ -6,7 +6,7 @@ Current release: **v0.36.0**, schema **11**.
 
 ## Semester feature plan
 
-The goal is an offline exam-prep app with a consistent lavender style, a local AI tutor and Mochi. The table covers the app on `main` and the tab transition work in [PR #130](https://github.com/turcinv/SOSkuska/pull/130). See the [changelog](../CHANGELOG.md) for what has shipped in a numbered release.
+The goal is an offline exam-prep app with a consistent lavender style, a local AI tutor and Mochi. The table covers the app on `main`, including changes not yet released. See the [changelog](../CHANGELOG.md) for what has shipped in a numbered release.
 
 | Area | Implemented | Remaining ideas |
 | --- | --- | --- |
@@ -16,10 +16,10 @@ The goal is an offline exam-prep app with a consistent lavender style, a local A
 | Knowledge Map | Connected subject and topic nodes, color-coded practice results, search, a mistakes filter and shortcuts to questions, results, practice and flashcards. | Refine map transitions and make topic status easier to scan. |
 | Mochi | Waiting, writing and completion feedback in the studio, focus and break states in Focus Room, and a setting to disable Focus Room animations. | Add a short reaction after a practice test and more contextual encouragement. |
 | Focus Room | Dedicated timer, progress, celebration after a saved session and an automatic break. | Rehearse the full cycle and consider an option to start the next session after a break. |
-| Visual polish | Cat logo, light and dark themes, interactive daily focus chart and a tab highlight in PR #130. | Polish the flashcard reveal, subject progress, empty-state illustrations, button feedback and visual consistency. |
+| Visual polish | Cat logo, light and dark themes, interactive daily focus chart, a tab highlight and a highlighted flashcard reveal. | Polish subject progress, empty-state illustrations, button feedback and visual consistency. |
 | AI integration | Selected subject context, explanations from practice results, chat-to-card and text-based PDF notes for drafting. | Add a weak-topic study suggestion and evaluate improvements to PDF note preparation. |
 
-Suggested implementation order for the remaining UI work is flashcard reveal, then Knowledge Map transitions, then the remaining visual details. For the demo, choose a subject, run an oral exam, answer a question, review the feedback, and save and open the resulting flashcard. Rehearse this flow before adding optional work.
+Suggested implementation order for the remaining UI work is Knowledge Map transitions, then the remaining visual details. For the demo, choose a subject, run an oral exam, answer a question, review the feedback, and save and open the resulting flashcard. Rehearse this flow before adding optional work.
 
 ## Since 26 November 2026
 

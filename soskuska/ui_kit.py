@@ -1,6 +1,6 @@
-"""Shared page building blocks: header cards, section cards, fields and buttons.
+"""Shared page building blocks: header cards, section cards, fields, buttons and highlights.
 
-Widget construction only (Tk main thread); no reads, writes or global bindings.
+Widget construction and color changes only (Tk main thread); no reads, writes or global bindings.
 Colours come from the paired Light/Dark roles in theme.py, so appearance changes
 apply to these widgets like any other.
 """
@@ -17,6 +17,7 @@ STATUS_SIZE = 13
 SECTION_SIZE = 18
 INSET = 18
 FIELD_HEIGHT = 38
+HIGHLIGHT_STEP_MS = 90
 
 
 def page_header(app, parent, title, status='', *, row=0, pady=(0, 16)):
@@ -97,6 +98,38 @@ def set_emphasis(app, button, primary):
                      text_color=C['on_primary'] if primary else C['text'],
                      text_color_disabled=C['disabled_on_primary'] if primary else C['secondary'],
                      border_width=0 if primary else 1)
+
+
+class Highlight:
+    """Draw attention to new content by stepping a widget's colors down to their resting values.
+
+    Colors only: the content is complete and usable from the first step, and nothing is
+    laid out again. The owner must call cancel() before it destroys the widget.
+    """
+
+    def __init__(self, app):
+        self.app = app
+        self.job = None
+
+    def start(self, widget, steps):
+        self.cancel()
+        widget.configure(**steps[0])
+        # Count from idle, so slow layout of the new content cannot use up the first step.
+        self.job = self.app.after_idle(self._schedule, widget, steps, 1)
+
+    def _schedule(self, widget, steps, index):
+        self.job = self.app.after(HIGHLIGHT_STEP_MS, self._paint, widget, steps, index)
+
+    def _paint(self, widget, steps, index):
+        self.job = None
+        widget.configure(**steps[index])
+        if index + 1 < len(steps):
+            self._schedule(widget, steps, index + 1)
+
+    def cancel(self):
+        if self.job is not None:
+            self.app.after_cancel(self.job)
+            self.job = None
 
 
 def danger_button(app, parent, text, command, **kwargs):
