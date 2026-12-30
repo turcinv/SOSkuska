@@ -29,7 +29,8 @@ def statistics_report(db, period="Last 7 days", *, today=None):
             FROM sessions WHERE seconds>0 AND day BETWEEN ? AND ?
             GROUP BY day ORDER BY day""", params)]
         practice = [dict(row) for row in db.execute("""
-            SELECT study_local_day(a.completed_at) AS day,
+            SELECT study_local_day(a.completed_at) AS day, a.subject_id,
+                   CASE WHEN a.subject_id IS NULL THEN a.subject_name ELSE s.name END AS name,
                    COUNT(*) AS attempts, SUM(a.question_count) AS questions,
                    SUM(COALESCE(i.answered,0)) AS answered,
                    SUM(COALESCE(i.correct,0)) AS correct
@@ -39,8 +40,10 @@ def statistics_report(db, period="Last 7 days", *, today=None):
                     SUM(CASE WHEN selected_option=correct_option THEN 1 ELSE 0 END) AS correct
                 FROM practice_items GROUP BY attempt_id
             ) i ON i.attempt_id=a.id
+            LEFT JOIN subjects s ON s.id=a.subject_id
             WHERE a.status='completed' AND study_local_day(a.completed_at) BETWEEN ? AND ?
-            GROUP BY day ORDER BY day""", params)]
+            GROUP BY day, a.subject_id, CASE WHEN a.subject_id IS NULL THEN a.subject_name END
+            ORDER BY day""", params)]
         reviews = [dict(row) for row in db.execute("""
             SELECT study_local_day(reviewed_at) AS day, rating, COUNT(*) AS count
             FROM review_events WHERE study_local_day(reviewed_at) BETWEEN ? AND ?
@@ -94,9 +97,16 @@ def statistics_report(db, period="Last 7 days", *, today=None):
     for row in focus:
         if row["day"] in by_day:
             by_day[row["day"]]["seconds"] = row["seconds"]
+    practice_subjects = {}
     for row in practice:
         if row["day"] in by_day:
-            by_day[row["day"]]["practice"] = row["attempts"]
+            by_day[row["day"]]["practice"] += row["attempts"]
+        # Live subjects follow their ID/current name. Deleted rows retain the saved name.
+        subject = practice_subjects.setdefault(
+            (row["subject_id"], row["name"]),
+            dict(subject_id=row["subject_id"], name=row["name"], attempts=0, questions=0, correct=0))
+        for field in ("attempts", "questions", "correct"):
+            subject[field] += row[field]
     for row in reviews:
         if row["day"] in by_day:
             by_day[row["day"]]["reviews"] += row["count"]
@@ -112,7 +122,8 @@ def statistics_report(db, period="Last 7 days", *, today=None):
         "practice_answered": sum(row["answered"] for row in practice),
         "practice_accuracy": correct / questions * 100 if questions else None,
         "reviews": sum(rating_counts.values()), "rating_counts": rating_counts,
-        "focus_by_subject": subjects, "daily": list(by_day.values()), "practice_by_topic": topics,
+        "focus_by_subject": subjects, "practice_by_subject": list(practice_subjects.values()),
+        "daily": list(by_day.values()), "practice_by_topic": topics,
     }
 
 

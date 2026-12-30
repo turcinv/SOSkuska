@@ -141,6 +141,7 @@
       "summary": "Podívejte se, co jste udělali za posledních 7 dní, 30 dní nebo za celou dobu.",
       "page": "Statistics",
       "blocks": [
+        {"text": "V části Pokrok podle předmětu porovnejte předměty za vybrané období. Uložený čas soustředění ukazuje čas, počet sezení a podíl předmětu na celkovém uloženém čase. Úspěšnost v testech ukazuje správné odpovědi ze všech otázek a počet dokončených testů. Nejméně úspěšné předměty jsou nahoře."},
         {"text": "Vyberte den v grafu a zobrazí se uložený čas soustředění, dokončené testy a opakování kartiček. Na graf můžete přejít klávesou Tab a mezi dny se pohybovat šipkami doleva a doprava."},
         {"text": "Otevřete **Mapa znalostí** a zobrazte správné, chybné a nezodpovězené otázky podle uložených témat za vybrané období. **Otevřít test s chybami** zobrazí poslední příslušný výsledek. **Procvičit toto téma** otevře nastavení testu, pokud v bance otázek existuje odpovídající téma s otázkami. Výběrem uzlu předmětu sbalíte nebo rozbalíte jeho větev. Výběrem propojeného uzlu tématu zobrazíte výsledky a dostupné akce. ✓ znamená, že byly všechny otázky tématu správně, ! označuje chybné nebo nezodpovězené otázky. **Otevřít otázky** otevře banku otázek s vybraným tématem."},
         {"text": "V poli **Hledat témata na mapě** najdete téma nebo předmět na všech stránkách vybraného období. Vyberte výsledek, aby se rozbalila jeho větev a zobrazil uzel tématu. Šipkami nahoru a dolů označte výsledek a otevřete ho klávesou Enter."},

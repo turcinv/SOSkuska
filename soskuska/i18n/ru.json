@@ -1,4 +1,11 @@
 {
+  "Subject progress": "Прогресс по предметам",
+  "Practice accuracy": "Точность в тестах",
+  "Bars show each subject’s share of saved focus time.": "Полосы показывают долю каждого предмета в сохранённом времени занятий.",
+  "Bars show correct answers out of all questions. Lowest accuracy appears first.": "Полосы показывают долю правильных ответов. Предметы с наименьшей точностью идут первыми.",
+  "Showing the 50 subjects with the lowest accuracy. Totals include all subjects.": "Показаны 50 предметов с наименьшей точностью. Итоги включают все предметы.",
+  "{v0} · Sessions: {v1} · {v2:.1f}%": "{v0} · Сеансов: {v1} · {v2:.1f}%",
+  "{v0:.1f}% · {v1}/{v2} correct · Tests: {v3}": "{v0:.1f}% · {v1}/{v2} верно · Тестов: {v3}",
   "Study subject": "Учебный предмет",
   "No subject context": "Без материалов предмета",
   "Selected subject unavailable": "Выбранный предмет недоступен",

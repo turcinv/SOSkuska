@@ -529,6 +529,12 @@ def run_check(path, reopen=False):
         assert page.report["practice_accuracy"] == 100
         assert page.report["reviews"] == 1
         assert f"{today} · 1m 15s · 1 tests · 1 reviews" in texts(page.body)
+        snapshot = page.report
+        with patch.object(app.store, "statistics", side_effect=AssertionError("Subject metric queried statistics")):
+            page.subject_picker.selected("Practice accuracy")
+            assert page.report is snapshot
+            assert "100.0% · 1/1 correct · Tests: 1" in texts(page.subject_rows)
+            assert [bar.get() for bar in page.subject_bars] == [1]
         page.map_button.invoke()
         knowledge = page.knowledge_map
         _, _, node, _ = next(iter(knowledge.nodes.values()))
@@ -543,6 +549,7 @@ def run_check(path, reopen=False):
         page.map_button.invoke()
         choose("Last 30 days")
         assert page.report["focus_seconds"] == 200
+        assert page.subject_metric.get() == "Practice accuracy"
         chart = page.daily_chart
         assert len(chart.columns) == 30
         app.update_idletasks()
@@ -574,6 +581,7 @@ def run_check(path, reopen=False):
             choose("Last 30 days")
         assert page.report is old and "Could not refresh" in page.status.cget("text")
         assert page.period.get() == "All time"
+        assert page.subject_metric.get() == "Practice accuracy"
         assert page.selected_day == historical_day.isoformat()
         page.refresh_button.invoke()
         assert page.period.get() == page.report["period"] == "Last 30 days"
@@ -587,6 +595,10 @@ def run_check(path, reopen=False):
         assert page.report["focus_seconds"] == 200
         assert page.report["practice_correct"] == 1 and page.report["reviews"] == 1
         assert page.report["focus_by_subject"][0]["subject_id"] is None
+        assert "subject deleted / unavailable" in " ".join(texts(page.subject_rows))
+        page.subject_picker.selected("Saved focus time")
+        # Two different names were saved before deletion. Both contribute to the denominator.
+        assert [bar.get() for bar in page.subject_bars] == [0.625, 0.375]
         app.query.set("dashboard draft")
         app.focus_search()
         app.clear_search()
@@ -606,7 +618,7 @@ def run_check(path, reopen=False):
         assert page.period_picker.winfo_rootx() + page.period_picker.winfo_width() <= right
         assert page.refresh_button.winfo_rootx() + page.refresh_button.winfo_width() <= right
         assert all(widget.winfo_rootx() + widget.winfo_width() <= right
-                   for widget in [page.daily_chart, *page.subject_bars])
+                   for widget in [page.daily_chart, page.subject_picker, *page.subject_bars])
         assert "subject deleted / unavailable" in " ".join(texts(page.body))
         app.scroll.scroll_to_top()
         # Long reports remain reachable through the shared scroll container.

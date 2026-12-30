@@ -16,10 +16,10 @@ Cílem je offline aplikace pro přípravu na zkoušky s jednotným levandulovým
 | Mapa znalostí | Propojené uzly předmětů a témat, výsledky procvičování rozlišené barvou a značkou, počty témat u předmětů, vyhledávání, filtr chyb a zkratky k otázkám, výsledkům, procvičování a kartičkám. | Zatím žádné. |
 | Mochi | Čekání, psaní a dokončení ve studovně, soustředění a přestávka v místnosti a možnost vypnout animace v místnosti pro soustředění. | Přidat krátkou reakci po testu a povzbuzení podle situace. |
 | Místnost pro soustředění | Samostatný časovač, ukazatel průběhu, oslava po uložení sezení a automatická přestávka. | Vyzkoušet celý cyklus a zvážit možnost spustit po přestávce další sezení. |
-| Vizuální úpravy | Kočičí logo, světlý a tmavý motiv, interaktivní denní graf soustředění, zvýraznění karet v postranním panelu a otočení kartičky se zvýrazněním odpovědi. | Vyladit přehled pokroku podle předmětu, ilustrace prázdných stavů, odezvu tlačítek a jednotný vzhled. |
+| Vizuální úpravy | Kočičí logo, světlý a tmavý motiv, interaktivní denní graf soustředění, zvýraznění karet v postranním panelu, otočení kartičky se zvýrazněním odpovědi a porovnání pokroku podle předmětu. | Vyladit ilustrace prázdných stavů, odezvu tlačítek a jednotný vzhled. |
 | Propojení AI | Kontext vybraného předmětu, vysvětlení z výsledků testu, kartičky z chatu a poznámky z textové vrstvy PDF pro návrhy. | Přidat doporučení slabého tématu a ověřit možnosti lepší přípravy poznámek z PDF. |
 
-Doporučené pořadí dalších úprav: přehled pokroku podle předmětu, ilustrace prázdných stavů, odezva tlačítek a nakonec jednotný vzhled. Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
+Doporučené pořadí dalších úprav: ilustrace prázdných stavů, odezva tlačítek a nakonec jednotný vzhled. Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
 
 ## Od 26. listopadu 2026
 
