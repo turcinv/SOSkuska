@@ -101,9 +101,11 @@ class PreparedBackup:
                 with closing(readonly(raw)) as db:
                     db.set_progress_handler(lambda: (check(), 0)[1], 1000)
                     version = db.execute('PRAGMA user_version').fetchone()[0]
-                    if version not in (10, SCHEMA_VERSION):
-                        raise ValueError(f'Choose a SOSkúška schema 10 or {SCHEMA_VERSION} backup.')
+                    if not 10 <= version <= SCHEMA_VERSION:
+                        raise ValueError('Choose a SOSkúška backup with schema 10, 11 or 12.')
                     expected = schema_signature(clean.db)
+                    if version < 12:
+                        expected[1]['decks'].pop()
                     if version == 10:
                         # Schema 11 appends one column. Validate the old shape and
                         # supply its default while copying into the current schema.
@@ -124,6 +126,8 @@ class PreparedBackup:
                                 check()
                                 if version == 10 and name == 'preferences':
                                     rows = [row + (DEFAULTS['mochi_animations'],) for row in rows]
+                                if version < 12 and name == 'decks':
+                                    rows = [row + (None,) for row in rows]
                                 marks = ','.join('?' for _ in rows[0])
                                 clean.db.executemany(f'INSERT INTO "{name}" VALUES ({marks})', rows)
                     validate_records(clean, TABLES, check)

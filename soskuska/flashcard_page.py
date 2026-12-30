@@ -37,6 +37,8 @@ def safe(method):
             if self.view == 'review' and notice is not None and notice.winfo_exists():
                 notice.configure(text=message)
                 notice.grid()
+            if self.view == 'topic_decks' and self.app.current_page == 'Flashcards':
+                self.app.scroll.reveal_if_outside(self.status)
     return call
 
 
@@ -49,6 +51,8 @@ class FlashcardPage(ctk.CTkFrame):
         self.deck_snapshot = None
         self.editing_deck = None
         self.editing_deck_snapshot = None
+        self.form_topic = None
+        self.topic_deck_scope = None
         self.deck_refresh_pending = None
         self.card_refresh_pending = False
         self.editing_card = None
@@ -114,7 +118,7 @@ class FlashcardPage(ctk.CTkFrame):
         if self._generator is not None and self._generator.target_id is not None:
             target = self.editing_deck if view == "deck_form" else self.deck_id
             same_deck = self._generator.target_id == target
-            if not same_deck or view in ("decks", "history"):
+            if not same_deck or view in ("decks", "topic_decks", "history"):
                 self._generator.close(notify=True)
             elif view == "deck":
                 self._generator.grid()
@@ -159,7 +163,7 @@ class FlashcardPage(ctk.CTkFrame):
             self.show_deck(self.deck_id)
             return
         if self.view in ("deck_form", "card_form"):
-            if self.view == "deck_form" and self.editing_deck is None:
+            if self.view == "deck_form" and self.editing_deck is None and self.form_topic is None:
                 self.refresh_deck_subjects()
             return  # Navigation does not discard an unfinished authoring draft.
         if self.view == "review":
@@ -168,6 +172,8 @@ class FlashcardPage(ctk.CTkFrame):
             self.show_deck(self.deck_id)
         elif self.view == "history":
             self.show_history()
+        elif self.view == "topic_decks":
+            self.show_topic_decks(*self.topic_deck_scope)
         else:
             self.show_decks()
 
@@ -179,7 +185,7 @@ class FlashcardPage(ctk.CTkFrame):
         if self.card_refresh_pending:
             self.show_deck(self.deck_id)
             return
-        if self.view == "deck_form" and self.editing_deck is None:
+        if self.view == "deck_form" and self.editing_deck is None and self.form_topic is None:
             self.refresh_deck_subjects()
             self.status.configure(text=tr(self.app, 'Subject list refreshed. Your draft is kept.'))
         elif self.view in ("deck_form", "card_form"):
@@ -189,20 +195,44 @@ class FlashcardPage(ctk.CTkFrame):
 
     @safe
     def show_decks(self):
-        decks = self.app.store.decks()
-        self.clear("decks")
+        self.render_decks(self.app.store.decks())
+
+    @safe
+    def show_topic_decks(self, subject_id, topic_id, *, from_cancel=False):
+        try:
+            topic, decks = self.app.store.topic_decks(subject_id, topic_id)
+        except ValueError:
+            if from_cancel:
+                self.show_decks()
+            raise
+        self.render_decks(decks, topic=topic)
+
+    def render_decks(self, decks, topic=None):
+        self.clear("decks" if topic is None else "topic_decks")
+        self.topic_deck_scope = None if topic is None else (topic["subject_id"], topic["id"])
+        scope = self.topic_deck_scope
         self.queue = []
         self.current_card = None
+        first_deck_row = 1
+        if topic is not None:
+            self.status.configure(text='')
+            heading = self.app.frame(self.body, card=True)
+            heading.grid(row=0, column=0, sticky="ew", pady=(0, 14))
+            heading.grid_columnconfigure(0, weight=1)
+            self.label(heading, tr(self.app, 'Decks linked to topic: {v0}', v0=topic["name"]), 0, 18, True)
+            first_deck_row += 1
         # Studying due cards is the main action; + New deck leads only while there is nothing to study.
-        self.new_deck_button = self.app.button(self.body, tr(self.app, '+ New deck'), self.deck_form,
+        self.new_deck_button = self.app.button(self.body, tr(self.app, '+ New deck'), lambda: self.deck_form(topic=topic),
                                                primary=not any(d["due_count"] for d in decks), width=140)
-        self.new_deck_button.grid(row=0, column=0, sticky="w", pady=(0, 16))
+        self.new_deck_button.grid(row=first_deck_row - 1, column=0, sticky="w", pady=(0, 16))
         if not decks:
             empty = self.app.frame(self.body, card=True)
-            empty.grid(row=1,column=0,sticky='ew')
+            empty.grid(row=first_deck_row,column=0,sticky='ew')
             empty.grid_columnconfigure(0,weight=1)
-            self.label(empty,tr(self.app,'No decks yet. Create a subject in My Subjects, then add your first deck.'),0)
-        for row, deck in enumerate(decks, 1):
+            message = ('No decks linked to this topic. Create one here or assign the topic in Edit deck.'
+                       if topic is not None else 'No decks yet. Create a subject in My Subjects, then add your first deck.')
+            self.label(empty, tr(self.app, message), 0)
+        for row, deck in enumerate(decks, first_deck_row):
             card = self.app.frame(self.body, card=True)
             card.grid(row=row, column=0, sticky="ew", pady=(0, 14))
             card.grid_columnconfigure(0, weight=1)
@@ -210,34 +240,47 @@ class FlashcardPage(ctk.CTkFrame):
             self.label(card, tr(self.app, '{v0} · {v1} cards · {v2} due', v0=self.subject_text(deck), v1=deck['card_count'], v2=deck['due_count']), 1)
             actions = self.app.frame(card)
             actions.grid(row=2, column=0, sticky="w", padx=18, pady=(0, 16))
-            self.app.button(actions, tr(self.app, 'Open deck'), lambda did=deck["id"]: self.open_deck(did), width=120).pack(side="left", padx=(0, 8))
-            button = self.app.button(actions, tr(self.app, 'Study due'), lambda did=deck["id"]: self.start_review(did), primary=bool(deck["due_count"]), width=120)
+            self.app.button(actions, tr(self.app, 'Open deck'),
+                            lambda did=deck["id"]: self.open_deck(did, topic_scope=scope),
+                            width=120).pack(side="left", padx=(0, 8))
+            button = self.app.button(actions, tr(self.app, 'Study due'),
+                                     lambda did=deck["id"]: self.start_review(did, topic_scope=scope),
+                                     primary=bool(deck["due_count"]), width=120)
             button.pack(side="left")
             button.configure(state="normal" if deck["due_count"] else "disabled")
 
-    def open_deck(self, deck_id, *, first_card_id=None):
+    def open_deck(self, deck_id, *, first_card_id=None, topic_scope=None):
+        if topic_scope is not None:
+            if self.topic_deck_list_is_active(topic_scope):
+                self.show_deck(deck_id, topic_scope=topic_scope)
+            return
         if first_card_id is None:
             self.query.set("")
         self.show_deck(deck_id, first_card_id=first_card_id)
 
     @safe
-    def show_deck(self, deck_id, *, first_card_id=None):
-        self._show_deck(deck_id, first_card_id=first_card_id)
+    def show_deck(self, deck_id, *, first_card_id=None, topic_scope=None):
+        self._show_deck(deck_id, first_card_id=first_card_id, topic_scope=topic_scope)
 
     def refresh_csv_totals(self):
         self._show_deck(self.deck_id, preserve_import=True)
 
-    def _show_deck(self, deck_id, *, preserve_import=False, first_card_id=None):
+    def _show_deck(self, deck_id, *, preserve_import=False, first_card_id=None, topic_scope=None):
         query = self.query.get()
         search_draft = query
         if (preserve_import or first_card_id is not None) and self.view == "deck":
             search_draft = self.search.get()
-        deck = self.app.store.deck(deck_id)
-        if deck is None:
-            if not preserve_import:
-                self.show_decks()
-            raise ValueError("This deck no longer exists.")
-        cards = self.app.store.flashcards(deck_id, "" if first_card_id is not None else query)
+        if topic_scope is not None:
+            deck, cards = self.app.store.topic_deck_cards(deck_id, topic_scope)
+            self.query.set("")
+            search_draft = ""
+        else:
+            deck = self.app.store.deck(deck_id)
+            if deck is None:
+                if not preserve_import:
+                    self.show_decks()
+                raise ValueError("This deck no longer exists.")
+            cards = self.app.store.flashcards(deck_id, "" if first_card_id is not None else query)
         due = deck["due_count"]  # Uncapped, like the deck list; review batches stay at 100.
         deleted_card = self.view == "card_deleted"
         self.deck_id = deck_id
@@ -266,8 +309,10 @@ class FlashcardPage(ctk.CTkFrame):
         head.grid_columnconfigure(0, weight=1)
         self.label(head, deck["name"], 0, 22, True)
         self.label(head, self.subject_text(deck), 1)
+        if deck["topic_name"] is not None:
+            self.label(head, tr(self.app, 'Topic: {v0}', v0=deck["topic_name"]), 2)
         if deck["description"]:
-            self.label(head, deck["description"], 2)
+            self.label(head, deck["description"], 3)
         actions = self.app.frame(self.body)
         actions.grid(row=1, column=0, sticky="w", pady=(0, 16))
         self.new_card_button = self.app.button(actions, tr(self.app, '+ New card'), self.card_form,
@@ -322,14 +367,19 @@ class FlashcardPage(ctk.CTkFrame):
         self.show_deck(self.deck_id)
 
     @safe
-    def deck_form(self, deck_id=None):
+    def deck_form(self, deck_id=None, *, topic=None):
         deck = self.app.store.deck(deck_id) if deck_id is not None else None
         if deck_id is not None and deck is None:
             raise ValueError("This deck no longer exists.")
         subjects = self.app.store.subjects()
         self.subject_ids = {f'Subject: {s["name"]}': s["id"] for s in subjects}
+        topic_choices = {"No topic": None}
+        if deck and deck["subject_id"] is not None:
+            topic_choices.update({f'Topic: {item["name"]}': item["id"]
+                                  for item in self.app.store.topics(deck["subject_id"])})
         self.editing_deck = deck_id
         self.editing_deck_snapshot = deck
+        self.form_topic = topic
         self.clear("deck_form")
         self.deck_refresh_pending = None
         self.app.label(self.body, tr(self.app, 'Edit deck') if deck else tr(self.app, 'New deck'), 22, bold=True).grid(row=0, column=0, sticky="w", pady=(0, 16))
@@ -340,10 +390,22 @@ class FlashcardPage(ctk.CTkFrame):
         self.subject_choice_id = next(iter(self.subject_ids.values()), None)
         self.subject_requires_choice = False
         self.subject = ctk.StringVar(value=next(iter(self.subject_ids), "Add a subject first"))
-        if not deck:
+        if topic is not None:
+            self.app.label(self.body, tr(self.app, 'Topic: {v0}', v0=topic["name"]), 13, "secondary").grid(
+                row=3, column=0, sticky="w", pady=(0, 14))
+        elif not deck:
             self.app.label(self.body, tr(self.app, 'Subject'), 13, "secondary").grid(row=3, column=0, sticky="w")
             self.subject_menu = ui_kit.option_menu(self.app, self.body, self.subject, list(self.subject_ids) or ["Add a subject first"], command=self.select_deck_subject, translate_values='named_choices')
             self.subject_menu.grid(row=4, column=0, sticky="ew", pady=(4, 14))
+        elif deck["subject_id"] is not None:
+            self.topic_choices = topic_choices
+            selected = next((label for label, tid in topic_choices.items() if tid == deck["topic_id"]), None)
+            # A topic can disappear between the two reads. Require a deliberate choice.
+            self.deck_topic = ctk.StringVar(value=selected or "Choose a topic")
+            self.app.label(self.body, tr(self.app, 'Topic (optional)'), 13, "secondary").grid(row=3, column=0, sticky="w")
+            self.deck_topic_menu = ui_kit.option_menu(
+                self.app, self.body, self.deck_topic, list(topic_choices), translate_values='named_choices')
+            self.deck_topic_menu.grid(row=4, column=0, sticky="ew", pady=(4, 14))
         self.app.label(self.body, tr(self.app, 'Description (optional, up to 1,000 characters)'), 13, "secondary").grid(row=5, column=0, sticky="w")
         self.description = ui_kit.textbox(self.app, self.body, 90)
         self.description.grid(row=6, column=0, sticky="ew", pady=(4, 14))
@@ -355,7 +417,12 @@ class FlashcardPage(ctk.CTkFrame):
         actions.grid(row=0, column=0, sticky="w")
         self.save_button = self.app.button(actions, tr(self.app, 'Save deck'), self.save_deck, primary=True, width=125)
         self.save_button.pack(side="left", padx=(0, 8))
-        cancel = self.show_decks if deck_id is None else lambda: self.show_deck(deck_id)
+        if topic is not None:
+            cancel = lambda: self.show_topic_decks(topic["subject_id"], topic["id"], from_cancel=True)
+        elif deck_id is None:
+            cancel = self.show_decks
+        else:
+            cancel = lambda: self.show_deck(deck_id)
         self.app.button(actions, tr(self.app, 'Cancel'), cancel, width=85).pack(side="left")
         self.deck_form_notice = self.app.label(footer, "", 13, wraplength=500)
         self.deck_form_notice.grid(row=1, column=0, sticky="ew", pady=(10, 0))
@@ -400,16 +467,28 @@ class FlashcardPage(ctk.CTkFrame):
             return
         values = (self.name_entry.get(), self.description.get("1.0", "end-1c"))
         if self.editing_deck is None:
-            self.refresh_deck_subjects()
-            self.editing_deck = self.app.store.create_deck(self.subject_choice_id, *values)
+            if self.form_topic is None:
+                self.refresh_deck_subjects()
+                self.editing_deck = self.app.store.create_deck(self.subject_choice_id, *values)
+            else:
+                self.editing_deck = self.app.store.create_deck(
+                    self.form_topic["subject_id"], *values, topic_id=self.form_topic["id"])
+        elif self.editing_deck_snapshot["subject_id"] is not None:
+            choice = self.deck_topic.get()
+            if choice not in self.topic_choices:
+                raise ValueError("Choose a topic belonging to this subject.")
+            self.app.store.update_deck(self.editing_deck, *values, expected_state=self.editing_deck_snapshot,
+                                       topic_id=self.topic_choices[choice])
         else:
             self.app.store.update_deck(self.editing_deck, *values, expected_state=self.editing_deck_snapshot)
         self.deck_refresh_pending = self.editing_deck
         self.save_button.configure(text=tr(self.app, 'Refresh deck'))
         self.name_entry.configure(state='disabled')
         self.description.configure(state='disabled')
-        if self.editing_deck_snapshot is None:
+        if self.editing_deck_snapshot is None and self.form_topic is None:
             self.subject_menu.configure(state='disabled')
+        elif self.editing_deck_snapshot is not None and self.editing_deck_snapshot["subject_id"] is not None:
+            self.deck_topic_menu.configure(state='disabled')
         self.status.configure(text=tr(self.app, 'Deck saved on this device.'))
         self.show_deck(self.editing_deck)
 
@@ -502,16 +581,25 @@ class FlashcardPage(ctk.CTkFrame):
             self.show_deck(self.deck_id)
 
     @safe
-    def start_review(self, deck_id):
-        deck = self.app.store.deck(deck_id)
-        if deck is None:
-            raise ValueError("This deck no longer exists.")
-        cards = self.app.store.due_flashcards(deck_id)
+    def start_review(self, deck_id, *, topic_scope=None):
+        if topic_scope is not None:
+            if not self.topic_deck_list_is_active(topic_scope):
+                return
+            deck, cards = self.app.store.topic_deck_cards(deck_id, topic_scope, due_only=True)
+        else:
+            deck = self.app.store.deck(deck_id)
+            if deck is None:
+                raise ValueError("This deck no longer exists.")
+            cards = self.app.store.due_flashcards(deck_id)
         self.deck_id = deck_id
         self.review_deck_name = deck["name"]
         self.queue = [card["id"] for card in cards]
         self.rated = {rating: 0 for rating in RATINGS}
         self.show_review()
+
+    def topic_deck_list_is_active(self, scope):
+        return (self.app.current_page == "Flashcards" and not self.app.data_restoring
+                and self.view == "topic_decks" and self.topic_deck_scope == scope)
 
     @safe
     def show_review(self):

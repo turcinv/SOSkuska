@@ -28,6 +28,30 @@ class FlashcardTests(unittest.TestCase):
         with patch("storage.utc_now", return_value=NOW):
             return self.store.create_flashcard(self.did, front, back)
 
+    def test_topic_decks_follow_saved_links_and_keep_cards_on_topic_delete(self):
+        topic = self.store.create_topic(self.sid, "Functions")
+        other_topic = self.store.create_topic(self.store.create_subject("Physics"), "Functions")
+        original = self.store.deck(self.did)
+        with self.assertRaises(ValueError):
+            self.store.update_deck(self.did, "Algebra", topic_id=other_topic)
+        with self.assertRaises(ValueError):
+            self.store.create_deck(self.sid, "Unrelated", topic_id=other_topic)
+        self.store.update_deck(self.did, "Algebra", topic_id=topic, expected_state=original)
+        with self.assertRaisesRegex(ValueError, "changed in another window"):
+            self.store.update_deck(self.did, "Algebra", topic_id=None, expected_state=original)
+        self.store.update_deck(self.did, "Renamed deck")
+        self.store.create_deck(self.sid, "Unlinked deck")
+        card = self.add_card()
+        self.store.update_topic(topic, "Renamed topic")
+        current_topic, decks = self.store.topic_decks(self.sid, topic)
+        self.assertEqual(current_topic["name"], "Renamed topic")
+        self.assertEqual([(deck["id"], deck["card_count"]) for deck in decks], [(self.did, 1)])
+        self.store.delete_topic(topic)
+        self.assertIsNone(self.store.deck(self.did)["topic_id"])
+        self.assertEqual(self.store.flashcard(card)["deck_id"], self.did)
+        with self.assertRaises(ValueError):
+            self.store.topic_decks(self.sid, topic)
+
     def test_empty_new_database_contains_no_flashcard_demo(self):
         other = Store(Path(self.temp.name) / "empty.sqlite3")
         try:

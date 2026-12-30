@@ -661,7 +661,15 @@ class Dashboard(ctk.CTk):
         notice.configure(text=tr(self, 'Card saved in “{v0}”.', v0=name))
         self.navigate('Flashcards', flashcard_location=(deck_id, card_id))
 
-    def navigate(self, name, *, flashcard_location=None):
+    def open_topic_flashcards(self, subject_id, topic_id):
+        if self.question_bank.importer.saving or self.flashcard_page.importer.saving:
+            raise ValueError('Wait for the CSV import to finish before navigating.')
+        if self.flashcard_page.has_unfinished_work():
+            raise ValueError('Finish your current work in Flashcards before opening decks from the Knowledge Map.')
+        snapshot = self.store.topic_decks(subject_id, topic_id)
+        self.navigate('Flashcards', flashcard_topic=snapshot)
+
+    def navigate(self, name, *, flashcard_location=None, flashcard_topic=None):
         if self.question_bank.importer.saving or self.flashcard_page.importer.saving:
             (self.flashcard_page.importer if self.flashcard_page.importer.saving else self.question_bank.importer).status.configure(text=tr(self, 'Wait for the CSV import to finish before navigating.'))
             return
@@ -723,11 +731,14 @@ class Dashboard(ctk.CTk):
         elif name == "Flashcards":
             self.content.grid_remove()
             self.subject_page.grid_remove()
-            if flashcard_location is None:
-                self.flashcard_page.load()
-            else:
+            if flashcard_topic is not None:
+                topic, decks = flashcard_topic
+                self.flashcard_page.render_decks(decks, topic=topic)
+            elif flashcard_location is not None:
                 deck_id, card_id = flashcard_location
                 self.flashcard_page.open_deck(deck_id, first_card_id=card_id)
+            else:
+                self.flashcard_page.load()
             self.flashcard_page.grid()
         elif name == "Practice Tests":
             self.content.grid_remove()

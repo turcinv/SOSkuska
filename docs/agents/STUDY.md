@@ -22,6 +22,7 @@ Open Questions from a subject card. Questions have four distinct answers, one co
 ## Flashcard safeguards
 
 - Schema 5 adds decks, flashcards and immutable review_events. Deck names are globally Unicode-normalized unique. Subject deletion keeps decks/cards, card/deck deletion keeps review snapshots; communicate this in confirmation text.
+- Schema 12 adds an optional deck topic. Validate the topic's subject under the write lock and in restored data. Deleting a topic clears the link and keeps decks/cards. The Knowledge Map resolves live topic IDs and reads the topic and matching decks together before navigation. Keep retained Flashcards work reachable when the shortcut is blocked.
 - Custom deterministic scheduling in repetition.py: Again 10m/reset, new Hard 1h, new Good 1d, new Easy 4d; mature Hard/Good/Easy multiply days by 1.2/2.5/3.5 and round up, capped365d. Do not label it SM-2/FSRS or claim measured mastery. Ratings are self-assessments.
 - Reveal before enabling rating. Compare card revision and due time under the write lock, commit schedule and review snapshot together. Advance UI only after commit. A stale callback cannot rate the next card or a hidden page. Failed writes keep revealed content/drafts for retry.
 - Editing resets due/interval but keeps historical reviews. Study at most100 due cards per batch; history shows20, older rows remain stored. UTC system-clock changes can affect due status.

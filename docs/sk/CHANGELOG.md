@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Prechod z témy na mape znalostí k priradeným balíčkom kartičiek a možnosť priradiť tému v úpravách balíčka.
+
 - Filtrovanie mapy znalostí na témy s nesprávnymi alebo nezodpovedanými otázkami.
 
 ## 0.36.0 — 2026-12-28

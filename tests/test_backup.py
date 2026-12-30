@@ -30,7 +30,7 @@ class BackupTests(unittest.TestCase):
         s.create_question(sid,'Question?',['A','B','C','D'],1,topic_id=tid,explanation='Because')
         s.set_task('focus',True);s.add_session(75,sid,'Математика — 数学')
         attempt=s.start_practice(sid,1);s.save_practice_answer(attempt,0,1);s.complete_practice(attempt)
-        deck=s.create_deck(sid,'Deck');card=s.create_flashcard(deck,'Front','Back');s.rate_flashcard(card,'Good',0)
+        deck=s.create_deck(sid,'Deck',topic_id=tid);card=s.create_flashcard(deck,'Front','Back');s.rate_flashcard(card,'Good',0)
         s.save_preferences(dict(DEFAULTS,focus_minutes=25,answer_language='Russian',mochi_animations=0),expected_revision=0)
         return sid
 
@@ -51,6 +51,7 @@ class BackupTests(unittest.TestCase):
         try:
             self.assertEqual(reopened.preferences()['focus_minutes'],25)
             self.assertEqual(reopened.preferences()['mochi_animations'],0)
+            self.assertEqual(reopened.decks()[0]['topic_id'], reopened.topics(reopened.subjects()[0]['id'])[0]['id'])
             self.assertEqual(len(reopened.practice_history()),1)
             self.assertEqual(reopened.statistics()['period'],'Last 7 days')
         finally:reopened.close()
@@ -60,6 +61,7 @@ class BackupTests(unittest.TestCase):
         create_backup(self.active, self.copy)
         with closing(sqlite3.connect(self.copy)) as db, db:
             db.execute("ALTER TABLE preferences DROP COLUMN mochi_animations")
+            db.execute("ALTER TABLE decks DROP COLUMN topic_id")
             db.execute("PRAGMA user_version=10")
         original = self.copy.read_bytes()
         with closing(PreparedBackup(self.copy, self.active)) as prepared:
@@ -71,6 +73,33 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(restored.preferences()['focus_minutes'], 25)
             self.assertEqual(restored.preferences()['revision'], 1)
             self.assertEqual(len(restored.practice_history()), 1)
+
+    def test_schema_11_backup_preserves_cards_and_animation_preference(self):
+        self.populate()
+        create_backup(self.active, self.copy)
+        with closing(sqlite3.connect(self.copy)) as db, db:
+            db.execute("ALTER TABLE decks DROP COLUMN topic_id")
+            db.execute("PRAGMA user_version=11")
+        original = self.copy.read_bytes()
+        with closing(PreparedBackup(self.copy, self.active)) as prepared:
+            self.store.close()
+            restore_backup(self.active, prepared)
+        self.assertEqual(self.copy.read_bytes(), original)
+        with closing(Store(self.active)) as restored:
+            deck, = restored.decks()
+            self.assertIsNone(deck["topic_id"])
+            self.assertEqual(deck["card_count"], 1)
+            self.assertEqual(restored.preferences()["mochi_animations"], 0)
+
+    def test_cross_subject_deck_topic_is_rejected(self):
+        self.populate()
+        deck, = self.store.decks()
+        wrong_topic = self.store.create_topic(self.store.create_subject('Other'), 'Topic')
+        create_backup(self.active, self.copy)
+        with closing(sqlite3.connect(self.copy)) as db, db:
+            db.execute("UPDATE decks SET topic_id=? WHERE id=?", (wrong_topic, deck["id"]))
+        with self.assertRaisesRegex(ValueError, 'topic belonging'):
+            PreparedBackup(self.copy, self.active)
 
     def test_snapshot_is_independent_and_does_not_include_uncommitted_writes(self):
         self.store.create_subject('Committed')

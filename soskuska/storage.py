@@ -18,7 +18,8 @@ from preferences import DEFAULTS, preference_fields
 from database_lock import DatabaseLease
 from csv_import import ImportValidationError, validate_rows, signature
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
+_UNCHANGED_TOPIC = object()
 
 
 def _fingerprint(rows):
@@ -269,6 +270,8 @@ class Store(FocusStoreMixin):
             if version < 11:
                 self.db.execute("""ALTER TABLE preferences ADD COLUMN mochi_animations INTEGER NOT NULL
                     DEFAULT 1 CHECK(mochi_animations IN (0,1))""")
+            if version < 12:
+                self.db.execute("ALTER TABLE decks ADD COLUMN topic_id INTEGER REFERENCES topics(id) ON DELETE SET NULL")
             self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def tutor_conversations(self, offset=0):
@@ -811,47 +814,82 @@ class Store(FocusStoreMixin):
             self.db.execute("DELETE FROM practice_attempts WHERE id=?", (attempt_id,))
         return True
 
-    def decks(self):
-        return [dict(row) for row in self.db.execute("""SELECT d.*,s.name AS current_subject_name,
+    def decks(self, *, topic_id=None):
+        condition = "" if topic_id is None else "WHERE d.topic_id=?"
+        params = (utc_key(utc_now().isoformat()),)
+        if topic_id is not None:
+            params += (topic_id,)
+        return [dict(row) for row in self.db.execute(f"""SELECT d.*,s.name AS current_subject_name,
             (SELECT COUNT(*) FROM flashcards WHERE deck_id=d.id) AS card_count,
             (SELECT COUNT(*) FROM flashcards WHERE deck_id=d.id AND study_utc_key(due_at)<=?) AS due_count
-            FROM decks d LEFT JOIN subjects s ON s.id=d.subject_id ORDER BY d.name_key,d.id""", (utc_key(utc_now().isoformat()),))]
+            FROM decks d LEFT JOIN subjects s ON s.id=d.subject_id
+            {condition} ORDER BY d.name_key,d.id""", params)]
+
+    def topic_decks(self, subject_id, topic_id):
+        with self.db:
+            self.db.execute("BEGIN")
+            topic = self.topic(topic_id)
+            if topic is None or topic["subject_id"] != subject_id:
+                raise ValueError("This topic no longer exists in this subject.")
+            return topic, self.decks(topic_id=topic_id)
+
+    def topic_deck_cards(self, deck_id, scope, *, due_only=False):
+        """Check the selected link and read its cards in the same snapshot."""
+        with self.db:
+            self.db.execute("BEGIN")
+            deck = self.deck(deck_id)
+            if deck is None or (deck["subject_id"], deck["topic_id"]) != scope:
+                raise ValueError("This deck is no longer linked to the selected topic. Refresh the list.")
+            cards = self.due_flashcards(deck_id) if due_only else self.flashcards(deck_id)
+            return deck, cards
 
     def deck(self, deck_id):
         # Same uncapped totals as decks(), so every screen shows one count.
-        row = self.db.execute("""SELECT d.*,s.name AS current_subject_name,
+        row = self.db.execute("""SELECT d.*,s.name AS current_subject_name,t.name AS topic_name,
             (SELECT COUNT(*) FROM flashcards WHERE deck_id=d.id) AS card_count,
             (SELECT COUNT(*) FROM flashcards WHERE deck_id=d.id AND study_utc_key(due_at)<=?) AS due_count
-            FROM decks d LEFT JOIN subjects s ON s.id=d.subject_id WHERE d.id=?""",
+            FROM decks d LEFT JOIN subjects s ON s.id=d.subject_id
+            LEFT JOIN topics t ON t.id=d.topic_id WHERE d.id=?""",
             (utc_key(utc_now().isoformat()), deck_id)).fetchone()
         return dict(row) if row else None
 
-    def create_deck(self, subject_id, name, description=""):
+    def create_deck(self, subject_id, name, description="", *, topic_id=None):
         name, key, description = deck_fields(name, description)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             subject = self.subject(subject_id)
             if subject is None:
                 raise ValueError("Choose an existing subject.")
+            if topic_id is not None:
+                self._validate_question_topic(subject_id, topic_id)
             try:
-                cursor = self.db.execute("INSERT INTO decks(subject_id,subject_name,name,name_key,description) VALUES (?,?,?,?,?)",
-                                         (subject_id, subject["name"], name, key, description))
+                cursor = self.db.execute(
+                    "INSERT INTO decks(subject_id,subject_name,name,name_key,description,topic_id) VALUES (?,?,?,?,?,?)",
+                    (subject_id, subject["name"], name, key, description, topic_id))
             except sqlite3.IntegrityError:
                 raise ValueError("A deck with this name already exists.") from None
         return cursor.lastrowid
 
-    def update_deck(self, deck_id, name, description="", *, expected_state=None):
+    def update_deck(self, deck_id, name, description="", *, expected_state=None, topic_id=_UNCHANGED_TOPIC):
         name, key, description = deck_fields(name, description)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             current = self.deck(deck_id)
             if current is None:
                 raise ValueError("This deck no longer exists.")
-            if expected_state is not None and any(current[key] != expected_state[key]
-                    for key in ("id", "name", "description")):
+            compared_fields = ("id", "name", "description")
+            if topic_id is not _UNCHANGED_TOPIC:
+                compared_fields += ("subject_id", "topic_id")
+            if expected_state is not None and any(current[field] != expected_state[field]
+                    for field in compared_fields):
                 raise ValueError("This deck changed in another window. Your draft is kept; copy your changes, then reopen Edit deck to reload.")
+            if topic_id is _UNCHANGED_TOPIC:
+                topic_id = current["topic_id"]
+            elif topic_id is not None:
+                self._validate_question_topic(current["subject_id"], topic_id)
             try:
-                cursor = self.db.execute("UPDATE decks SET name=?,name_key=?,description=? WHERE id=?", (name, key, description, deck_id))
+                cursor = self.db.execute("UPDATE decks SET name=?,name_key=?,description=?,topic_id=? WHERE id=?",
+                                         (name, key, description, topic_id, deck_id))
             except sqlite3.IntegrityError:
                 raise ValueError("A deck with this name already exists.") from None
             if cursor.rowcount == 0:
