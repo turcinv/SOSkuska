@@ -53,12 +53,15 @@ REFRESH_RETRY_NOTICE = "Could not refresh the Dashboard. Retrying automatically.
 
 NAV = [("Dashboard", "▦"), ("My Subjects", "▤"), ("Flashcards", "▱"),
        ("Practice Tests", "☑"), ("AI Tutor", "◇"), ("Statistics", "▥")]
+TAB_HIGHLIGHT = (C['primary_hover'], C['primary'], C['nav_selected'])
+TAB_HIGHLIGHT_STEP_MS = 48
 
 
 class Dashboard(ctk.CTk):
     def __init__(self, database=None):
         ctk.set_appearance_mode("Dark")  # Disable implicit OS polling before constructing Tk.
         super().__init__()
+        self.sidebar_transition_job = None
         # Before any worker thread exists: Tk objects are finalized only on this thread.
         main_thread_gc.install(self)
         self._gc_installed = True
@@ -97,6 +100,7 @@ class Dashboard(ctk.CTk):
         self.notice_job = None
         self.focus_reveal_job = None
         self.focus_room = None  # The quiet view is built only when requested.
+        self.sidebar_selection = "Dashboard"
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(1, weight=1)
         self.build_sidebar()
@@ -199,7 +203,8 @@ class Dashboard(ctk.CTk):
         for index,(name,_) in enumerate(NAV):
             button=ctk.CTkButton(nav,text=tr(self,name),image=self.nav_icons[name,index==0],compound='left',
                 anchor='w',height=44,corner_radius=14,font=self.font(13,index==0),border_width=0,
-                fg_color=C['nav_selected'] if index==0 else 'transparent',hover_color=C['nav_hover'],
+                fg_color=C['nav_selected'] if index==0 else 'transparent',
+                hover_color=C['nav_selected'] if index==0 else C['nav_hover'],
                 text_color=C['nav_accent'] if index==0 else C['nav_secondary'],command=lambda name=name:self.navigate(name))
             button.pack(fill='x',pady=4)
             self.nav_buttons.append(button)
@@ -614,12 +619,42 @@ class Dashboard(ctk.CTk):
     def sidebar_items(self):
         return zip([*self.nav_buttons,self.settings_btn,self.help_btn],[*NAV,('Settings',''),('Help','')])
 
-    def update_sidebar_selection(self,name):
-        for button,(item,_) in self.sidebar_items():
-            active=item==name
-            button.configure(fg_color=C['nav_selected'] if active else 'transparent',
-                text_color=C['nav_accent'] if active else C['nav_secondary'],
-                image=self.nav_icons[item,active],font=self.font(13,active))
+    def update_sidebar_selection(self, name):
+        previous = self.sidebar_selection
+        if name == previous:
+            return
+        self.cancel_sidebar_transition()
+        self.sidebar_selection = name
+        for button, (item, _) in self.sidebar_items():
+            if item == previous:
+                button.configure(fg_color='transparent', hover_color=C['nav_hover'],
+                                 text_color=C['nav_secondary'], image=self.nav_icons[item, False],
+                                 font=self.font(13))
+            elif item == name:
+                color = TAB_HIGHLIGHT[0]
+                button.configure(text_color=C['nav_accent'], image=self.nav_icons[item, True],
+                                 font=self.font(13, True), fg_color=color, hover_color=color)
+                self.sidebar_transition_job = self.after_idle(self.start_sidebar_highlight, button)
+
+    def start_sidebar_highlight(self, button):
+        # Give the first tint a chance to paint after the destination has loaded.
+        self.sidebar_transition_job = self.after(
+            TAB_HIGHLIGHT_STEP_MS, self.paint_sidebar_highlight, button, time.monotonic())
+
+    def paint_sidebar_highlight(self, button, started):
+        # Tint the selected pill only. The page and controls are already usable.
+        elapsed_ms = (time.monotonic() - started) * 1000
+        frame = min(int(elapsed_ms / TAB_HIGHLIGHT_STEP_MS), len(TAB_HIGHLIGHT) - 1)
+        color = TAB_HIGHLIGHT[frame]
+        button.configure(fg_color=color, hover_color=color)
+        self.sidebar_transition_job = None
+        if frame + 1 < len(TAB_HIGHLIGHT):
+            self.sidebar_transition_job = self.after(TAB_HIGHLIGHT_STEP_MS, self.paint_sidebar_highlight, button, started)
+
+    def cancel_sidebar_transition(self):
+        if self.sidebar_transition_job is not None:
+            self.after_cancel(self.sidebar_transition_job)
+            self.sidebar_transition_job = None
 
     def fit_sidebar_decor(self):
         """Grid the tail/paw art only if the weighted spacer row has room for all of it."""
@@ -696,41 +731,33 @@ class Dashboard(ctk.CTk):
         self.current_page = name
         # Before any fallible page read, so a failed refresh never leaves the old page selected.
         self.update_sidebar_selection(name)
-        self.question_bank.grid_remove()
-        self.practice_page.grid_remove()
-        self.flashcard_page.grid_remove()
-        self.statistics_page.grid_remove()
-        self.tutor_page.grid_remove()
-        self.settings_page.grid_remove()
-        if self.help_page is not None:
-            self.help_page.grid_remove()
+        # Keep the widget tree and switch views in the same Tk callback, before loading.
+        # Selecting a tab again can refresh its data without unmapping its editors.
+        views = {
+            "Dashboard": self.focus_room if self.focus_room_visible() else self.content,
+            "My Subjects": self.subject_page,
+            "Practice Tests": self.practice_page,
+            "Flashcards": self.flashcard_page,
+            "Statistics": self.statistics_page,
+            "AI Tutor": self.tutor_page,
+            "Settings": self.settings_page,
+        }
         if name == "Help":
-            self.content.grid_remove()
-            self.subject_page.grid_remove()
             if self.help_page is None:
                 self.help_page = HelpPage(self.scroll, self)
                 self.help_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
-            self.help_page.grid()
+            self.show_page_view(self.help_page)
             # Help opens on the topic of the page it was opened from.
             self.help_page.open(previous, closed)
-        elif name == "Settings":
-            self.content.grid_remove()
-            self.subject_page.grid_remove()
+        else:
+            self.show_page_view(views[name])
+        if name == "Settings":
             self.settings_page.load()
-            self.settings_page.grid()
         elif name == "AI Tutor":
-            self.content.grid_remove()
-            self.subject_page.grid_remove()
             self.tutor_page.load()
-            self.tutor_page.grid()
         elif name == "Statistics":
-            self.content.grid_remove()
-            self.subject_page.grid_remove()
             self.statistics_page.load()
-            self.statistics_page.grid()
         elif name == "Flashcards":
-            self.content.grid_remove()
-            self.subject_page.grid_remove()
             if flashcard_topic is not None:
                 topic, decks = flashcard_topic
                 self.flashcard_page.render_decks(decks, topic=topic)
@@ -739,22 +766,24 @@ class Dashboard(ctk.CTk):
                 self.flashcard_page.open_deck(deck_id, first_card_id=card_id)
             else:
                 self.flashcard_page.load()
-            self.flashcard_page.grid()
         elif name == "Practice Tests":
-            self.content.grid_remove()
-            self.subject_page.grid_remove()
             self.practice_page.load()
-            self.practice_page.grid()
         elif name == "My Subjects":
-            self.content.grid_remove()
-            self.subject_page.grid()
             self.subject_page.render()
-        else:
-            self.subject_page.grid_remove()
-            if not self.focus_room_visible():
-                self.content.grid()
+        elif name == "Dashboard":
             self.refresh_data()
-        self.scroll._parent_canvas.yview_moveto(0)
+        self.scroll.scroll_to_top()
+
+    def show_page_view(self, view):
+        """Switch persistent views. Leave the already visible view mapped."""
+        pages = (self.content, self.subject_page, self.question_bank, self.practice_page,
+                 self.flashcard_page, self.statistics_page, self.tutor_page, self.settings_page,
+                 self.help_page, self.focus_room)
+        for page in pages:
+            if page is not None and page is not view and page.winfo_manager():
+                page.grid_remove()
+        if not view.winfo_manager():
+            view.grid()
 
     def open_question_bank(self, subject_id, *, topic="all"):
         if self.question_bank.importer.saving or self.flashcard_page.importer.saving:
@@ -792,19 +821,10 @@ class Dashboard(ctk.CTk):
         self.subject_page.cancel_delete()
         if self.focus_room_visible():
             self.focus_room.hide()
-        self.content.grid_remove()
-        self.subject_page.grid_remove()
-        self.practice_page.grid_remove()
-        self.flashcard_page.grid_remove()
-        self.statistics_page.grid_remove()
-        self.tutor_page.grid_remove()
-        self.settings_page.grid_remove()
-        if self.help_page is not None:
-            self.help_page.grid_remove()
-        self.question_bank.grid()
+        self.show_page_view(self.question_bank)
         self.current_page = "Question Bank"
         self.update_sidebar_selection("My Subjects")
-        self.scroll._parent_canvas.yview_moveto(0)
+        self.scroll.scroll_to_top()
 
     def show_notice(self, text):
         self.notice.configure(text=tr(self,text), text_color=C["hover"])
@@ -1317,6 +1337,7 @@ class Dashboard(ctk.CTk):
 
     def destroy(self):
         try:
+            self.cancel_sidebar_transition()
             super().destroy()
         finally:
             if getattr(self, '_gc_installed', False):

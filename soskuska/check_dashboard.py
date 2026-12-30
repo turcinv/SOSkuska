@@ -57,12 +57,40 @@ def check_initial():
     assert_inside(app.subject_picker, app.study_panel)
     assert app.metrics.winfo_rooty() < app.study_panel.winfo_rooty() < app.search.winfo_rooty()
     assert int(app.rail.grid_info()['column']) == 1
-    app.navigate('Settings')
-    assert app.settings_btn.cget('fg_color') == C['nav_selected']
+    def load_settings():
+        # A slow load must not use up the highlight before Tk can paint it.
+        assert app.settings_btn.cget('fg_color') == C['primary_hover']
+        assert app.tk.call('after', 'info', app.sidebar_transition_job)[1] == 'idle'
+        load()
+
+    load = app.settings_page.load
+    with patch.object(app.settings_page, 'load', side_effect=load_settings):
+        app.navigate('Settings')
+    app.update_idletasks()
+    first_transition = app.sidebar_transition_job
+    assert first_transition is not None and app.settings_page.winfo_ismapped()
+    assert not app.content.winfo_ismapped()
+    with patch.object(app.settings_page, 'grid_remove', wraps=app.settings_page.grid_remove) as unmap:
+        app.navigate('Settings')
+        unmap.assert_not_called()
+    assert app.sidebar_transition_job == first_transition
+    assert app.settings_page.winfo_ismapped()
+    assert app.settings_btn.cget('fg_color') == C['primary_hover']
     app.toggle_sidebar(); app.toggle_sidebar()
-    assert app.settings_btn.cget('fg_color') == C['nav_selected']
+    assert app.settings_btn.cget('text_color') == C['nav_accent']
+    app.navigate('Statistics')
     app.navigate('Dashboard')
-    assert app.settings_btn.cget('fg_color') != C['nav_selected']
+    assert app.settings_btn.cget('fg_color') == 'transparent'
+    assert app.nav_buttons[-1].cget('fg_color') == 'transparent'
+    assert app.nav_buttons[0].cget('fg_color') == C['primary_hover']
+    next_step(check_nav_settled, delay=250)
+
+
+def check_nav_settled():
+    assert app.sidebar_transition_job is None
+    assert app.nav_buttons[0].cget('fg_color') == app.nav_buttons[0].cget('hover_color') == C['nav_selected']
+    assert all(button.cget('fg_color') == 'transparent' for button in app.nav_buttons[1:])
+    assert app.content.winfo_ismapped() and not app.statistics_page.winfo_ismapped()
     app.start_button.invoke()
     next_step(check_form)
 

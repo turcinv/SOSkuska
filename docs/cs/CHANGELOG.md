@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Při přepnutí stránky se vybraná karta v postranním panelu krátce zvýrazní levandulovou barvou. Opětovný výběr karty nepřeruší zobrazení stránky.
+
 - Statistiky usnadňují porovnání času soustředění a umožňují zobrazit aktivitu za vybraný den.
 
 - Výběr studijního předmětu v AI studovně umožňuje odpovídat s využitím jeho uložených materiálů.
