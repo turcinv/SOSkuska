@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import customtkinter as ctk
 from app import Dashboard
+from check_flashcards import wait_for_flip
 from storage import Store
 from preferences import DEFAULTS
 from theme import COLORS as C
@@ -178,7 +179,9 @@ def flashcard_layout(app, scale):
             assert button.winfo_rooty()>=canvas.winfo_rooty()
             assert button.winfo_rooty()+button.winfo_height()<=canvas.winfo_rooty()+canvas.winfo_height()
     footer_bounds([page.reveal_button])
-    page.reveal_button.invoke();app.update_idletasks()
+    page.reveal_button.invoke()
+    wait_for_flip(page)
+    app.update_idletasks()
     assert page.revealed and page.answer.cget('text')==back
     assert page.answer_panel.winfo_ismapped() and not page.reveal_button.winfo_ismapped()
     assert page.answer.cget('justify')=='left'
@@ -195,7 +198,9 @@ def flashcard_layout(app, scale):
     assert len(app.store.flashcard_history())==before
     app.navigate('Flashcards');app.update_idletasks()
     assert not page.revealed and page.answer_panel.winfo_manager()==''
-    page.reveal_button.invoke();app.update_idletasks()
+    page.reveal_button.invoke()
+    wait_for_flip(page)
+    app.update_idletasks()
     stale=dict(page.current_card)
     # The rating commits even if loading the next card fails; only Refresh may retry the read.
     read_card = app.store.flashcard
@@ -213,7 +218,9 @@ def flashcard_layout(app, scale):
     page.rate('Good',stale['id'],stale['revision'])
     assert len(app.store.flashcard_history())==before+1
     page.show_review();assert not page.review_refresh_pending and not page.revealed
-    page.reveal_button.invoke();page.rating_buttons['Good'].invoke()
+    page.reveal_button.invoke()
+    wait_for_flip(page)
+    page.rating_buttons['Good'].invoke()
     assert page.current_card is None
     page.show_deck(did);assert page.study_button.cget('state')=='disabled'
     page.show_history();app.update_idletasks()
@@ -285,6 +292,7 @@ def check(path,language,reopen=False,scale=1.0):
                     assert button.winfo_rootx()+button.winfo_width()<=app.winfo_rootx()+app.winfo_width()
                 app.navigate('Flashcards');cards=app.flashcard_page;cards.open_deck(deck);cards.start_review(deck)
                 assert cards.current_card['front']=='Cancel';cards.reveal()
+                wait_for_flip(cards)
                 assert cards.answer.cget('text')=='Settings'
                 assert tr('Again') in cards.rating_buttons['Again'].cget('text')
                 app.navigate('Statistics');app.statistics_page.period_picker.selected(tr('Last 30 days'))

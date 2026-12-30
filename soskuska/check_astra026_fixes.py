@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 import customtkinter as ctk
 from app import Dashboard
+from check_flashcards import wait_for_flip
 from storage import Store
 from localization import tr
 
@@ -98,6 +99,7 @@ def run(path, language, scale):
             f.start_review(deck)
             assert f.current_card['id'] == card
             f.reveal()
+            wait_for_flip(f)
             f.rating_buttons['Good'].invoke()
         assert app.store.flashcard(card)['review_count'] == 1
         # Extremely early accepted timestamps must remain renderable as well as queryable.
