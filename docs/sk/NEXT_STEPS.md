@@ -13,13 +13,13 @@ Cieľom je offline aplikácia na prípravu na skúšky s jednotným levanduľov�
 | AI študovňa | Levanduľové rozhranie, stavy odpovede Mochi, formátované správy, rýchle akcie a výber predmetu. | Zbaliteľné nastavenia pripojenia, samostatná akcia na rozbor chýb čitateľnejšie formátovanie kódu a animácia pri písaní odpovede. |
 | Ústna skúška | Otázky z predmetu, odpovede vlastnými slovami, rozbor, priebeh a upraviteľný návrh kartičky. | Vyskúšať celý postup s lokálnym modelom na počítači na prezentáciu. |
 | Kartička z odpovede AI | Skopírovať otázku a odpoveď do upraviteľného návrhu, vybrať balíček a uložiť kartičku lokálne. | Nechať AI z konverzácie navrhnúť konkrétnu otázku s odpoveďou, zvážiť filter balíčkov podľa predmetu a overiť formuláciu s ďalším lokálnym modelom. |
-| Mapa znalostí | Prepojené uzly predmetov a tém, farebne odlíšené výsledky precvičovania, vyhľadávanie, filter chýb a odkazy na otázky, výsledky, precvičovanie a kartičky. | Doladiť prechody na mape a sprehľadniť stav tém. |
+| Mapa znalostí | Prepojené uzly predmetov a tém, výsledky precvičovania odlíšené farbou a značkou, počty tém pri predmetoch, vyhľadávanie, filter chýb a odkazy na otázky, výsledky, precvičovanie a kartičky. | Zatiaľ žiadne. |
 | Mochi | Čakanie, písanie a dokončenie v študovni, sústredenie a prestávka v miestnosti a možnosť vypnúť animácie v miestnosti na sústredenie. | Pridať krátku reakciu po teste a povzbudenie podľa situácie. |
 | Miestnosť na sústredenie | Samostatný časovač, ukazovateľ priebehu, oslava po uložení relácie a automatická prestávka. | Vyskúšať celý cyklus a zvážiť možnosť spustiť po prestávke ďalšiu reláciu. |
 | Vizuálne úpravy | Mačacie logo, svetlý a tmavý motív, interaktívny denný graf sústredenia, zvýraznenie kariet v bočnom paneli a zvýraznenie odhalenej odpovede na kartičke. | Doladiť prehľad pokroku podľa predmetu, ilustrácie prázdnych stavov, odozvu tlačidiel a jednotný vzhľad. |
 | Prepojenie AI | Kontext vybraného predmetu, vysvetlenia z výsledkov testu, kartičky z chatu a poznámky z textovej vrstvy PDF na tvorbu návrhov. | Pridať odporúčanie slabej témy a overiť možnosti lepšej prípravy poznámok z PDF. |
 
-Odporúčané poradie ďalších úprav: najprv prechody na Mape znalostí, potom zvyšné vizuálne detaily. Pri ukážke vyberte predmet, spustite ústnu skúšku, odpovedzte na otázku, prejdite rozbor a uložte a otvorte výslednú kartičku. Tento postup si nacvičte pred prípadnými ďalšími úpravami.
+Odporúčané poradie ďalších úprav: prehľad pokroku podľa predmetu, ilustrácie prázdnych stavov, odozva tlačidiel a nakoniec jednotný vzhľad. Pri ukážke vyberte predmet, spustite ústnu skúšku, odpovedzte na otázku, prejdite rozbor a uložte a otvorte výslednú kartičku. Tento postup si nacvičte pred prípadnými ďalšími úpravami.
 
 ## Od 26. novembra 2026
 

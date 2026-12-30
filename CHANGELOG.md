@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- The Knowledge Map marks each topic as all correct or with mistakes, counts both for every subject and fits more topics on the screen. Opening a topic keeps it in place and briefly outlines its results.
+
 - Revealing a flashcard answer briefly outlines it in lavender. The answer and rating buttons are ready immediately.
 
 - Give sidebar tabs a brief lavender highlight as pages switch. Reselecting a tab keeps its view mounted.

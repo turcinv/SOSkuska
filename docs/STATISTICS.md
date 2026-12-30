@@ -24,7 +24,7 @@ Reports include history beyond Flashcards’ 20-row review-history display limit
 
 Choose **Practise this topic** on the knowledge map to open test setup for that subject and topic. The shortcut is available when the question bank contains a matching topic with questions. The map keeps names from completed tests, so a renamed topic may need another completed test to appear under its current name.
 
-The Knowledge Map groups topics into connected branches by subject. Select a subject to collapse or expand its branch. Each topic node shows its percentage of correct answers in the selected period. Select it to see the counts and available practice or review shortcuts.
+The Knowledge Map groups topics into connected branches by subject. Select a subject to collapse or expand its branch. Each topic node shows its percentage of correct answers in the selected period. The mark **✓** means every question was correct and **!** means some were wrong or unanswered. A subject counts its topics with each mark, including topics on other pages or hidden by the mistakes filter. Select a topic to see the counts and available practice or review shortcuts.
 
 Use **Search map topics** to find a topic or subject across all pages of the selected period. Choose a result to open its branch and jump to the topic. Use the Up and Down arrow keys to highlight a result, then press Enter to open it.
 

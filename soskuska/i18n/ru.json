@@ -16,6 +16,7 @@
   "Topic (optional)": "Тема (необязательно)",
   "Choose a topic": "Выберите тему",
   "Choose a SOSkúška backup with schema 10, 11 or 12.": "Выберите резервную копию SOSkúška со схемой 10, 11 или 12.",
+  "✓ all questions correct · ! wrong or unanswered questions. Each subject counts its topics with either mark.": "✓ все ответы верны · ! есть ошибки или вопросы без ответа. У предмета указано число тем с каждой отметкой.",
   "Only topics with mistakes": "Только темы с ошибками",
   "No topics with mistakes in this period.": "За этот период тем с ошибками нет.",
   "No matching topics with mistakes.": "Поиск не нашёл тем с ошибками.",

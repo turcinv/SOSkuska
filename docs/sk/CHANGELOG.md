@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Mapa znalostí pri každej téme značkou ukazuje, či je všetko správne, alebo obsahuje chyby. Pri predmetoch počíta oboje a na obrazovku sa zmestí viac tém. Otvorená téma zostane na mieste a jej výsledky sa krátko orámujú.
+
 - Odhalená odpoveď na kartičke sa krátko orámuje levanduľovou farbou. Odpoveď aj tlačidlá hodnotenia sú k dispozícii ihneď.
 
 - Pri prepnutí stránky sa vybraná karta v bočnom paneli krátko zvýrazní levanduľovou farbou. Opätovný výber karty nepreruší zobrazenie stránky.

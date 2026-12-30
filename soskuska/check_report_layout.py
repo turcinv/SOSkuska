@@ -5,6 +5,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import tkinter
 import traceback
 from datetime import date, timedelta
 from pathlib import Path
@@ -131,6 +132,9 @@ def report_layout(app,scale):
         assert graph.selection == key
         details = graph.detail
         actions = [item for item in details.winfo_children() if isinstance(item, ctk.CTkButton)]
+        # A long name wraps; its lines share the left edge with the status mark.
+        assert '\n' in node.cget('text') and [str(child.cget('justify')) for child in node.winfo_children()
+                                              if isinstance(child, tkinter.Label)] == ['left']
         assert len(actions) == 4 and '99' in node.cget('text') and '100%' not in node.cget('text')
         for size in ('1440x900', '1024x700'):
             app.geometry(size)
@@ -146,6 +150,21 @@ def report_layout(app,scale):
             ctk.set_widget_scaling(scale)
         branch.subject.invoke()
         assert node.winfo_manager()
+
+        names = [name, 'Электроэнцефалография' * 3, *(f'Topic {index}' for index in range(3, 13))]
+        graph.update_report([dict(result, topic_name=topic_name) for topic_name in names])
+        nodes = [graph.nodes[(*key[:2], topic_name)][2] for topic_name in names]
+        # A name without spaces must not push the status mark onto a line of its own.
+        assert len(nodes[1].cget('text').split('\n')[0]) > 5, nodes[1].cget('text')
+        # Closing the first topic's card must not move the third topic, at any scale.
+        nodes[0].invoke()
+        app.scroll.scroll_to_widget(nodes[2])
+        app.update_idletasks()
+        before = nodes[2].winfo_rooty()
+        assert graph.detail.winfo_rooty() < before
+        nodes[2].invoke()
+        app.update_idletasks()
+        assert abs(nodes[2].winfo_rooty() - before) <= 2, (nodes[2].winfo_rooty(), before)
 
 
 def check(path, language, scale):

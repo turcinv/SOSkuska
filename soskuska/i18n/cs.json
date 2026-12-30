@@ -16,6 +16,7 @@
   "Topic (optional)": "Téma (volitelné)",
   "Choose a topic": "Vyberte téma",
   "Choose a SOSkúška backup with schema 10, 11 or 12.": "Vyberte zálohu SOSkúška se schématem 10, 11 nebo 12.",
+  "✓ all questions correct · ! wrong or unanswered questions. Each subject counts its topics with either mark.": "✓ všechny otázky správně · ! chybné nebo nezodpovězené otázky. U předmětu je počet témat s každou značkou.",
   "Only topics with mistakes": "Pouze témata s chybami",
   "No topics with mistakes in this period.": "V tomto období nejsou žádná témata s chybami.",
   "No matching topics with mistakes.": "Hledání nenašlo žádná témata s chybami.",

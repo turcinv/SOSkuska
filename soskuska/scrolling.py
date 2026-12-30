@@ -69,6 +69,22 @@ class DashboardScrollFrame(ctk.CTkScrollableFrame):
         if top<viewport_top or bottom>viewport_top+self._parent_canvas.winfo_height():
             self.scroll_to_widget(widget)
 
+    def keep_in_place(self, widget, top, detail):
+        """After a layout change, return `widget` to the screen position `top`.
+
+        Move it only as far as needed to show `detail`, which opened below it.
+        """
+        self.update_idletasks()
+        canvas = self._parent_canvas
+        region = canvas.bbox('all')
+        if not region or region[3] <= region[1]:
+            return
+        first, gap = canvas.winfo_rooty(), 12
+        needed = detail.winfo_rooty() + detail.winfo_height() - widget.winfo_rooty()
+        top = max(first + gap, min(top, first + canvas.winfo_height() - needed - gap))
+        offset = canvas.canvasy(widget.winfo_rooty() - top) - region[1]
+        canvas.yview_moveto(max(0, offset) / (region[3] - region[1]))
+
     def _owns_event(self, widget):
         while widget is not None:
             if widget in (self._parent_canvas, self._scrollbar):
