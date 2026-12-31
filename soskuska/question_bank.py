@@ -9,6 +9,7 @@ from content import DIFFICULTIES
 from csv_import_panel import CsvImportPanel
 from ai_generation_panel import NoteGenerationPanel
 from panel_layout import wrap_labels
+from empty_states import EmptyState
 import ui_kit
 
 
@@ -457,11 +458,9 @@ class QuestionBankPage(ctk.CTkFrame):
         self.next_page.configure(state='normal' if self.question_page+1<pages else 'disabled')
         if not visible:
             message = "No matching questions. Try different filters." if questions else "No questions yet. Add your first multiple-choice question."
-            empty=self.app.frame(self.cards,card=True)
+            empty = EmptyState(self.app, self.cards, message,
+                               scene="questions" if not questions and self.subject_id is not None else None)
             empty.grid(row=0,column=0,sticky="ew")
-            empty.grid_columnconfigure(0,weight=1)
-            self.app.label(empty,tr(self.app,message),14,"secondary").grid(row=0,column=0,sticky="ew",padx=18,pady=20)
-            wrap_labels(empty, self.app)
             return
         for row, question in enumerate(visible[self.question_page*50:(self.question_page+1)*50]):
             card = self.app.frame(self.cards, card=True)

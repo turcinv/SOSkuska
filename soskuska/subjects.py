@@ -3,6 +3,7 @@ from localization import tr
 import sqlite3
 from text_search import matches
 import ui_kit
+from empty_states import EmptyState
 from panel_layout import wrap_labels
 
 import customtkinter as ctk
@@ -186,11 +187,8 @@ class SubjectPage(ctk.CTkFrame):
             self.cards.grid_columnconfigure(col, weight=1 if col < self.card_columns else 0, uniform="subject" if col < self.card_columns else "")
         if not visible:
             message = "No matching subjects. Try another name." if subjects else "No subjects yet. Create your first subject to start studying."
-            empty = self.app.frame(self.cards, card=True)
+            empty = EmptyState(self.app, self.cards, message, scene=None if subjects else "subjects")
             empty.grid(row=0,column=0,columnspan=2,sticky="ew")
-            empty.grid_columnconfigure(0,weight=1)
-            self.app.label(empty,tr(self.app,message),14,"secondary").grid(row=0,column=0,sticky="ew",padx=18,pady=20)
-            wrap_labels(empty, self.app)
             return
         for i, subject in enumerate(visible):
             card = self.app.frame(self.cards, card=True)

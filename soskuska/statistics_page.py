@@ -71,7 +71,8 @@ class StatisticsPage(ctk.CTkFrame):
         self.status.configure(text=tr(self.app, '{v0} → {v1} · Local calendar days · Refresh or reopen to update', v0=start, v1=report['end_day']))
         self.render(report)
         if self.map_visible:
-            self.knowledge_map.update_report(report['practice_by_topic'], reset=period_changed)
+            self.knowledge_map.update_report(report['practice_by_topic'],
+                                             has_history=report['has_practice_history'], reset=period_changed)
         if self.app.current_page == "Statistics":
             self.app.scroll.scroll_to_top()
 
@@ -82,7 +83,8 @@ class StatisticsPage(ctk.CTkFrame):
         if self.map_visible:
             if self.knowledge_map is None:
                 self.knowledge_map = KnowledgeMap(self)
-            self.knowledge_map.update_report(self.report['practice_by_topic'], reset=True)
+            self.knowledge_map.update_report(self.report['practice_by_topic'],
+                                             has_history=self.report['has_practice_history'], reset=True)
             self.body.grid_remove()
             self.knowledge_map.grid(row=3, column=0, sticky='ew')
         else:

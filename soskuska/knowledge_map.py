@@ -4,6 +4,7 @@ import sqlite3
 import customtkinter as ctk
 
 from localization import tr
+from empty_states import EmptyState
 from panel_layout import wrap_labels
 from text_search import fold
 from theme import COLORS as C
@@ -61,6 +62,7 @@ class KnowledgeMap(ctk.CTkFrame):
         self.statistics = statistics
         self.app = app = statistics.app
         self.report_rows = ()
+        self.has_history = False
         self.rows = ()
         self.page = 0
         self.collapsed = set()
@@ -128,8 +130,9 @@ class KnowledgeMap(ctk.CTkFrame):
         return (self.statistics.map_visible and self.app.current_page == 'Statistics'
                 and not self.app.data_restoring)
 
-    def update_report(self, rows, *, reset=False):
+    def update_report(self, rows, *, has_history=False, reset=False):
         self.report_rows = tuple(rows)
+        self.has_history = has_history or bool(self.report_rows)
         if reset:
             self.collapsed.clear()
             self.selection = None
@@ -274,10 +277,14 @@ class KnowledgeMap(ctk.CTkFrame):
             self.legend.grid_remove()
         if not self.rows:
             self.selection = None
-            message = ('No topics with mistakes in this period.' if self.report_rows
-                       else 'Complete a practice test to see topic results here.')
-            self.app.label(self.cards, tr(self.app, message),
-                           14, 'secondary').grid(row=0, column=0, sticky='ew', pady=(8, 12))
+            if self.report_rows:
+                message = 'No topics with mistakes in this period.'
+            elif self.has_history:
+                message = 'No topic results in this period.'
+            else:
+                message = 'Complete a practice test to see topic results here.'
+            EmptyState(self.app, self.cards, message, scene=None if self.has_history else "map").grid(
+                row=0, column=0, sticky="ew", pady=(8, 12))
             self.pager.grid_remove()
             return
         start = self.page * PAGE_SIZE

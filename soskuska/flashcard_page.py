@@ -11,6 +11,7 @@ from study_time import display_time, is_due
 from practice import utc_now
 from repetition import RATINGS, next_review
 from csv_import_panel import CsvImportPanel
+from empty_states import EmptyState
 from ai_generation_panel import NoteGenerationPanel
 from panel_layout import wrap_labels
 import ui_kit
@@ -242,12 +243,10 @@ class FlashcardPage(ctk.CTkFrame):
                                                primary=not any(d["due_count"] for d in decks), width=140)
         self.new_deck_button.grid(row=first_deck_row - 1, column=0, sticky="w", pady=(0, 16))
         if not decks:
-            empty = self.app.frame(self.body, card=True)
-            empty.grid(row=first_deck_row,column=0,sticky='ew')
-            empty.grid_columnconfigure(0,weight=1)
             message = ('No decks linked to this topic. Create one here or assign the topic in Edit deck.'
                        if topic is not None else 'No decks yet. Create a subject in My Subjects, then add your first deck.')
-            self.label(empty, tr(self.app, message), 0)
+            EmptyState(self.app, self.body, message, scene="flashcards" if topic is None else None).grid(
+                row=first_deck_row, column=0, sticky="ew")
         for row, deck in enumerate(decks, first_deck_row):
             card = self.app.frame(self.body, card=True)
             card.grid(row=row, column=0, sticky="ew", pady=(0, 14))
@@ -360,10 +359,11 @@ class FlashcardPage(ctk.CTkFrame):
         self.count_summary = self.app.label(self.body, summary, 13, "secondary", wraplength=650)
         self.count_summary.grid(row=3, column=0, sticky="ew", pady=(0, 12))
         if not cards:
-            empty = self.app.frame(self.body, card=True)
-            empty.grid(row=4,column=0,sticky='ew')
-            empty.grid_columnconfigure(0,weight=1)
-            self.label(empty,tr(self.app,'No matching cards. Add a card or change the search.'),0)
+            empty_deck = not self.query.get().strip()
+            message = ('No cards yet. Add your first flashcard.' if empty_deck
+                       else 'No matching cards. Add a card or change the search.')
+            EmptyState(self.app, self.body, message, scene="flashcards" if empty_deck else None).grid(
+                row=4, column=0, sticky="ew")
         for row, item in enumerate(cards[:100], 4):
             card = self.app.frame(self.body, card=True)
             card.grid(row=row, column=0, sticky="ew", pady=(0, 14))
@@ -790,7 +790,8 @@ class FlashcardPage(ctk.CTkFrame):
         self.clear("history")
         self.app.label(self.body, tr(self.app, 'Review history · latest 20'), 22, bold=True).grid(row=0, column=0, sticky="w", pady=(0, 16))
         if not history:
-            self.app.label(self.body, tr(self.app, 'No saved reviews yet.'), 14, "secondary").grid(row=1, column=0, sticky="w")
+            EmptyState(self.app, self.body, 'No saved reviews yet.', scene="flashcards").grid(
+                row=1, column=0, sticky="ew")
         for row, event in enumerate(history, 1):
             card = self.app.frame(self.body, card=True)
             card.grid(row=row, column=0, sticky="ew", pady=(0, 14))

@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Pridať vlastné ilustrácie Mochi na prázdne študijné obrazovky vo svetlom aj tmavom motíve.
+
 - V štatistikách porovnajte podiel predmetov na uloženom čase sústredenia a úspešnosť v testoch.
 
 - Pri odhalení odpovede sa kartička otočí, odpoveď sa zvýrazní levanduľovou farbou a sprístupní sa hodnotenie.
