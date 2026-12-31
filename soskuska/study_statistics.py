@@ -24,6 +24,9 @@ def statistics_report(db, period="Last 7 days", *, today=None):
     # snapshot without taking a write lock or altering the database schema.
     with db:
         db.execute("BEGIN")
+        # A period can have no topic results even when earlier completed tests exist.
+        has_practice_history = bool(db.execute(
+            "SELECT EXISTS(SELECT 1 FROM practice_attempts WHERE status='completed')").fetchone()[0])
         focus = [dict(row) for row in db.execute("""
             SELECT day, SUM(seconds) AS seconds, COUNT(*) AS sessions
             FROM sessions WHERE seconds>0 AND day BETWEEN ? AND ?
@@ -121,6 +124,7 @@ def statistics_report(db, period="Last 7 days", *, today=None):
         "practice_questions": questions, "practice_correct": correct,
         "practice_answered": sum(row["answered"] for row in practice),
         "practice_accuracy": correct / questions * 100 if questions else None,
+        "has_practice_history": has_practice_history,
         "reviews": sum(rating_counts.values()), "rating_counts": rating_counts,
         "focus_by_subject": subjects, "practice_by_subject": list(practice_subjects.values()),
         "daily": list(by_day.values()), "practice_by_topic": topics,

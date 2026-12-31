@@ -28,6 +28,7 @@ from subjects import SubjectPage
 from question_bank import QuestionBankPage
 from practice_page import PracticePage
 from flashcard_page import FlashcardPage
+from empty_states import EmptyState
 from focus_room import FocusRoom
 from statistics_page import StatisticsPage
 from tutor_page import TutorPage
@@ -503,7 +504,7 @@ class Dashboard(ctk.CTk):
         self.subject_grid.grid_columnconfigure((0,1),weight=1,uniform='subject')
         self.subject_cards=[]
         self.add_subject_card=None
-        self.empty=self.label(self.subject_grid,'',14,'secondary',wraplength=650,height=100)
+        self.empty = EmptyState(self, self.subject_grid)
 
     def build_rail(self):
         self.agenda=MonthAgenda(self.rail,self)
@@ -558,7 +559,6 @@ class Dashboard(ctk.CTk):
         main_width=available-56-(324 if wide else 0)
         self.dashboard_title.configure(wraplength=max(250,available-56-260))
         self.dashboard_subtitle.configure(wraplength=max(250,available-56-260))
-        self.empty.configure(wraplength=max(200,main_width-32))
         show_scene=wide and main_width>=720
         if show_scene!=self.scene_visible:
             self.scene_visible=show_scene
@@ -884,8 +884,10 @@ class Dashboard(ctk.CTk):
                 border_width=2,border_color=C['outline'])
         self.layout_subject_cards()
         if not visible:
-            self.empty.configure(text=tr(self,tr(self, 'No matching subjects. Try another name.') if subjects else tr(self, 'No subjects yet. Open My Subjects to create your first one.')))
-            self.empty.grid(row=0, column=0, columnspan=2, sticky="w", pady=20)
+            message = ('No matching subjects. Try another name.' if subjects
+                       else 'No subjects yet. Open My Subjects to create your first one.')
+            self.empty.set_message(message, scene=None if subjects else "subjects")
+            self.empty.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 14))
 
     def refresh_data(self):
         subjects = self.store.subjects()

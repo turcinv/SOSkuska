@@ -5,6 +5,7 @@ import sqlite3
 
 import customtkinter as ctk
 from content import DIFFICULTIES
+from empty_states import EmptyState
 from question_explanation import MODES, read_prompt
 from study_time import display_time
 import ui_kit
@@ -285,7 +286,10 @@ class PracticePage(ctk.CTkFrame):
         for child in self.history.winfo_children():
             child.destroy()
         if not report['rows']:
-            self.app.label(self.history, tr(self.app, 'No completed tests match these filters.'), 14, 'secondary').grid(row=0, column=0, sticky='w')
+            has_history = bool(report["subjects"])
+            message = 'No completed tests match these filters.' if has_history else 'No completed tests yet.'
+            EmptyState(self.app, self.history, message, scene=None if has_history else "questions").grid(
+                row=0, column=0, sticky="ew")
         for row, attempt in enumerate(report['rows']):
             card = self.app.frame(self.history, card=True)
             card.grid(row=row, column=0, sticky='ew', pady=(0, 12))

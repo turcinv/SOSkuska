@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add custom Mochi illustrations to empty study screens in light and dark mode.
+
 - Compare each subject’s share of saved focus time and practice accuracy in Statistics.
 
 - Flip the flashcard on Reveal answer, then highlight the answer in lavender and enable ratings.

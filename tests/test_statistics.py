@@ -291,8 +291,10 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(sum(row["seconds"] for row in report["focus_by_subject"]), 60)
         self.assertEqual(report["practice_by_topic"], [])
         self.assertEqual(report["practice_by_subject"], [])
+        self.assertFalse(report["has_practice_history"])
         latest = self.report()
         self.assertEqual(latest["focus_seconds"], 150)
+        self.assertTrue(latest["has_practice_history"])
         self.assertEqual(latest["practice_by_topic"][0]["unanswered"], 1)
 
     def test_query_failure_rolls_back_read_transaction_and_can_retry(self):
