@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Add subtle hover and press colors to study buttons, sidebar navigation, and confirmation actions.
+
 - Add custom Mochi illustrations to empty study screens in light and dark mode.
 
 - Compare each subject’s share of saved focus time and practice accuracy in Statistics.

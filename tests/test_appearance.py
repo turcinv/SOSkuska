@@ -116,7 +116,11 @@ class AppearanceTests(unittest.TestCase):
         pairs = [('hover', 'selected'), ('text', 'raised'),
                  ('text', 'secondary_hover'), ('secondary', 'raised'),
                  ('secondary', 'secondary_hover'), ('text', 'selected'), ('secondary', 'selected'),
-                 ('on_primary', 'primary_hover'), ('on_primary', 'danger_hover')]
+                 ('on_primary', 'primary_hover'), ('on_primary', 'danger_hover'),
+                 ('text', 'secondary_press'), ('hover', 'secondary_press'),
+                 ('on_primary', 'primary_press'), ('on_primary', 'danger_press'),
+                 ('nav_secondary', 'nav_press'), ('nav_accent', 'nav_press'),
+                 ('nav_accent', 'nav_selected_press')]
         for mode in (0, 1):
             for foreground, background in pairs:
                 with self.subTest(mode=mode, foreground=foreground, background=background):

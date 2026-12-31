@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Přidat jemné barevné zvýraznění při najetí a stisku studijních tlačítek, postranní navigace a potvrzení.
+
 - Přidat vlastní ilustrace Mochi na prázdné studijní obrazovky ve světlém i tmavém motivu.
 
 - Ve statistikách porovnejte podíl předmětů na uloženém čase soustředění a úspěšnost v testech.

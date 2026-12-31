@@ -29,6 +29,7 @@ from question_bank import QuestionBankPage
 from practice_page import PracticePage
 from flashcard_page import FlashcardPage
 from empty_states import EmptyState
+from button_feedback import FeedbackButton
 from focus_room import FocusRoom
 from statistics_page import StatisticsPage
 from tutor_page import TutorPage
@@ -170,10 +171,11 @@ class Dashboard(ctk.CTk):
         if self.translator.language!='English' and 'width' in kwargs:
             kwargs['width']=max(kwargs['width'],self.font(14,primary).measure(text)+24)
         # Pill-shaped controls: deep-lavender primary, outlined soft-violet secondary.
-        return ctk.CTkButton(parent, text=text, command=command, height=38,
+        return FeedbackButton(parent, text=text, command=command, height=38,
                              corner_radius=18, font=self.font(14, primary),
                              fg_color=C["primary"] if primary else C["raised"],
                              hover_color=C["primary_hover"] if primary else C["secondary_hover"],
+                             press_color=C["primary_press"] if primary else C["secondary_press"],
                              text_color=C["on_primary"] if primary else C["text"],
                              text_color_disabled=C["disabled_on_primary"] if primary else C["secondary"], border_width=0 if primary else 1,
                              border_color=C["outline"], **kwargs)
@@ -194,18 +196,20 @@ class Dashboard(ctk.CTk):
         self.brand=ctk.CTkLabel(brand,text='SOSkúška',font=ctk.CTkFont(family=self.serif_family,size=17,weight='bold'),
                                 text_color=C['nav_text'],anchor='w')
         self.brand.grid(row=0,column=1,sticky='w')
-        self.collapse_btn=ctk.CTkButton(brand,text='‹',width=24,height=30,corner_radius=8,
-            fg_color='transparent',hover_color=C['nav_hover'],text_color=C['nav_secondary'],command=self.toggle_sidebar)
+        self.collapse_btn=FeedbackButton(brand,text='‹',width=24,height=30,corner_radius=8,
+            fg_color='transparent',hover_color=C['nav_hover'],press_color=C['nav_press'],
+            text_color=C['nav_secondary'],command=self.toggle_sidebar)
         self.collapse_btn.grid(row=0,column=2)
         nav=self.frame(self.sidebar)
         nav.grid(row=1,column=0,padx=12,sticky='ew')
         self.nav_buttons=[]
         self.nav_icons={(name,active):nav_icon(name,active) for name,_ in [*NAV,('Settings',''),('Help','')] for active in (False,True)}
         for index,(name,_) in enumerate(NAV):
-            button=ctk.CTkButton(nav,text=tr(self,name),image=self.nav_icons[name,index==0],compound='left',
+            button=FeedbackButton(nav,text=tr(self,name),image=self.nav_icons[name,index==0],compound='left',
                 anchor='w',height=44,corner_radius=14,font=self.font(13,index==0),border_width=0,
                 fg_color=C['nav_selected'] if index==0 else 'transparent',
                 hover_color=C['nav_selected'] if index==0 else C['nav_hover'],
+                press_color=C['nav_selected_press'] if index==0 else C['nav_press'],
                 text_color=C['nav_accent'] if index==0 else C['nav_secondary'],command=lambda name=name:self.navigate(name))
             button.pack(fill='x',pady=4)
             self.nav_buttons.append(button)
@@ -213,12 +217,14 @@ class Dashboard(ctk.CTk):
         self.sidebar_tools=self.frame(self.sidebar)
         self.sidebar_tools.grid(row=4,column=0,padx=12,pady=(12,20),sticky='ew')
         self.sidebar_tools.grid_columnconfigure(0,weight=1)
-        self.settings_btn=ctk.CTkButton(self.sidebar_tools,text=tr(self,'Settings'),image=self.nav_icons['Settings',False],
+        self.settings_btn=FeedbackButton(self.sidebar_tools,text=tr(self,'Settings'),image=self.nav_icons['Settings',False],
             compound='left',anchor='w',height=44,corner_radius=14,font=self.font(13),
-            fg_color='transparent',hover_color=C['nav_hover'],text_color=C['nav_secondary'],command=lambda:self.navigate('Settings'))
+            fg_color='transparent',hover_color=C['nav_hover'],press_color=C['nav_press'],
+            text_color=C['nav_secondary'],command=lambda:self.navigate('Settings'))
         self.settings_btn.grid(row=0,column=0,sticky='ew')
-        self.help_btn=ctk.CTkButton(self.sidebar_tools,text='',image=self.nav_icons['Help',False],width=44,height=44,
-            corner_radius=14,fg_color='transparent',hover_color=C['nav_hover'],text_color=C['nav_secondary'],
+        self.help_btn=FeedbackButton(self.sidebar_tools,text='',image=self.nav_icons['Help',False],width=44,height=44,
+            corner_radius=14,fg_color='transparent',hover_color=C['nav_hover'],press_color=C['nav_press'],
+            text_color=C['nav_secondary'],
             command=lambda:self.navigate('Help'))
         self.help_btn.grid(row=0,column=1,padx=(6,0))
         self.sidebar_art=sidebar_decor()
@@ -627,13 +633,14 @@ class Dashboard(ctk.CTk):
         self.sidebar_selection = name
         for button, (item, _) in self.sidebar_items():
             if item == previous:
-                button.configure(fg_color='transparent', hover_color=C['nav_hover'],
+                button.configure(fg_color='transparent', hover_color=C['nav_hover'], press_color=C['nav_press'],
                                  text_color=C['nav_secondary'], image=self.nav_icons[item, False],
                                  font=self.font(13))
             elif item == name:
                 color = TAB_HIGHLIGHT[0]
                 button.configure(text_color=C['nav_accent'], image=self.nav_icons[item, True],
-                                 font=self.font(13, True), fg_color=color, hover_color=color)
+                                 font=self.font(13, True), fg_color=color, hover_color=color,
+                                 press_color=C['nav_selected_press'])
                 self.sidebar_transition_job = self.after_idle(self.start_sidebar_highlight, button)
 
     def start_sidebar_highlight(self, button):
@@ -878,9 +885,9 @@ class Dashboard(ctk.CTk):
             self.subject_cards.append((subject['name'],card))
         if visible and not query:
             # Outlined shortcut card, as in the brand concept; opens the real subject form.
-            self.add_subject_card=ctk.CTkButton(self.subject_grid,text='+\n'+tr(self,'Add subject'),
+            self.add_subject_card=FeedbackButton(self.subject_grid,text='+\n'+tr(self,'Add subject'),
                 command=self.open_new_subject,height=150,corner_radius=18,font=self.font(14,True),
-                fg_color='transparent',hover_color=C['selected'],text_color=C['hover'],
+                fg_color='transparent',hover_color=C['selected'],press_color=C['secondary_press'],text_color=C['hover'],
                 border_width=2,border_color=C['outline'])
         self.layout_subject_cards()
         if not visible:
