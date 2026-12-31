@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Pridať jemné farebné zvýraznenie pri prejdení kurzorom a stlačení študijných tlačidiel, bočnej navigácie a potvrdení.
+
 - Pridať vlastné ilustrácie Mochi na prázdne študijné obrazovky vo svetlom aj tmavom motíve.
 
 - V štatistikách porovnajte podiel predmetov na uloženom čase sústredenia a úspešnosť v testoch.

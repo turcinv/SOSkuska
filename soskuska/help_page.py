@@ -2,6 +2,7 @@
 import json
 
 import customtkinter as ctk
+from button_feedback import FeedbackButton
 
 from help_content import PAGE_TOPICS, display, load_topics, search
 from localization import tr
@@ -67,9 +68,10 @@ class HelpPage(ctk.CTkFrame):
             return False
         self.topics, self.by_id = topics, {topic['id']: topic for topic in topics}
         for topic in topics:
-            self.topic_buttons[topic['id']] = ctk.CTkButton(
+            self.topic_buttons[topic['id']] = FeedbackButton(
                 self.topic_list, text=topic['title'], anchor='w', height=36, corner_radius=12, font=self.app.font(13),
-                fg_color='transparent', hover_color=C['secondary_hover'], text_color=C['text'], border_width=0,
+                fg_color='transparent', hover_color=C['secondary_hover'], press_color=C['secondary_press'],
+                text_color=C['text'], border_width=0,
                 command=lambda topic_id=topic['id']: self.show(topic_id, reveal=True))
         self.visible = list(topics)
         width = int(self.app.scroll.viewport_width()) - 56

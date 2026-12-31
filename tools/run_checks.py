@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GUI_CHECKS = (
     'check_dashboard.py',
+    'check_button_feedback.py',
     'check_empty_states.py',
     ('check_empty_states.py', '--language', 'Russian', '--scale', '1.5'),
     # Split so each process stays well inside the per-script hang guard on slow runners.

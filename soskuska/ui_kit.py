@@ -96,6 +96,7 @@ def set_emphasis(app, button, primary):
     button.configure(font=app.font(14, primary),
                      fg_color=C['primary'] if primary else C['raised'],
                      hover_color=C['primary_hover'] if primary else C['secondary_hover'],
+                     press_color=C['primary_press'] if primary else C['secondary_press'],
                      text_color=C['on_primary'] if primary else C['text'],
                      text_color_disabled=C['disabled_on_primary'] if primary else C['secondary'],
                      border_width=0 if primary else 1)
@@ -154,6 +155,6 @@ def left_align_lines(button):
 def danger_button(app, parent, text, command, **kwargs):
     """Final confirmation of a destructive action (delete, restore)."""
     button = app.button(parent, text, command, **kwargs)
-    button.configure(fg_color=C['danger'], hover_color=C['danger_hover'], text_color=C['on_primary'],
-                     border_width=0)
+    button.configure(fg_color=C['danger'], hover_color=C['danger_hover'], press_color=C['danger_press'],
+                     text_color=C['on_primary'], text_color_disabled=C['disabled_on_primary'], border_width=0)
     return button
