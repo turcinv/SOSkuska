@@ -83,6 +83,13 @@ def check(path):
         assert app.practice_page.topic_ids[app.practice_page.topic.get()] == topic
         assert app.store.active_practice() is None
         app.navigate('AI Tutor')
+        active = app.store.start_practice(subject, 1, topic=topic)
+        page.suggest_button.invoke()
+        page.practice_topic_button.invoke()
+        assert app.current_page == 'Practice Tests' and app.practice_page.active_id == active
+        assert app.store.active_practice()['id'] == active
+        app.store.discard_practice(active)
+        app.navigate('AI Tutor')
         assert page.prompt.get('1.0', 'end-1c') == quick_draft
         assert fixture.requests == [] and app.store.tutor_conversations() == []
         page.prompt.delete('1.0', 'end')
