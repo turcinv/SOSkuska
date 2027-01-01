@@ -17,7 +17,7 @@ Cieľom je offline aplikácia na prípravu na skúšky s jednotným levanduľov�
 | Mochi | Čakanie, písanie a dokončenie v študovni, sústredenie a prestávka v miestnosti a možnosť vypnúť animácie v miestnosti na sústredenie. | Pridať krátku reakciu po teste a povzbudenie podľa situácie. |
 | Miestnosť na sústredenie | Samostatný časovač, ukazovateľ priebehu, oslava po uložení relácie a automatická prestávka. | Vyskúšať celý cyklus a zvážiť možnosť spustiť po prestávke ďalšiu reláciu. |
 | Vizuálne úpravy | Mačacie logo, svetlý a tmavý motív, interaktívny denný graf sústredenia, zvýraznenie kariet v bočnom paneli, otočenie kartičky so zvýraznením odpovede, porovnanie pokroku podľa predmetu, ilustrácie Mochi na prázdnych obrazovkách, odozva tlačidiel pri prejdení kurzorom a stlačení a jednotné nadpisy, obrysové ikony, farby a rozostupy medzi kartami. | Overiť pri nácviku ukážky. |
-| Prepojenie AI | Kontext vybraného predmetu, vysvetlenia z výsledkov testu, kartičky z chatu a poznámky z textovej vrstvy PDF na tvorbu návrhov. | Pridať odporúčanie slabej témy a overiť možnosti lepšej prípravy poznámok z PDF. |
+| Prepojenie AI | Kontext vybraného predmetu, vysvetlenia z výsledkov testu, kartičky z chatu, poznámky z textovej vrstvy PDF na tvorbu návrhov a odporúčanie na precvičenie od Mochi offline. | Overiť možnosti lepšej prípravy poznámok z PDF. |
 
 Pri ukážke vyberte predmet, spustite ústnu skúšku, odpovedzte na otázku, prejdite rozbor a uložte a otvorte výslednú kartičku. Tento postup si nacvičte pred prípadnými ďalšími úpravami.
 

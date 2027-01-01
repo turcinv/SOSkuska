@@ -61,6 +61,29 @@ def check(path):
         assert quick_draft == 'Explain this topic in simple steps: '
         page.quick_buttons[1].invoke()
         assert page.prompt.get('1.0', 'end-1c') == quick_draft
+        page.suggest_button.invoke()
+        assert page.suggestion_label.cget('text').startswith('No recent weak topic')
+        assert not page.practice_topic_button.winfo_manager()
+        subject = app.store.create_subject('Physics')
+        topic = app.store.create_topic(subject, 'Motion')
+        app.store.create_question(subject, 'Which unit measures speed?', ['m/s', 's', 'kg', 'K'], 0,
+                                  topic_id=topic)
+        attempt = app.store.start_practice(subject, 1, topic=topic)
+        app.store.save_practice_answer(attempt, 0, 1)
+        app.store.complete_practice(attempt)
+        with patch.object(app.store, 'weakest_practice_topic', side_effect=sqlite3.OperationalError('busy')):
+            page.suggest_button.invoke()
+            assert page.suggestion_label.cget('text').startswith('Could not load a practice suggestion')
+        page.suggest_button.invoke()
+        assert 'Physics · Motion' in page.suggestion_label.cget('text')
+        assert '0 of 1 correct' in page.suggestion_label.cget('text')
+        page.practice_topic_button.invoke()
+        assert app.current_page == 'Practice Tests'
+        assert app.practice_page.subject.get() == 'Physics'
+        assert app.practice_page.topic_ids[app.practice_page.topic.get()] == topic
+        assert app.store.active_practice() is None
+        app.navigate('AI Tutor')
+        assert page.prompt.get('1.0', 'end-1c') == quick_draft
         assert fixture.requests == [] and app.store.tutor_conversations() == []
         page.prompt.delete('1.0', 'end')
         page.prompt.insert('1.0', 'What is a limit?')

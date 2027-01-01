@@ -71,6 +71,20 @@ class TutorPage(ctk.CTkFrame):
         self.exam_toggle = app.button(heading, tr(app, 'Oral exam'), self.toggle_exam)
         self.exam_toggle.grid(row=3, column=0, sticky='w', pady=(8, 2))
         wrap_labels(heading, app, inset=0)
+        self.practice_suggestion = None
+        self.suggestion_panel = app.frame(heading)
+        self.suggestion_panel.grid(row=4, column=0, sticky='ew', pady=(6, 0))
+        self.suggestion_panel.grid_columnconfigure(0, weight=1)
+        self.suggest_button = app.button(
+            self.suggestion_panel, tr(app, 'What should I practise?'), self.suggest_practice)
+        self.suggest_button.grid(row=0, column=0, sticky='w')
+        self.suggestion_label = app.label(self.suggestion_panel, '', 13)
+        self.suggestion_label.grid(row=1, column=0, sticky='ew', pady=(8, 0))
+        self.practice_topic_button = app.button(
+            self.suggestion_panel, tr(app, 'Open practice setup'), self.open_suggested_practice)
+        self.practice_topic_button.grid(row=2, column=0, sticky='w', pady=(6, 0))
+        wrap_labels(self.suggestion_panel, app, inset=0)
+        self.clear_practice_suggestion()
         self.chat_info = tr(app, 'Chats are saved locally and included in backups. Send shares the chat and any selected subject excerpts with Ollama. Check important facts in AI replies.')
         self.info = app.label(hero, self.chat_info, 12, 'secondary')
         self.info.grid(row=1, column=0, columnspan=2, sticky='ew', padx=18, pady=(0, 12))
@@ -199,6 +213,40 @@ class TutorPage(ctk.CTkFrame):
         self.mochi_avatar.configure(image=self.mochi_images[state])
         self.mochi_label.configure(text=tr(self.app, MOCHI_LABELS[state]))
 
+    def clear_practice_suggestion(self):
+        self.practice_suggestion = None
+        self.suggestion_label.grid_remove()
+        self.practice_topic_button.grid_remove()
+
+    def suggest_practice(self):
+        if self.closed or self.oral_active or self.app.current_page != 'AI Tutor':
+            return
+        self.clear_practice_suggestion()
+        try:
+            suggestion = self.app.store.weakest_practice_topic()
+        except sqlite3.Error:
+            message = tr(self.app, 'Could not load a practice suggestion. Try again.')
+        else:
+            if suggestion is None:
+                message = tr(self.app, 'No recent weak topic found. Complete tests with topic questions to get suggestions.')
+            else:
+                self.practice_suggestion = suggestion
+                message = tr(self.app, 'Mochi suggests {v0} · {v1}. You got {v2} of {v3} correct over the last 30 days.',
+                             v0=suggestion['subject_name'], v1=suggestion['topic_name'],
+                             v2=suggestion['correct'], v3=suggestion['questions'])
+                self.practice_topic_button.grid()
+        self.suggestion_label.configure(text=message)
+        self.suggestion_label.grid()
+
+    def open_suggested_practice(self):
+        suggestion = self.practice_suggestion
+        if suggestion is None or self.closed or self.oral_active or self.app.current_page != 'AI Tutor':
+            return
+        self.app.navigate('Practice Tests')
+        practice = self.app.practice_page
+        if self.app.current_page == 'Practice Tests' and practice.load_ok:
+            practice.prepare_for(suggestion['subject_id'], topic_id=suggestion['topic_id'])
+
     def quick_draft(self, template):
         if self.closed or self.task is not None or self.unsaved_reply:
             return
@@ -248,6 +296,7 @@ class TutorPage(ctk.CTkFrame):
             if self.oral_exam is None:
                 self.oral_exam = OralExamPanel(self)
             self.conversation.grid_remove()
+            self.suggestion_panel.grid_remove()
             self.info.configure(text=tr(self.app, 'Chat and Oral exam share the Ollama settings below. AI feedback can be wrong. Check it against your course materials.'))
             self.chat_mochi_state = self.mochi_state
             self.oral_exam.refresh_subjects()
@@ -255,6 +304,8 @@ class TutorPage(ctk.CTkFrame):
         else:
             self.oral_exam.cancel_end()
             self.oral_exam.grid_remove()
+            self.clear_practice_suggestion()
+            self.suggestion_panel.grid()
             self.info.configure(text=self.chat_info)
             self.set_mochi(self.chat_mochi_state)
         self.exam_toggle.configure(text=tr(self.app, 'Back to chat' if self.oral_active else 'Oral exam'))
@@ -317,6 +368,7 @@ class TutorPage(ctk.CTkFrame):
 
     def load(self):
         self.pending_clear = False  # Navigation preserves chat; cancels clear confirmation.
+        self.clear_practice_suggestion()
         self.clear_button.configure(text=tr(self.app, 'New chat'))
         self.cancel_delete()
         self.cancel_recovery()
