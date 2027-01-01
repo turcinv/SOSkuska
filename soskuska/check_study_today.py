@@ -47,6 +47,7 @@ def start():
     app.geometry("1440x900")
     assert app.today_panel.winfo_manager() == "grid"
     assert not app.today_buttons and "Nothing is due" in card_texts()[0][0]
+    assert app.today_tip.cget("text") == "Mochi suggests choosing one small task for your next study session."
     # Subjects with an exam in two days, questions, due cards and a test with mistakes.
     exam_day = (date.today() + timedelta(days=2)).isoformat()
     global physics, attempt, deck
@@ -68,6 +69,7 @@ def check_wide():
     texts = card_texts()
     assert len(app.today_cards) == 3 and app.today_columns == 3, texts
     assert texts[0][0] == "Prepare for your exam" and "exam in 2 days" in texts[0][1], texts  # Urgent first.
+    assert app.today_tip.cget("text") == "Mochi suggests starting with a short test, then revisiting what you missed."
     assert "Questions: 3 · cards: 4 (4 due)" in texts[0][1], texts
     assert texts[1][0] == "Review flashcards" and "4 cards due in Formulas" in texts[1][1], texts
     assert texts[2][0] == "Go over your last test" and "2 of 3 questions wrong or unanswered" in texts[2][1], texts
@@ -135,12 +137,15 @@ def check_compact():
         inside(label, app.today_panel)
     # A failed read keeps the previous suggestions.
     before = card_texts()
+    before_tip = app.today_tip.cget("text")
+    inside(app.today_tip, app.today_panel)
     with patch.object(store, "study_today", side_effect=sqlite3.OperationalError("locked")):
         try:
             app.refresh_today()
         except sqlite3.OperationalError:
             pass
     assert card_texts() == before
+    assert app.today_tip.cget("text") == before_tip
     # An exam with no questions opens its question bank, never over another subject's open draft.
     chemistry = store.create_subject("Chemistry", exam_date=(date.today() + timedelta(days=1)).isoformat())
     bank = app.question_bank
@@ -151,6 +156,7 @@ def check_compact():
     app.refresh_data()
     exam = next(index for index, entry in enumerate(app.today_entries) if entry["kind"] == "exam")
     assert app.today_entries[exam]["subject_id"] == chemistry and not app.today_entries[exam]["questions"]
+    assert app.today_tip.cget("text") == "Mochi suggests turning one idea from your exam notes into a practice question."
     app.today_buttons[exam].invoke()
     assert bank.subject_id == physics and bank.question_form.grid_info()
     assert bank.prompt_entry.get("1.0", "end-1c") == "Unsaved physics draft"

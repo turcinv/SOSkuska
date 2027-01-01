@@ -48,7 +48,7 @@ def dashboard_layout(app, scale):
     assert app.layout_mode == 'compact'
     assert app.subject_selection.get() == long_name and app.selected_subject_id == sid
     app.scroll._parent_canvas.yview_moveto(0)
-    for widget in (app.start_button, app.subject_picker, app.search, app.manage_subjects_button):
+    for widget in (app.start_button, app.subject_picker, app.today_tip, app.search, app.manage_subjects_button):
         app.scroll.scroll_to_widget(widget)
         visible(widget)
     # Compact focus room: picker and Start share a row without overlapping, the
@@ -80,6 +80,14 @@ def dashboard_layout(app, scale):
     app.discard_focus(); app.update_idletasks(); visible(app.discard_focus_button)
     app.cancel_focus_discard(); app.recover_focus()
     assert app.session_open and app.running_since is None
+    app.open_focus_room()
+    app.update_idletasks()
+    status = app.focus_room.status
+    assert status.cget('text') == app.translator.text(
+        'Mochi is here when you’re ready. Resume anytime, or finish to save your time.')
+    app.scroll.scroll_to_widget(status)
+    visible(status)
+    app.close_focus_room()
     with patch.object(app.store,'add_session',side_effect=sqlite3.OperationalError('full')):
         assert not app.finish_focus()
     app.show_focus_retry(); app.update_idletasks()
