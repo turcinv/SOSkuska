@@ -36,7 +36,7 @@ Výběr jazyka rozhraní je dostupný ve v0.13.0: angličtina, čeština, sloven
 
 v0.16.0 přidává uložené Light/Dark/System, použité po Save bez obnovy obrazovek a ztráty aktivní práce. System sleduje Windows/macOS, na Linuxu používá Light. Uživatel 22. listopadu 2026 potvrdil dokončení testování základu a schválil sloučení PR #32. [Nastavení vzhledu](APPEARANCE.md).
 
-V části **Nastavení → Rozhraní** zrušte zaškrtnutí volby **Animovat Mochi** a uložte nastavení. Mochi při změně stavu časovače stále změní svou statickou pozici. Volbu ukládá schéma 11. V existujících databázích jsou animace ve výchozím stavu zapnuté.
+V části **Nastavení → Rozhraní** zrušte zaškrtnutí volby **Animovat Mochi** a uložte nastavení. Mochi při změně stavu časovače stále změní svou statickou pozici. Volba byla přidána ve schématu 11. V existujících databázích jsou animace ve výchozím stavu zapnuté.
 
 ## Obnova soustředění po pádu
 
