@@ -29,6 +29,15 @@ def assert_fill(button, role, theme_index):
     assert actual == expected, (role, actual, expected, button.press_job)
 
 
+def assert_full_button_fill(button):
+    canvas = next(child for child in button.winfo_children() if isinstance(child, tk.Canvas))
+    # A child label's resize must not change the size of the painted button.
+    inner_label = label(button)
+    inner_label.event_generate("<Configure>", width=inner_label.winfo_width(), height=inner_label.winfo_height())
+    _, _, right, bottom = canvas.bbox("inner_parts")
+    assert right >= button.winfo_width() - 2 and bottom >= button.winfo_height() - 2, (right, bottom)
+
+
 def wait_pixels(app):
     # Keep processing native input and redraws while the press tint settles.
     waiter = tk.Frame(app)
@@ -124,6 +133,10 @@ def verify(app):
     assert_fill(nav, "nav_selected_press", 0)
     wait_pixels(app)
     assert_fill(nav, "nav_selected", 0)
+    assert_full_button_fill(nav)
+    app.toggle_sidebar()
+    app.update()
+    assert_full_button_fill(nav)
 
     danger.press_started(None)
     assert danger.press_job is not None

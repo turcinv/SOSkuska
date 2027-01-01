@@ -1,11 +1,19 @@
 """Color-only hover and press feedback for the standard study controls."""
 
-import tkinter as tk
-
 import customtkinter as ctk
 
 
 PRESS_FEEDBACK_MS = 90
+FEEDBACK_TAG = "SOSkuskaButtonFeedback"
+
+
+def dispatch_feedback(handler):
+    def dispatch(event):
+        widget = event.widget
+        button = widget if isinstance(widget, FeedbackButton) else getattr(widget, "master", None)
+        if isinstance(button, FeedbackButton):
+            handler(button, event)
+    return dispatch
 
 
 class FeedbackButton(ctk.CTkButton):
@@ -17,20 +25,22 @@ class FeedbackButton(ctk.CTkButton):
         self.pointer_inside = False
         self.press_job = None
         super().__init__(master, fg_color=fg_color, hover=False, **kwargs)
-        # Use the button's own Tk binding tag on its drawing and label widgets.
-        # Feedback runs before the existing click handler, which still owns activation.
-        tk.Misc.bind(self, "<Enter>", self.pointer_entered)
-        tk.Misc.bind(self, "<Leave>", self.pointer_left)
-        tk.Misc.bind(self, "<Button-1>", self.press_started)
-        tk.Misc.bind(self, "<Unmap>", self.unmapped)
+        # A separate tag keeps label Configure events away from the button's
+        # own size handler. CustomTkinter still owns command activation.
+        root = self.nametowidget(".")
+        if not root.bind_class(FEEDBACK_TAG, "<Enter>"):
+            for sequence, handler in (("<Enter>", FeedbackButton.pointer_entered),
+                                      ("<Leave>", FeedbackButton.pointer_left),
+                                      ("<Button-1>", FeedbackButton.press_started),
+                                      ("<Unmap>", FeedbackButton.unmapped)):
+                root.bind_class(FEEDBACK_TAG, sequence, dispatch_feedback(handler))
         self.bind_feedback_children()
 
     def bind_feedback_children(self):
-        tag = str(self)
-        for child in self.winfo_children():
-            tags = child.bindtags()
-            if tag not in tags:
-                child.bindtags((tag, *tags))
+        for widget in (self, *self.winfo_children()):
+            tags = widget.bindtags()
+            if FEEDBACK_TAG not in tags:
+                widget.bindtags((FEEDBACK_TAG, *tags))
 
     def configure(self, require_redraw=False, **kwargs):
         children_changed = "text" in kwargs or "image" in kwargs
