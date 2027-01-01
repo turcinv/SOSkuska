@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Mochi oslávi bezchybný test alebo vás povzbudí na precvičenie otázok, ktoré sa nepodarili.
+
 - Mochi odporučí tému na precvičenie podľa nedávnych výsledkov a otvorí nastavenie testu pre túto tému.
 
 ## 0.37.0 — 2027-01-01
