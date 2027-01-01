@@ -35,11 +35,11 @@ class StatisticsTests(unittest.TestCase):
             self.store.db.execute("INSERT INTO sessions(day,seconds,subject_id,subject_name) VALUES (?,?,?,?)",
                                   (day.isoformat(), seconds, sid or self.sid, name))
 
-    def practice(self, day, count=1, correct=1, answered=None):
+    def practice(self, day, count=1, correct=1, answered=None, *, topic="all"):
         now = local_noon(day)
         answered = count if answered is None else answered
         with patch("storage.utc_now", return_value=now):
-            aid = self.store.start_practice(self.sid, count)
+            aid = self.store.start_practice(self.sid, count, topic=topic)
             for index in range(answered):
                 self.store.save_practice_answer(aid, index, 0 if index < correct else 1)
             self.store.complete_practice(aid)
@@ -53,6 +53,50 @@ class StatisticsTests(unittest.TestCase):
 
     def report(self, period="Last 7 days"):
         return self.store.statistics(period, today=TODAY)
+
+    def test_practice_suggestion_ranks_by_accuracy_then_missed_count(self):
+        self.assertIsNone(self.store.weakest_practice_topic(today=TODAY))
+        low = self.store.create_topic(self.sid, "Limits")
+        mixed = self.store.create_topic(self.sid, "Derivatives")
+        for topic in (low, mixed):
+            for n in range(3):
+                self.store.create_question(self.sid, f"Topic {topic}, question {n}?",
+                                           ["yes", "no", "maybe", "never"], 0, topic_id=topic)
+
+        self.practice(TODAY, count=1, correct=0, answered=0, topic=low)
+        self.practice(TODAY, count=3, correct=1, topic=mixed)
+        self.practice(TODAY - timedelta(days=30), count=3, correct=3, topic=low)
+        self.practice(TODAY + timedelta(days=1), count=3, correct=3, topic=low)
+        suggestion = self.store.weakest_practice_topic(today=TODAY)
+        self.assertEqual((suggestion["topic_id"], suggestion["correct"], suggestion["questions"]),
+                         (low, 0, 1))
+
+        # An equal accuracy with more missed questions wins. The current subject
+        # name is shown even though earlier tests retain the saved name.
+        self.practice(TODAY - timedelta(days=29), count=2, correct=1, topic=low)
+        self.practice(TODAY, count=3, correct=1, topic=mixed)
+        self.store.update_subject(self.sid, "Mathematics")
+        suggestion = self.store.weakest_practice_topic(today=TODAY)
+        self.assertEqual((suggestion["topic_id"], suggestion["subject_name"],
+                          suggestion["correct"], suggestion["questions"]),
+                         (mixed, "Mathematics", 2, 6))
+
+    def test_practice_suggestion_skips_stale_topics_and_unfinished_tests(self):
+        topic = self.store.create_topic(self.sid, "Limits")
+        question = self.store.create_question(self.sid, "What is a limit?",
+                                              ["yes", "no", "maybe", "never"], 0, topic_id=topic)
+        self.practice(TODAY, correct=0, topic=topic)
+        self.store.update_topic(topic, "Renamed limits")
+        self.assertIsNone(self.store.weakest_practice_topic(today=TODAY))
+        self.store.delete_topic(topic)
+        replacement = self.store.create_topic(self.sid, "Limits")
+        self.store.create_question(self.sid, "What does this approach?",
+                                   ["yes", "no", "maybe", "never"], 0, topic_id=replacement)
+        self.assertIsNone(self.store.weakest_practice_topic(today=TODAY))
+        attempt = self.store.start_practice(self.sid, 1, topic=replacement)
+        self.store.save_practice_answer(attempt, 0, 1)
+        self.assertIsNone(self.store.weakest_practice_topic(today=TODAY))
+        self.assertIsNone(self.store.question(question)["topic_id"])
 
     def test_empty_is_zero_without_invented_accuracy_or_activity(self):
         report = self.report()

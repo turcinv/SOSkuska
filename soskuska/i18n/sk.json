@@ -1,4 +1,9 @@
 {
+  "What should I practise?": "Čo si mám precvičiť?",
+  "Open practice setup": "Otvoriť nastavenie testu",
+  "Could not load a practice suggestion. Try again.": "Odporúčanie sa nepodarilo načítať. Skúste to znova.",
+  "No recent weak topic found. Complete tests with topic questions to get suggestions.": "V poslednom období sa nenašla žiadna slabá téma. Dokončite testy s otázkami priradenými k témam.",
+  "Mochi suggests {v0} · {v1}. You got {v2} of {v3} correct over the last 30 days.": "Mochi odporúča {v0} · {v1}. Za posledných 30 dní máte správne {v2} z {v3} odpovedí.",
   "No cards yet. Add your first flashcard.": "Zatiaľ tu nie sú žiadne kartičky. Pridajte prvú kartičku.",
   "No topic results in this period.": "V tomto období nie sú výsledky tém.",
   "Subject progress": "Pokrok podľa predmetu",

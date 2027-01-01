@@ -1,4 +1,9 @@
 {
+  "What should I practise?": "Что мне потренировать?",
+  "Open practice setup": "Открыть настройки теста",
+  "Could not load a practice suggestion. Try again.": "Не удалось загрузить рекомендацию. Попробуйте ещё раз.",
+  "No recent weak topic found. Complete tests with topic questions to get suggestions.": "За последнее время слабых тем не найдено. Завершите тесты с вопросами по темам.",
+  "Mochi suggests {v0} · {v1}. You got {v2} of {v3} correct over the last 30 days.": "Моти советует {v0} · {v1}. За последние 30 дней правильных ответов: {v2} из {v3}.",
   "No cards yet. Add your first flashcard.": "Карточек пока нет. Добавьте первую карточку.",
   "No topic results in this period.": "За выбранный период нет результатов по темам.",
   "Subject progress": "Прогресс по предметам",

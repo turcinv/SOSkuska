@@ -173,6 +173,7 @@
         {"text": "From the **Oral exam** feedback, choose **Save as flashcard**. Pick a deck, edit the front and back, then choose **Save card**. After saving, choose **Open deck** to find the saved card in **Flashcards**."},
         {"text": "Select a completed chat reply under **Reply for flashcard**, then choose **Save as flashcard**. Edit both sides, choose a deck and save. This also works offline from saved conversations."},
         {"text": "Choose **Study subject** to include relevant excerpts from the subject description, saved questions and flashcards when you choose **Send**. Choose **No subject context** for ordinary chat."},
+        {"text": "Choose **What should I practise?** to see a topic with low accuracy in completed tests from the last 30 days. This works offline and uses results for questions still assigned to the matching topic. Renamed topics need new results. **Open practice setup** selects the topic without starting a test."},
         {"heading": "Privacy and limits"},
         {"bullets": [
           "**Connect / refresh** loads models, and **Send** sends the current chat.",

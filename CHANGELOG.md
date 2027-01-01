@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
+## Unreleased
+
+- Mochi suggests a topic to practise based on your recent test results and opens practice setup for it.
+
 ## 0.37.0 — 2027-01-01
 
 - Align tab headings, line icons, theme colors, and spacing across the app.

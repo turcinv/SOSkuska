@@ -11,7 +11,7 @@ from pathlib import Path
 from content import question_fields, topic_fields
 from practice import MissingPracticeError, PracticeChangedError, PracticeCompletedError, expired, practice_settings, utc_now
 from repetition import card_fields, deck_fields, next_review
-from study_statistics import statistics_report
+from study_statistics import statistics_report, weakest_practice_topic
 from study_time import is_due, register_sql_functions, utc_key
 from text_search import matches
 from preferences import DEFAULTS, preference_fields
@@ -1129,6 +1129,9 @@ class Store(FocusStoreMixin):
 
     def statistics(self, period="Last 7 days", *, today=None):
         return statistics_report(self.db, period, today=today)
+
+    def weakest_practice_topic(self, *, today=None):
+        return weakest_practice_topic(self.db, today=today)
 
     def preferences(self):
         row = self.db.execute("SELECT * FROM preferences WHERE id=1").fetchone()

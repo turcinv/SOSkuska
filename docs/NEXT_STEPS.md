@@ -17,7 +17,7 @@ The goal is an offline exam-prep app with a consistent lavender style, a local A
 | Mochi | Waiting, writing and completion feedback in the studio, focus and break states in Focus Room, and a setting to disable Focus Room animations. | Add a short reaction after a practice test and more contextual encouragement. |
 | Focus Room | Dedicated timer, progress, celebration after a saved session and an automatic break. | Rehearse the full cycle and consider an option to start the next session after a break. |
 | Visual polish | Cat logo, light and dark themes, an interactive daily focus chart, a tab highlight, a flashcard flip with answer highlighting, subject progress comparisons, Mochi illustrations for empty study screens, button hover and press feedback, and consistent headings, line icons, theme colors, and spacing across tabs. | Verify during the demo rehearsal. |
-| AI integration | Selected subject context, explanations from practice results, chat-to-card and text-based PDF notes for drafting. | Add a weak-topic study suggestion and evaluate improvements to PDF note preparation. |
+| AI integration | Selected subject context, explanations from practice results, chat-to-card, text-based PDF notes for drafting, and an offline practice suggestion from Mochi. | Evaluate improvements to PDF note preparation. |
 
 For the demo, choose a subject, run an oral exam, answer a question, review the feedback, and save and open the resulting flashcard. Rehearse this flow before adding optional work.
 

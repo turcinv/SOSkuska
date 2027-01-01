@@ -1,4 +1,9 @@
 {
+  "What should I practise?": "What should I practise?",
+  "Open practice setup": "Open practice setup",
+  "Could not load a practice suggestion. Try again.": "Could not load a practice suggestion. Try again.",
+  "No recent weak topic found. Complete tests with topic questions to get suggestions.": "No recent weak topic found. Complete tests with topic questions to get suggestions.",
+  "Mochi suggests {v0} · {v1}. You got {v2} of {v3} correct over the last 30 days.": "Mochi suggests {v0} · {v1}. You got {v2} of {v3} correct over the last 30 days.",
   "Subject progress": "Subject progress",
   "Practice accuracy": "Practice accuracy",
   "Bars show each subject’s share of saved focus time.": "Bars show each subject’s share of saved focus time.",

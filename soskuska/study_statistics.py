@@ -5,6 +5,32 @@ PERIODS = {"Last 7 days": 7, "Last 30 days": 30, "All time": None}
 RATINGS = ("Again", "Hard", "Good", "Easy")
 
 
+def weakest_practice_topic(db, *, today=None):
+    """Pick a live topic by its lowest accuracy over 30 local calendar days."""
+    today = today or date.today()
+    start = today - timedelta(days=PERIODS["Last 30 days"] - 1)
+    # Score the saved answers. Only count items whose original question still
+    # belongs to a topic matching the snapshot's name and subject.
+    row = db.execute("""
+        WITH scores AS (
+            SELECT s.id AS subject_id, s.name AS subject_name,
+                   t.id AS topic_id, t.name AS topic_name, COUNT(*) AS questions,
+                   SUM(CASE WHEN i.selected_option=i.correct_option THEN 1 ELSE 0 END) AS correct
+            FROM practice_attempts a
+            JOIN practice_items i ON i.attempt_id=a.id
+            JOIN questions q ON q.id=i.question_id AND q.subject_id=a.subject_id
+            JOIN topics t ON t.id=q.topic_id AND t.subject_id=a.subject_id AND t.name=i.topic_name
+            JOIN subjects s ON s.id=a.subject_id
+            WHERE a.status='completed' AND study_local_day(a.completed_at) BETWEEN ? AND ?
+            GROUP BY s.id, t.id
+        )
+        SELECT * FROM scores WHERE correct < questions
+        ORDER BY 1.0 * correct / questions, (questions - correct) DESC, subject_id, topic_id
+        LIMIT 1
+        """, (start.isoformat(), today.isoformat())).fetchone()
+    return dict(row) if row is not None else None
+
+
 def statistics_report(db, period="Last 7 days", *, today=None):
     """Return one consistent snapshot. UTC events are bucketed in system local time.
 

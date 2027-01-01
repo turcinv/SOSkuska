@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG.md) · [Čeština](CHANGELOG.md) · [Slovenčina](../sk/CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
+## Nevydáno
+
+- Mochi doporučí téma k procvičení podle nedávných výsledků a otevře nastavení testu pro toto téma.
+
 ## 0.37.0 — 2027-01-01
 
 - Sjednocení nadpisů karet, obrysových ikon, barev motivu a rozestupů v aplikaci.
