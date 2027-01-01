@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Keep the selected sidebar highlight aligned with its icon and label after layout changes.
+
 - Add subtle hover and press colors to study buttons, sidebar navigation, and confirmation actions.
 
 - Add custom Mochi illustrations to empty study screens in light and dark mode.

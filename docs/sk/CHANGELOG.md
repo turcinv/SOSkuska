@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Zvýraznenie vybranej položky bočného panela po zmene rozloženia správne obklopuje ikonu aj popis.
+
 - Pridať jemné farebné zvýraznenie pri prejdení kurzorom a stlačení študijných tlačidiel, bočnej navigácie a potvrdení.
 
 - Pridať vlastné ilustrácie Mochi na prázdne študijné obrazovky vo svetlom aj tmavom motíve.

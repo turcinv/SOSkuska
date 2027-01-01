@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Zvýraznění vybrané položky postranního panelu po změně rozložení správně obklopuje ikonu i popisek.
+
 - Přidat jemné barevné zvýraznění při najetí a stisku studijních tlačítek, postranní navigace a potvrzení.
 
 - Přidat vlastní ilustrace Mochi na prázdné studijní obrazovky ve světlém i tmavém motivu.

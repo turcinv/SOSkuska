@@ -110,7 +110,7 @@ Decorative images (banner scene, avatar, paws, tile icons, sidebar tail) are dra
 
 `empty_states.py` draws Mochi scenes from the shared face and keeps the existing localized notices alongside the art. Pass a scene for an empty study list or report. Use the plain notice for search and filter misses. Cache Pillow pixels only so each widget creates its image in the current Tk interpreter.
 
-`FeedbackButton` paints hover and press colors through a widget-local Tk binding tag. Keep the existing button handler responsible for command dispatch. Tag new child labels after text or image changes and cancel press work on hide or destruction. The configured palette remains available through `cget` during visual feedback.
+`FeedbackButton` paints hover and press colors through a dedicated Tk binding tag. Never give a child label the button's own window tag. Its Configure events would overwrite the size of the button's canvas drawing. Keep the existing button handler responsible for command dispatch. Tag new labels after text or image changes and cancel press work on hide or destruction. The configured palette remains available through `cget` during visual feedback.
 
 ## In-app Help
 
