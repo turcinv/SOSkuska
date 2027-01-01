@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Sjednocení nadpisů karet, obrysových ikon, barev motivu a rozestupů v aplikaci.
+
 - Zvýraznění vybrané položky postranního panelu po změně rozložení správně obklopuje ikonu i popisek.
 
 - Přidat jemné barevné zvýraznění při najetí a stisku studijních tlačítek, postranní navigace a potvrzení.

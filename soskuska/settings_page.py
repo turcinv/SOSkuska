@@ -21,7 +21,7 @@ class SettingsPage(ctk.CTkFrame):
         self.pending_reload = False
         self.grid_columnconfigure(0, weight=1)
         self.status=ui_kit.page_header(app,self,tr(app,'Settings'),
-            tr(app,'Preferences stay on this device. Save to apply and remember them.')).status
+            tr(app,'Preferences stay on this device. Save to apply and remember them.'), icon='Settings').status
         self.preferences_grid=app.frame(self)
         self.preferences_grid.grid(row=1,column=0,sticky='ew')
         study=ui_kit.section_card(app,self.preferences_grid,tr(app,'Study'))

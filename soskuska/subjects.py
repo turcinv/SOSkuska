@@ -21,7 +21,7 @@ class SubjectPage(ctk.CTkFrame):
         self.subject_cards = []
         self.grid_columnconfigure(0, weight=1)
         header = ui_kit.page_header(app, self, tr(self.app, 'My Subjects'),
-                                    tr(self.app, 'Your subjects, exam dates and focused study time.'))
+                                    tr(self.app, 'Your subjects, exam dates and focused study time.'), icon='My Subjects')
         self.add_button = app.button(ui_kit.header_actions(app, header), tr(self.app, '+ New subject'), self.show_form, primary=True, width=140)
         self.add_button.pack(side="left")
 

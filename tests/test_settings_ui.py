@@ -152,6 +152,7 @@ class SettingsUiTests(unittest.TestCase):
               patch.object(ctk.CTkFrame, '__init__', return_value=None),
               patch.object(SettingsPage, 'grid_columnconfigure'),
               patch.object(SettingsPage, 'bind'),
+              patch.object(ctk, 'CTkLabel'),
               patch.object(ctk, 'CTkEntry', side_effect=lambda *args, **kwargs: Entry()),
               patch.object(ctk, 'CTkOptionMenu'),
               patch.object(ctk, 'CTkCheckBox'),

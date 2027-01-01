@@ -30,7 +30,7 @@ class QuestionBankPage(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=1)
 
         app.button(self, tr(self.app, '← My Subjects'), lambda: app.navigate("My Subjects"), width=140).grid(row=0, column=0, sticky="w", pady=(0, 16))
-        header = ui_kit.page_header(app, self, tr(self.app, 'Question bank'), row=1)
+        header = ui_kit.page_header(app, self, tr(self.app, 'Question bank'), icon='Question bank', row=1)
         self.heading = header.title
         self.count_label = header.status
         actions = ui_kit.header_actions(app, header)

@@ -11,11 +11,9 @@ MONTHS = ('January','February','March','April','May','June','July','August',
           'September','October','November','December')
 
 
-def nav_icon(name, active=False):
-    """Small line icons drawn locally, with no external assets or Tk globals."""
-    image=Image.new('RGBA',(72,72))
-    draw=ImageDraw.Draw(image)
-    color=C['nav_accent'][0] if active else C['nav_secondary'][0]
+def _line_icon(name, color):
+    image = Image.new('RGBA', (72, 72))
+    draw = ImageDraw.Draw(image)
     def line(points):draw.line([(x*3,y*3) for x,y in points],fill=color,width=4,joint='curve')
     def box(rect,radius=2):draw.rounded_rectangle(tuple(n*3 for n in rect),radius=radius*3,outline=color,width=4)
     if name=='Dashboard':
@@ -26,6 +24,14 @@ def nav_icon(name, active=False):
         box((7,4,21,17));line([(4,8),(4,20),(17,20)])
     elif name=='Practice Tests':
         box((5,3,19,21));line([(8,9),(10,11),(15,6)]);line([(8,16),(15,16)])
+    elif name=='Question bank':
+        box((5,3,19,21))
+        for y in (8, 12, 16):
+            line([(8,y),(16,y)])
+    elif name=='Knowledge map':
+        line([(5,12),(12,6),(19,9)]);line([(5,12),(12,18),(19,15)])
+        for x,y in ((5,12),(12,6),(19,9),(12,18),(19,15)):
+            draw.ellipse(((x-1.6)*3,(y-1.6)*3,(x+1.6)*3,(y+1.6)*3), fill=color)
     elif name=='AI Tutor':
         line([(12,2),(14,9),(21,12),(14,15),(12,22),(10,15),(3,12),(10,9),(12,2)])
     elif name=='Statistics':
@@ -40,7 +46,19 @@ def nav_icon(name, active=False):
         for angle in range(0,360,45):
             a=math.radians(angle)
             line([(12+6*math.cos(a),12+6*math.sin(a)),(12+9*math.cos(a),12+9*math.sin(a))])
-    return ctk.CTkImage(light_image=image,dark_image=image,size=(22,22))
+    return image
+
+
+def nav_icon(name, active=False):
+    """Render the shared icon on the sidebar's always-dark palette."""
+    image = _line_icon(name, C['nav_accent'][0] if active else C['nav_secondary'][0])
+    return ctk.CTkImage(light_image=image, dark_image=image, size=(22, 22))
+
+
+def header_icon(name):
+    """Use the same line art in each theme's accent color."""
+    light, dark = (_line_icon(name, color) for color in C['accent'])
+    return ctk.CTkImage(light_image=light, dark_image=dark, size=(22, 22))
 
 
 def _rgb(value):

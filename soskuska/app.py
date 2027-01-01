@@ -45,6 +45,7 @@ from text_search import matches
 from study_today import plan as study_plan
 from branding import sidebar_logo, install_window_icon
 from ai_generation_panel import generation_busy, refresh_generator_destinations, shutdown_generators
+import ui_kit
 
 APP_VERSION = '0.36.0'
 
@@ -109,25 +110,25 @@ class Dashboard(ctk.CTk):
         self.build_content()
         self.backup_notice=self.label(self,'',12,'hover',wraplength=900)
         self.subject_page = SubjectPage(self.scroll, self)
-        self.subject_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+        ui_kit.mount_page(self.subject_page)
         self.subject_page.grid_remove()
         self.question_bank = QuestionBankPage(self.scroll, self)
-        self.question_bank.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+        ui_kit.mount_page(self.question_bank)
         self.question_bank.grid_remove()
         self.practice_page = PracticePage(self.scroll, self)
-        self.practice_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+        ui_kit.mount_page(self.practice_page)
         self.practice_page.grid_remove()
         self.flashcard_page = FlashcardPage(self.scroll, self)
-        self.flashcard_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+        ui_kit.mount_page(self.flashcard_page)
         self.flashcard_page.grid_remove()
         self.statistics_page = StatisticsPage(self.scroll, self)
-        self.statistics_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+        ui_kit.mount_page(self.statistics_page)
         self.statistics_page.grid_remove()
         self.tutor_page = TutorPage(self.scroll, self)
-        self.tutor_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+        ui_kit.mount_page(self.tutor_page)
         self.tutor_page.grid_remove()
         self.settings_page = SettingsPage(self.scroll, self)
-        self.settings_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+        ui_kit.mount_page(self.settings_page)
         self.settings_page.grid_remove()
         self.help_page = None  # Built on first use: startup time is budgeted in CI.
         self.help_origin = None
@@ -248,20 +249,20 @@ class Dashboard(ctk.CTk):
         self.scroll.grid(row=0,column=1,sticky='nsew')
         self.scroll.grid_columnconfigure(0,weight=1)
         self.content=self.frame(self.scroll)
-        self.content.grid(row=0,column=0,sticky='ew',padx=28,pady=28)
+        ui_kit.mount_page(self.content)
         self.content.grid_columnconfigure(0,weight=1)
         head=self.frame(self.content)
-        head.grid(row=0,column=0,sticky='ew',pady=(0,24))
+        head.grid(row=0,column=0,sticky='ew',pady=(0,ui_kit.PAGE_GAP))
         head.grid_columnconfigure(0,weight=1)
         greeting=self.frame(head)
         greeting.grid(row=0,column=0,sticky='ew')
         greeting.grid_columnconfigure(1,weight=1)
         self.greeting_paw=paw_icon(24)
-        self.dashboard_title=self.label(greeting,tr(self,'Good to see you back!'),30,bold=True,wraplength=1000)
+        self.dashboard_title=self.label(greeting,tr(self,'Good to see you back!'),ui_kit.TITLE_SIZE,bold=True,wraplength=1000)
         self.dashboard_title.grid(row=0,column=0,sticky='w')
         self.greeting_paw_label=ctk.CTkLabel(greeting,text='',image=self.greeting_paw,fg_color='transparent',text_color=C['text'])
         self.greeting_paw_label.grid(row=0,column=1,sticky='w',padx=(10,0))
-        self.dashboard_subtitle=self.label(greeting,tr(self,'Ready for another study session?'),14,'secondary',wraplength=1000)
+        self.dashboard_subtitle=self.label(greeting,tr(self,'Ready for another study session?'),ui_kit.STATUS_SIZE,'secondary',wraplength=1000)
         self.dashboard_subtitle.grid(row=1,column=0,columnspan=2,sticky='ew',pady=(4,0))
         profile=self.frame(head)
         profile.grid(row=0,column=1,sticky='ne',padx=(16,0))
@@ -501,8 +502,8 @@ class Dashboard(ctk.CTk):
         self.subject_search_label=self.label(header,tr(self,'Search subjects…'),10,'secondary')
         self.subject_search_label.grid(row=0,column=1,sticky='w',padx=(12,10))
         self.query=ctk.StringVar();self.query.trace_add('write',lambda *_:self.filter_subjects())
-        self.search=ctk.CTkEntry(header,placeholder_text=tr(self,'Search subjects…'),width=180,height=36,corner_radius=18,
-            textvariable=self.query,fg_color=C['card'],border_width=1,border_color=C['outline'],text_color=C['text'],font=self.font(12),placeholder_text_color=C['secondary'])
+        self.search=ui_kit.search_entry(self, header, self.query,
+                                        placeholder_text=tr(self,'Search subjects…'),width=180)
         self.search.grid(row=1,column=1,padx=(12,10))
         self.manage_subjects_button=self.button(header,tr(self,'Manage subjects'),lambda:self.navigate('My Subjects'),width=140)
         self.manage_subjects_button.grid(row=0,column=2,rowspan=2)
@@ -752,7 +753,7 @@ class Dashboard(ctk.CTk):
         if name == "Help":
             if self.help_page is None:
                 self.help_page = HelpPage(self.scroll, self)
-                self.help_page.grid(row=0, column=0, sticky="ew", padx=28, pady=28)
+                ui_kit.mount_page(self.help_page)
             self.show_page_view(self.help_page)
             # Help opens on the topic of the page it was opened from.
             self.help_page.open(previous, closed)
@@ -1034,7 +1035,7 @@ class Dashboard(ctk.CTk):
         self.cancel_focus_reveal()
         self.cancel_focus_discard()
         self.content.grid_remove()
-        self.focus_room.grid(row=0, column=0, sticky='ew', padx=28, pady=28)
+        ui_kit.mount_page(self.focus_room)
         self.focus_room.render()
         self.scroll.scroll_to_top()
 

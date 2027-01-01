@@ -11,17 +11,40 @@ import customtkinter as ctk
 
 from localization_widgets import LocalizedOptionMenu
 from panel_layout import wrap_labels
+from studio_widgets import header_icon
 from theme import COLORS as C
 
 TITLE_SIZE = 28
 STATUS_SIZE = 13
 SECTION_SIZE = 18
 INSET = 18
+PAGE_INSET = 28
+PAGE_GAP = 16
 FIELD_HEIGHT = 38
 HIGHLIGHT_STEP_MS = 90
 
 
-def page_header(app, parent, title, status='', *, row=0, pady=(0, 16)):
+def mount_page(page):
+    page.grid(row=0, column=0, sticky='ew', padx=PAGE_INSET, pady=PAGE_INSET)
+
+
+def title_row(app, card, title, icon, *, size=TITLE_SIZE):
+    row = app.frame(card)
+    row.grid(row=0, column=0, sticky='ew', padx=INSET, pady=(16, 6))
+    row.grid_columnconfigure(1, weight=1)
+    badge = ctk.CTkLabel(row, text='', image=header_icon(icon), width=36, height=36,
+                         corner_radius=10, fg_color=C['selected'], text_color=C['text'])
+    badge.grid(row=0, column=0, sticky='nw', padx=(0, 12))
+    text = app.frame(row)
+    text.grid(row=0, column=1, sticky='ew')
+    text.grid_columnconfigure(0, weight=1)
+    label = app.label(text, title, size, bold=True)
+    label.grid(row=0, column=0, sticky='ew')
+    wrap_labels(text, app, inset=0)
+    return label
+
+
+def page_header(app, parent, title, status='', *, icon, row=0, pady=(0, PAGE_GAP)):
     """A page's header card: title (row 0), status line (row 1), free rows from 2.
 
     Pages add their own controls at rows >= 2 (usually `actions` from
@@ -30,8 +53,7 @@ def page_header(app, parent, title, status='', *, row=0, pady=(0, 16)):
     card = app.frame(parent, card=True)
     card.grid(row=row, column=0, sticky='ew', pady=pady)
     card.grid_columnconfigure(0, weight=1)
-    title_label = app.label(card, title, TITLE_SIZE, bold=True)
-    title_label.grid(row=0, column=0, sticky='ew', padx=INSET, pady=(16, 6))
+    title_label = title_row(app, card, title, icon)
     status_label = app.label(card, status, STATUS_SIZE, 'secondary')
     status_label.grid(row=1, column=0, sticky='ew', padx=INSET, pady=(0, 16))
     wrap_labels(card, app)
@@ -88,7 +110,8 @@ def search_entry(app, parent, variable=None, **kwargs):
         kwargs['textvariable'] = variable
     return ctk.CTkEntry(parent, height=FIELD_HEIGHT, corner_radius=18,
                         fg_color=C['card'], border_width=1, border_color=C['outline'],
-                        text_color=C['text'], font=app.font(13), **kwargs)
+                        text_color=C['text'], placeholder_text_color=C['secondary'],
+                        font=app.font(13), **kwargs)
 
 
 def set_emphasis(app, button, primary):

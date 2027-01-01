@@ -35,7 +35,8 @@ class PracticePage(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=1)
         # Header card in row 0; row 1 stays free so later rows keep their numbers.
         self.status = ui_kit.page_header(app, self, tr(self.app, 'Practice Tests'),
-                                         tr(self.app, 'Answers are saved on this device. Results appear after submission.')).status
+                                         tr(self.app, 'Answers are saved on this device. Results appear after submission.'),
+                                         icon='Practice Tests').status
         self.setup = app.frame(self)
         self.setup.grid(row=3, column=0, sticky="ew")
         self.setup.grid_columnconfigure(0, weight=1)

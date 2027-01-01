@@ -77,8 +77,7 @@ class KnowledgeMap(ctk.CTkFrame):
         header = app.frame(self, card=True)
         header.grid(row=0, column=0, sticky='ew', pady=(0, 12))
         header.grid_columnconfigure(0, weight=1)
-        app.label(header, tr(app, 'Knowledge map'), 22, bold=True).grid(
-            row=0, column=0, sticky='ew', padx=18, pady=(14, 4))
+        ui_kit.title_row(app, header, tr(app, 'Knowledge map'), 'Knowledge map', size=ui_kit.SECTION_SIZE)
         app.label(header, tr(app, 'Topics from completed practice tests in the selected period.'),
                   13, 'secondary').grid(row=1, column=0, sticky='ew', padx=18)
         app.label(header, tr(app, 'Select a subject to fold its branch or a topic to see its results.'),

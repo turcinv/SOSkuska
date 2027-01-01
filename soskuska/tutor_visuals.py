@@ -1,10 +1,11 @@
 """Local artwork and transcript styles for AI Study Studio."""
 import customtkinter as ctk
 from PIL import Image, ImageDraw
+from theme import COLORS as C
 
 
-HERO = ('#EEE7FA', '#302741')
-HERO_BORDER = ('#D5C7EC', '#56476D')
+HERO = C['selected']
+HERO_BORDER = C['outline']
 CHAT = '#24212D'
 CHAT_TEXT = '#F2EDF8'
 MOCHI_FUR = '#DCCDF4'

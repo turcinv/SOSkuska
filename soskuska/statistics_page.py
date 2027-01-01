@@ -26,7 +26,7 @@ class StatisticsPage(ctk.CTkFrame):
         self.knowledge_map = None
         self.grid_columnconfigure(0, weight=1)
         header = ui_kit.page_header(app, self, tr(app,'Statistics'),
-                                    tr(app,'Saved activity only. Choose a period or refresh the report.'))
+                                    tr(app,'Saved activity only. Choose a period or refresh the report.'), icon='Statistics')
         self.status = header.status
         toolbar = ui_kit.header_actions(app, header)
         toolbar.grid_configure(sticky='ew')  # Refresh stays at the card's right edge.
