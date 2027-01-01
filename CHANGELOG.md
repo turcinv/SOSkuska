@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Mochi celebrates a perfect practice test or encourages you to retry missed questions.
+
 - Mochi suggests a topic to practise based on your recent test results and opens practice setup for it.
 
 ## 0.37.0 — 2027-01-01

@@ -38,7 +38,7 @@ def draw_mochi_face(draw, state):
     draw.arc((96, 111, 108, 124), 25, 180, fill=ink, width=3)
 
 
-def mochi_image(state, *, sparkle=0):
+def mochi_image(state, *, sparkle=0, size=72):
     """Draw a small, high-DPI cat portrait in the existing brand palette."""
     image = Image.new('RGBA', (192, 192))
     draw = ImageDraw.Draw(image)
@@ -68,7 +68,7 @@ def mochi_image(state, *, sparkle=0):
     elif state != 'resting':
         draw.polygon(((151, 29), (156, 40), (167, 45), (156, 50),
                       (151, 61), (146, 50), (135, 45), (146, 40)), fill='#C9B6F2')
-    return ctk.CTkImage(light_image=image, dark_image=image, size=(72, 72))
+    return ctk.CTkImage(light_image=image, dark_image=image, size=(size, size))
 
 
 def style_transcript(widget):

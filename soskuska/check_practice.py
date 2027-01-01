@@ -124,6 +124,8 @@ def run_check(path, resume=False):
         assert app.store.practice_history()[0]["correct"] == 1
         assert app.store.practice_history()[0]["answered"] == 1
         assert not page.finishing
+        assert page.mochi_reaction.cget("text") == app.translator.text(
+            "Mochi is cheering you on. Try the questions you missed.")
         # Source edits/deletion must not rewrite the completed review.
         old_id = aid
         sid = app.store.practice_attempt(aid)["subject_id"]
@@ -156,6 +158,8 @@ def run_check(path, resume=False):
             page.tick()
         result = app.store.practice_attempt(aid)
         assert result["status"] == "completed" and result["correct"] == 1
+        assert page.mochi_reaction.cget("text") == app.translator.text(
+            "Mochi celebrates with you. All answers are correct!")
         assert result["completed_at"] == deadline.isoformat()
         later(background_completion)
 

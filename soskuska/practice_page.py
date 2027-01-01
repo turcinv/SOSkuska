@@ -6,8 +6,10 @@ import sqlite3
 import customtkinter as ctk
 from content import DIFFICULTIES
 from empty_states import EmptyState
+from panel_layout import wrap_labels
 from question_explanation import MODES, read_prompt
 from study_time import display_time
+from tutor_visuals import mochi_image
 import ui_kit
 from practice import MissingPracticeError, PracticeChangedError, PracticeCompletedError, expired, seconds_left, utc_now
 
@@ -696,8 +698,19 @@ class PracticePage(ctk.CTkFrame):
         self.app.label(summary, tr(self.app, '{v0} · {v1}/{v2} correct · {v3}%', v0=attempt['subject_name'], v1=attempt['correct'], v2=attempt['question_count'], v3=score), 24, bold=True, wraplength=650).grid(row=0, column=0, sticky="ew", padx=18, pady=(16, 6))
         self.app.label(summary, tr(self.app, 'Completed {v0} · {v1} answered · {v2} unanswered', v0=self.local_time(attempt['completed_at']), v1=attempt['answered'], v2=attempt['question_count'] - attempt['answered']), 13, "secondary", wraplength=650).grid(row=1, column=0, sticky="ew", padx=18, pady=(0, 16))
         missed = sum(item["selected_option"] != item["correct_option"] for item in items)
+        reaction = ctk.CTkFrame(summary, fg_color=C['selected'], corner_radius=12)
+        reaction.grid(row=2, column=0, sticky="ew", padx=18, pady=(0, 16))
+        reaction.grid_columnconfigure(1, weight=1)
+        picture = mochi_image('studying' if missed else 'success', size=48)
+        ctk.CTkLabel(reaction, text='', image=picture, width=48, height=48,
+                     text_color=C['text']).grid(row=0, column=0, padx=10, pady=8)
+        message = ('Mochi is cheering you on. Try the questions you missed.' if missed
+                   else 'Mochi celebrates with you. All answers are correct!')
+        self.mochi_reaction = self.app.label(reaction, tr(self.app, message), 13, bold=True)
+        self.mochi_reaction.grid(row=0, column=1, sticky="ew", padx=(0, 12), pady=8)
+        wrap_labels(reaction, self.app, inset=80)
         retry_row = self.app.frame(summary)
-        retry_row.grid(row=2, column=0, sticky="ew", padx=18, pady=(0, 16))
+        retry_row.grid(row=3, column=0, sticky="ew", padx=18, pady=(0, 16))
         retry_row.grid_columnconfigure(1, weight=1)
         self.retry_button = self.app.button(retry_row, tr(self.app, 'Retry wrong questions ({v0})', v0=missed),
             lambda aid=attempt_id: self.retry_wrong(aid), primary=bool(missed) and active is None, width=220)
