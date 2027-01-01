@@ -19,6 +19,7 @@ def check(app):
     room = app.focus_room
     assert room.winfo_ismapped() and not app.content.winfo_ismapped()
     assert room.phase == 'ready' and room.clock.time_label.cget('text') == '15:00'
+    assert room.status.cget('text') == 'Mochi suggests adding a subject for your first focus session.'
     assert room.start.winfo_rootx() + room.start.winfo_width() <= app.winfo_rootx() + app.winfo_width(), (
         app.winfo_geometry(), app.winfo_rootx(), room.winfo_geometry(), room.winfo_rootx(),
         room.start.winfo_geometry(), room.start.winfo_rootx())
@@ -39,9 +40,14 @@ def check(app):
     checkpoint = app.focus_run_id
     assert room.phase == 'active' and checkpoint is not None
     assert not room.start_notice.winfo_manager()
+    assert room.status.cget('text') == 'Mochi is studying with you. Give this task your full attention.'
+    with patch.object(app, 'elapsed', return_value=app.focus_target - 15):
+        room.render()
+        assert room.status.cget('text') == 'Almost there! Mochi suggests noting where to pick up next time.'
     app.running_since -= 30
     room.pause.invoke()
     assert room.phase == 'paused' and app.running_since is None
+    assert room.status.cget('text') == 'Mochi is here when you’re ready. Resume anytime, or finish to save your time.'
     assert room.clock.percent > 0
     app.navigate('Statistics')
     assert not app.focus_room_visible() and app.focus_run_id == checkpoint
@@ -91,7 +97,7 @@ def check(app):
         room.render()
         assert room.phase == 'break' and room.celebration_started is None
         assert room.avatar.cget('image') is room.mochi_images['sleeping']
-        assert room.status.cget('text') == 'Mochi is resting during the break'
+        assert room.status.cget('text') == 'Mochi is resting too. Take a moment to stretch or look away from the screen.'
     room.break_until = time.monotonic() - 1
     room.render()
     assert room.phase == 'saved' and app.store.pending_focus() is None

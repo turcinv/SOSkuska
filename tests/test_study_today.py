@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'soskuska'))
 from storage import Store
-from study_today import plan
+from study_today import mochi_tip, plan
 
 NOW = datetime(2026, 12, 1, 9, tzinfo=timezone.utc)
 TODAY = date(2026, 12, 1)
@@ -46,6 +46,7 @@ class StudyTodayTests(unittest.TestCase):
         data = self.snapshot()
         self.assertEqual([d['name'] for d in data['due_decks']], ['Big', 'Small'])
         item = plan(data)[0]
+        self.assertIn('before you flip', mochi_tip([item]))
         self.assertEqual((item['kind'], item['deck_id'], item['due'], item['total_due'], item['decks']),
                          ('cards', big, 5, 7, 2))
 
@@ -64,6 +65,7 @@ class StudyTodayTests(unittest.TestCase):
         self.store.complete_practice(second)
         self.store.delete_subject(sid, self.store.subject_deletion_state(sid))  # History keeps its snapshot.
         item = plan(self.snapshot())[0]
+        self.assertIn('in your own words', mochi_tip([item]))
         self.assertEqual((item['kind'], item['attempt_id'], item['missed'], item['total'], item['subject']),
                          ('mistakes', second, 3, 3, 'Chemistry'))
 

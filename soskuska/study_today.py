@@ -16,6 +16,21 @@ from study_time import local_day
 
 URGENT_DAYS = 3
 MISTAKES_DAYS = 7
+MOCHI_TIPS = {
+    "cards": "Mochi suggests saying your answer before you flip each card.",
+    "mistakes": "Mochi suggests picking one mistake and explaining the correct answer in your own words.",
+    "exam": "Mochi suggests starting with a short test, then revisiting what you missed.",
+}
+
+
+def mochi_tip(items):
+    """Choose a study technique for the first suggestion in the existing plan."""
+    if not items:
+        return "Mochi suggests choosing one small task for your next study session."
+    first = items[0]
+    if first["kind"] == "exam" and not first["questions"]:
+        return "Mochi suggests turning one idea from your exam notes into a practice question."
+    return MOCHI_TIPS[first["kind"]]
 
 
 def plan(snapshot):

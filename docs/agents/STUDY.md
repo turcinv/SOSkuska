@@ -69,6 +69,8 @@ Deck/topic saves compare the original editable fields under BEGIN IMMEDIATE; con
 
 ## What to study today (v0.33)
 
+Choose the Dashboard Mochi tip from the same ordered study plan that drives its cards. A failed refresh keeps the previous tip and cards together. Focus Room guidance uses the rendered timer phase and remaining time, with recovery notices and save failures taking priority.
+
 `Store.study_today()` is read-only and uses one deferred `BEGIN`; never call `practice_history_page` or other methods that open their own transaction inside it. `study_today.plan` stays pure (no Tk/SQL). The Dashboard reads before rebuilding the panel, so a failed read keeps the previous suggestions and the shared `refresh_data` retry applies. Open buttons must not replace work in progress: the flashcard shortcut refuses while a deck/card form is open, and `PracticePage.prepare_for` leaves an unfinished test in front. Wrap widths come from the shared `today_items` width (equal-column lesson); the only Configure binding is on that persistent container. `check_study_today.py` covers order, shortcuts, kept drafts, layouts, failed reads and the empty state.
 
 ## Retry wrong questions (v0.33)

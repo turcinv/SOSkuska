@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Mochi nabízí tipy k učení na hlavní stránce a povzbuzení během soustředění.
+
 - Mochi oslaví bezchybný test nebo vás povzbudí k procvičení otázek, které se nepodařily.
 
 - Mochi doporučí téma k procvičení podle nedávných výsledků a otevře nastavení testu pro toto téma.

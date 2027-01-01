@@ -42,7 +42,7 @@ from studio_widgets import (FocusClock, MonthAgenda, MONTHS, nav_icon, paw_icon,
                             cat_avatar, study_scene, sidebar_decor)
 from panel_layout import wrap_labels
 from text_search import matches
-from study_today import plan as study_plan
+from study_today import mochi_tip, plan as study_plan
 from branding import sidebar_logo, install_window_icon
 from ai_generation_panel import generation_busy, refresh_generator_destinations, shutdown_generators
 import ui_kit
@@ -393,14 +393,18 @@ class Dashboard(ctk.CTk):
         self.today_panel.grid_columnconfigure(0,weight=1)
         self.today_title=self.label(self.today_panel,tr(self,'What to study today'),16,bold=True)
         self.today_title.grid(row=0,column=0,sticky='w',padx=18,pady=(14,8))
+        self.today_tip=self.label(self.today_panel,'',13,'secondary')
+        self.today_tip.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,12))
+        wrap_labels(self.today_panel,self)
         self.today_items=self.frame(self.today_panel)
-        self.today_items.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,16))
+        self.today_items.grid(row=2,column=0,sticky='ew',padx=18,pady=(0,16))
         self.today_cards=[];self.today_labels=[];self.today_buttons=[];self.today_columns=None
         # One binding on the persistent container; item cards are rebuilt on refresh.
         self.today_items.bind('<Configure>',lambda _event:self.layout_today(),add='+')
 
     def refresh_today(self):
         items=study_plan(self.store.study_today())  # Read first: a failed read keeps the old panel.
+        self.today_tip.configure(text=tr(self,mochi_tip(items)))
         for card in self.today_cards:card.destroy()
         self.today_cards=[];self.today_labels=[];self.today_buttons=[];self.today_columns=None
         self.today_entries=items

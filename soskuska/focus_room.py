@@ -15,12 +15,12 @@ BREAK_SECONDS = 5 * 60
 CELEBRATION_STEP = 0.35
 # Clock caption, Mochi artwork, and companion message for each visible phase.
 STATES = {
-    'ready': ('Focus session', 'waiting', 'Mochi is ready'),
-    'active': ('Focus', 'studying', 'Mochi is studying with you'),
-    'paused': ('Paused', 'resting', 'Mochi is taking a breather'),
+    'ready': ('Focus session', 'waiting', 'Mochi suggests picking one task before you start.'),
+    'active': ('Focus', 'studying', 'Mochi is studying with you. Give this task your full attention.'),
+    'paused': ('Paused', 'resting', 'Mochi is here when you’re ready. Resume anytime, or finish to save your time.'),
     'failed': ('Paused', 'waiting', ''),
     'saved': ('Focus session', 'success', 'Mochi celebrates your saved session'),
-    'break': ('Break', 'sleeping', 'Mochi is resting during the break'),
+    'break': ('Break', 'sleeping', 'Mochi is resting too. Take a moment to stretch or look away from the screen.'),
     'recovery': ('Focus session', 'waiting', 'Check the Dashboard for your saved session.'),
 }
 
@@ -158,6 +158,10 @@ class FocusRoom(ctk.CTkFrame):
                      'recovery' if app.recovery_panel.winfo_manager() else
                      'saved' if self.saved else 'ready')
         caption, artwork, message = STATES[phase]
+        if phase == 'ready' and not app.subject_ids:
+            message = 'Mochi suggests adding a subject for your first focus session.'
+        elif phase == 'active' and 0 < remaining <= min(60, total // 4):
+            message = 'Almost there! Mochi suggests noting where to pick up next time.'
         self.render_mochi(phase, artwork, message, now)
         if phase != self.phase:
             self.phase = phase
