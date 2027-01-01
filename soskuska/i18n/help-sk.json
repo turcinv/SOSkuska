@@ -173,7 +173,7 @@
         {"text": "V rozbore režimu **Ústna skúška** vyberte **Uložiť ako kartičku**. Vyberte balíček, upravte obe strany a zvoľte **Uložiť kartičku**. Po uložení zvoľte **Otvoriť balíček** a uloženú kartičku nájdete v sekcii **Kartičky**."},
         {"text": "V ponuke **Odpoveď pre kartičku** vyberte dokončenú odpoveď z chatu a zvoľte **Uložiť ako kartičku**. Upravte obe strany, vyberte balíček a kartičku uložte. Funguje to aj offline z uloženej konverzácie."},
         {"text": "Zvoľte **Študijný predmet**, aby sa po výbere **Odoslať** pripojili súvisiace úryvky z opisu predmetu, uložených otázok a kartičiek. Pre bežný chat zvoľte **Bez materiálov predmetu**."},
-        {"text": "Zvoľte **Čo si mám precvičiť?** na odporúčanie témy s nízkou úspešnosťou v dokončených testoch za posledných 30 dní. Funguje aj offline. **Otvoriť nastavenie testu** vyberie tému bez spustenia testu."},
+        {"text": "Zvoľte **Čo si mám precvičiť?** na odporúčanie témy s nízkou úspešnosťou v dokončených testoch za posledných 30 dní. Odporúčanie funguje offline a používa výsledky otázok stále priradených k zodpovedajúcej téme. Premenované témy vyžadujú nové výsledky. **Otvoriť nastavenie testu** vyberie tému bez spustenia testu."},
         {"heading": "Súkromie a obmedzenia"},
         {"bullets": [
           "**Pripojiť / obnoviť** načíta zoznam modelov a **Odoslať** odošle aktuálny chat.",

@@ -86,6 +86,8 @@ class StatisticsTests(unittest.TestCase):
         question = self.store.create_question(self.sid, "What is a limit?",
                                               ["yes", "no", "maybe", "never"], 0, topic_id=topic)
         self.practice(TODAY, correct=0, topic=topic)
+        self.store.update_topic(topic, "Renamed limits")
+        self.assertIsNone(self.store.weakest_practice_topic(today=TODAY))
         self.store.delete_topic(topic)
         replacement = self.store.create_topic(self.sid, "Limits")
         self.store.create_question(self.sid, "What does this approach?",
