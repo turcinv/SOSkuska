@@ -131,6 +131,11 @@ def run_check(path, resume=False):
         sid = app.store.practice_attempt(aid)["subject_id"]
         app.store.delete_subject(sid)
         page.view_result(old_id)
+        app.update_idletasks()
+        reaction = page.mochi_reaction
+        assert reaction.cget("text") == app.translator.text(
+            "Mochi is cheering you on. Try the questions you missed.")
+        assert reaction.winfo_rootx() + reaction.winfo_width() <= app.winfo_rootx() + app.winfo_width()
         assert app.store.practice_items(aid)[0]["prompt"].startswith("Question")
         assert app.store.practice_attempt(aid)["subject_name"] == "Математика – skúška"
         later(timed_test)
