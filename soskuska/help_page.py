@@ -27,7 +27,7 @@ class HelpPage(ctk.CTkFrame):
         self.wrap = 560
         self.grid_columnconfigure(0, weight=1)
         self.intro = tr(app, 'Short guides to every part of SOSkúška. Help works offline and never changes your data.')
-        page = ui_kit.page_header(app, self, tr(app, 'Help'), self.intro)
+        page = ui_kit.page_header(app, self, tr(app, 'Help'), self.intro, icon='Help')
         header = page.card
         self.status = page.status
         self.status.grid_configure(columnspan=2, pady=(0, 12))

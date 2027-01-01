@@ -4,6 +4,8 @@
 
 ## Nevydané
 
+- Zjednotenie nadpisov kariet, obrysových ikon, farieb motívu a rozostupov v aplikácii.
+
 - Zvýraznenie vybranej položky bočného panela po zmene rozloženia správne obklopuje ikonu aj popis.
 
 - Pridať jemné farebné zvýraznenie pri prejdení kurzorom a stlačení študijných tlačidiel, bočnej navigácie a potvrdení.

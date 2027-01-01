@@ -16,10 +16,10 @@ Cílem je offline aplikace pro přípravu na zkoušky s jednotným levandulovým
 | Mapa znalostí | Propojené uzly předmětů a témat, výsledky procvičování rozlišené barvou a značkou, počty témat u předmětů, vyhledávání, filtr chyb a zkratky k otázkám, výsledkům, procvičování a kartičkám. | Zatím žádné. |
 | Mochi | Čekání, psaní a dokončení ve studovně, soustředění a přestávka v místnosti a možnost vypnout animace v místnosti pro soustředění. | Přidat krátkou reakci po testu a povzbuzení podle situace. |
 | Místnost pro soustředění | Samostatný časovač, ukazatel průběhu, oslava po uložení sezení a automatická přestávka. | Vyzkoušet celý cyklus a zvážit možnost spustit po přestávce další sezení. |
-| Vizuální úpravy | Kočičí logo, světlý a tmavý motiv, interaktivní denní graf soustředění, zvýraznění karet v postranním panelu, otočení kartičky se zvýrazněním odpovědi, porovnání pokroku podle předmětu, ilustrace Mochi na prázdných obrazovkách a odezva tlačítek při najetí a stisku. | Doladit jednotný vzhled. |
+| Vizuální úpravy | Kočičí logo, světlý a tmavý motiv, interaktivní denní graf soustředění, zvýraznění karet v postranním panelu, otočení kartičky se zvýrazněním odpovědi, porovnání pokroku podle předmětu, ilustrace Mochi na prázdných obrazovkách, odezva tlačítek při najetí a stisku a jednotné nadpisy, obrysové ikony, barvy a rozestupy mezi kartami. | Ověřit při nácviku ukázky. |
 | Propojení AI | Kontext vybraného předmětu, vysvětlení z výsledků testu, kartičky z chatu a poznámky z textové vrstvy PDF pro návrhy. | Přidat doporučení slabého tématu a ověřit možnosti lepší přípravy poznámek z PDF. |
 
-Zbývá doladit jednotný vzhled rozhraní. Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
+Při ukázce vyberte předmět, spusťte ústní zkoušku, odpovězte na otázku, projděte rozbor a uložte a otevřete výslednou kartičku. Tento postup nacvičte před případnými dalšími úpravami.
 
 ## Od 26. listopadu 2026
 

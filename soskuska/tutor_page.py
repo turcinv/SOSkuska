@@ -53,7 +53,7 @@ class TutorPage(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=1)
         hero = ctk.CTkFrame(self, fg_color=HERO, border_color=HERO_BORDER,
                             border_width=1, corner_radius=18)
-        hero.grid(row=0, column=0, columnspan=2, sticky='ew', pady=(0, 14))
+        hero.grid(row=0, column=0, columnspan=2, sticky='ew', pady=(0, ui_kit.PAGE_GAP))
         hero.grid_columnconfigure(1, weight=1)
         self.mochi_images = {state: mochi_image(state) for state in MOCHI_LABELS}
         self.mochi_avatar = ctk.CTkLabel(hero, text='', width=72, height=72)
@@ -61,11 +61,12 @@ class TutorPage(ctk.CTkFrame):
         heading = app.frame(hero)
         heading.grid(row=0, column=1, sticky='ew', padx=(0, 18), pady=(14, 8))
         heading.grid_columnconfigure(0, weight=1)
-        app.label(heading, tr(app, 'AI Tutor'), 30, bold=True).grid(row=0, column=0, sticky='ew')
+        app.label(heading, tr(app, 'AI Tutor'), ui_kit.TITLE_SIZE, bold=True).grid(row=0, column=0, sticky='ew')
         self.mochi_label = app.label(heading, '', 13, 'accent', bold=True)
         self.mochi_label.grid(row=1, column=0, sticky='ew')
         self.set_mochi('waiting')
-        self.status = app.label(heading, tr(app, 'Not connected. Start Ollama, then connect to load its models.'), 13, 'secondary')
+        self.status = app.label(heading, tr(app, 'Not connected. Start Ollama, then connect to load its models.'),
+                                ui_kit.STATUS_SIZE, 'secondary')
         self.status.grid(row=2, column=0, sticky='ew', pady=(2, 0))
         self.exam_toggle = app.button(heading, tr(app, 'Oral exam'), self.toggle_exam)
         self.exam_toggle.grid(row=3, column=0, sticky='w', pady=(8, 2))

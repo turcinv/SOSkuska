@@ -77,7 +77,8 @@ class FlashcardPage(ctk.CTkFrame):
         self.query = ctk.StringVar()
         self.grid_columnconfigure(0, weight=1)
         header = ui_kit.page_header(app, self, tr(self.app, 'Flashcards'),
-                                    tr(self.app, 'Create cards, reveal the answer, then rate how well you recalled it.'))
+                                    tr(self.app, 'Create cards, reveal the answer, then rate how well you recalled it.'),
+                                    icon='Flashcards')
         self.status = header.status
         toolbar = ui_kit.header_actions(app, header)
         self.all_decks_button = app.button(toolbar, tr(self.app, 'All decks'),
@@ -348,7 +349,7 @@ class FlashcardPage(ctk.CTkFrame):
         search = self.app.frame(self.body)
         search.grid(row=2, column=0, sticky="ew", pady=(0, 14))
         search.grid_columnconfigure(0, weight=1)
-        self.search = ui_kit.search_entry(self.app, search, placeholder_text=tr(self.app, 'Search front or back…'), placeholder_text_color=C["secondary"])
+        self.search = ui_kit.search_entry(self.app, search, placeholder_text=tr(self.app, 'Search front or back…'))
         self.app.label(search, tr(self.app, 'Search front or back…'), 11, 'secondary').grid(row=0, column=0, sticky='w', pady=(0,4))
         self.search.grid(row=1, column=0, sticky="ew", padx=(0, 8))
         self.search.insert(0, search_draft)

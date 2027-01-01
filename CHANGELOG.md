@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Align tab headings, line icons, theme colors, and spacing across the app.
+
 - Keep the selected sidebar highlight aligned with its icon and label after layout changes.
 
 - Add subtle hover and press colors to study buttons, sidebar navigation, and confirmation actions.
