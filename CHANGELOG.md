@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · [Čeština](docs/cs/CHANGELOG.md) · [Slovenčina](docs/sk/CHANGELOG.md) · [Русский](docs/ru/CHANGELOG.md)
 
-## Unreleased
+## 0.37.0 — 2027-01-01
 
 - Align tab headings, line icons, theme colors, and spacing across the app.
 
@@ -24,7 +24,7 @@
 
 - Choose a study subject in AI Study Studio to answer with excerpts from its saved materials.
 
-- Open linked flashcard decks from Knowledge Map topics and assign a topic in Edit deck.
+- Open linked flashcard decks from Knowledge Map topics and assign a topic in Edit deck. Schema 12 adds optional deck-to-topic links. Existing decks start without a topic, and backups from schemas 10 and 11 can still be restored.
 
 - Filter the Knowledge Map to topics with wrong or unanswered questions.
 
