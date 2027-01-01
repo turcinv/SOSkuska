@@ -2,7 +2,7 @@
 
 [English](../../CHANGELOG.md) · [Čeština](../cs/CHANGELOG.md) · [Slovenčina](CHANGELOG.md) · [Русский](../ru/CHANGELOG.md)
 
-## Nevydané
+## 0.37.0 — 2027-01-01
 
 - Zjednotenie nadpisov kariet, obrysových ikon, farieb motívu a rozostupov v aplikácii.
 
@@ -24,7 +24,7 @@
 
 - Výber študijného predmetu v AI študovni umožňuje odpovedať s použitím jeho uložených materiálov.
 
-- Prechod z témy na mape znalostí k priradeným balíčkom kartičiek a možnosť priradiť tému v úpravách balíčka.
+- Prechod z témy na mape znalostí k priradeným balíčkom kartičiek a možnosť priradiť tému v úpravách balíčka. Schéma 12 pridáva voliteľné priradenie témy k balíčku. Existujúce balíčky zostanú bez témy a zálohy schém 10 a 11 sa dajú naďalej obnoviť.
 
 - Filtrovanie mapy znalostí na témy s nesprávnymi alebo nezodpovedanými otázkami.
 

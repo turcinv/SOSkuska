@@ -14,7 +14,7 @@ Zápis čeká na SQLite přibližně nejvýše 200 ms. Neúspěšný kontrolní 
 
 Dokončení vloží studijní relaci a označí kontrolní bod v jedné transakci; opakování nevytvoří druhou relaci. Nula sekund nepřidá statistiku. Čas patří místnímu dni dokončení, i po obnově; přes půlnoc se nedělí. Přejmenování/smazání předmětu zachová původní historický název; smazání odstraní jen živý odkaz.
 
-Záloha obsahuje uložené rozpracované, dokončené i zahozené záznamy, nikoli čas od posledního zápisu a neuložené koncepty. Před obnovou vyřeš rozpracované soustředění cílové databáze. Záloha schématu 10 s rozpracovaným záznamem nabídne obnovení po spuštění. Obnova přijímá jen samostatné zálohy schématu 10; staré zálohy nemigruje. Starší databázi nejprve otevři jako samostatnou kopii v této verzi a vytvoř novou zálohu.
+Záloha obsahuje uložené rozpracované, dokončené i zahozené záznamy, nikoli čas od posledního zápisu a neuložené koncepty. Před obnovou vyřeš rozpracované soustředění cílové databáze. Záloha schématu 10 s rozpracovaným záznamem nabídne obnovení po spuštění. Podporovaná schémata uvádí příručka [Záloha a obnova](BACKUP_RESTORE.md). Starší databázi nejprve otevři jako samostatnou kopii v této verzi a vytvoř novou zálohu.
 
 Násilné ukončení může ztratit přibližně posledních pět sekund a zlomek sekundy; zpožděná smyčka nebo chyba zápisu mohou ztrátu zvětšit. Nejde o záruku při výpadku proudu, synchronizaci ani průběžnou zálohu.
 

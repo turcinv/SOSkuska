@@ -14,7 +14,7 @@ Checkpoint writes wait at most about 200 ms for SQLite contention. A failed chec
 
 Completion inserts a study session and marks the focus run completed in one transaction; retry cannot create a second session. Zero seconds creates no statistics row. Time belongs to the local calendar day of completion, including a recovered session. Sessions are not split at midnight. Subject rename/deletion preserves the original historical name; deletion clears only its live reference.
 
-Backups include committed pending checkpoints and completed/discarded records, but omit elapsed time since the last checkpoint and unsaved drafts. Restore requires resolving the target database's pending focus first. Restoring a valid schema-10 backup containing a pending checkpoint offers recovery on the next launch. Restore accepts only standalone schema-10 snapshots; it does not migrate old backups. To export an older database, first open a separate copy in this version and create a new backup.
+Backups include committed pending checkpoints and completed/discarded records, but omit elapsed time since the last checkpoint and unsaved drafts. Restore requires resolving the target database's pending focus first. Restoring a valid schema-10 backup containing a pending checkpoint offers recovery on the next launch. See [Backup and restore](BACKUP_RESTORE.md) for supported backup schemas. To export an older database, first open a separate copy in this version and create a new backup.
 
 Abrupt termination can lose roughly the last five seconds plus a fractional second since the latest checkpoint; event-loop delays or a failed write may increase that gap. This is process-crash recovery, not a power-loss durability guarantee, synchronization or continuous backup.
 

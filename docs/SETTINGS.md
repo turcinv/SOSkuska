@@ -36,7 +36,7 @@ UI language selection is available in v0.13.0: English, Czech, Slovak and Russia
 
 v0.16.0 adds saved Light/Dark/System choices, applied on Save without rebuilding screens or losing active work. System follows Windows/macOS and uses Light on Linux. The user confirmed baseline testing complete and approved merging appearance PR #32 on 22 November 2026. [Appearance settings](APPEARANCE.md).
 
-In **Settings → Interface**, clear **Animate Mochi** and choose **Save settings** to use static poses. Mochi still changes pose with the Focus Room timer. Schema 11 stores the preference, which defaults to on for existing databases.
+In **Settings → Interface**, clear **Animate Mochi** and choose **Save settings** to use static poses. Mochi still changes pose with the Focus Room timer. The preference was introduced in schema 11 and defaults to on for existing databases.
 
 ## Focus-session recovery
 

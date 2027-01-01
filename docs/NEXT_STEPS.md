@@ -2,7 +2,7 @@
 
 [English](NEXT_STEPS.md) · [Čeština](cs/NEXT_STEPS.md) · [Slovenčina](sk/NEXT_STEPS.md) · [Русский](ru/NEXT_STEPS.md)
 
-Current release: **v0.36.0**, schema **11**.
+Current release: **v0.37.0**, schema **12**.
 
 ## Semester feature plan
 
@@ -39,6 +39,7 @@ For the demo, choose a subject, run an oral exam, answer a question, review the 
 - **v0.34.1:** AI Study Studio history recovery and localized Settings guidance.
 - **v0.35.0:** Oral exam practice, flashcards from AI replies, Focus Room, and practice from the knowledge map.
 - **v0.36.0:** Searchable Knowledge Map with a Question Bank shortcut, plus new Focus Room animations and a setting to turn them off.
+- **v0.37.0:** Knowledge Map filters and linked decks, AI Studio subject context, Statistics charts and subject comparisons, animated flashcard reveal, and visual polish across tabs.
 - The earlier bright UI Steps 1–5 are historical; the cat brand supersedes their visual direction.
 
 ## Recommended order

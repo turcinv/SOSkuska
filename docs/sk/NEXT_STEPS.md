@@ -2,7 +2,7 @@
 
 [English](../NEXT_STEPS.md) · [Čeština](../cs/NEXT_STEPS.md) · [Slovenčina](NEXT_STEPS.md) · [Русский](../ru/NEXT_STEPS.md)
 
-Aktuálne vydanie: **v0.36.0**, schéma **11**.
+Aktuálne vydanie: **v0.37.0**, schéma **12**.
 
 ## Plán funkcií semestrálneho projektu
 
@@ -39,6 +39,7 @@ Pri ukážke vyberte predmet, spustite ústnu skúšku, odpovedzte na otázku, p
 - **v0.34.1:** Obnovenie histórie AI študovne a lokalizované popisy v Nastaveniach.
 - **v0.35.0:** Precvičovanie ústnej skúšky, kartičky z odpovedí AI, miestnosť na sústredenie a precvičovanie z mapy znalostí.
 - **v0.36.0:** Vyhľadávanie v mape znalostí so skratkou do banky otázok a nové animácie v miestnosti na sústredenie s možnosťou vypnutia.
+- **v0.37.0:** Filtre mapy znalostí a prepojené balíčky, kontext predmetu v AI študovni, grafy a porovnanie predmetov v štatistikách, animované otočenie kartičiek a zjednotený vzhľad.
 - Skoršie kroky 1–5 svetlého UI sú historické; ich vizuálny smer nahrádza mačacia značka.
 
 ## Odporúčané poradie

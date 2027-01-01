@@ -47,7 +47,7 @@ from branding import sidebar_logo, install_window_icon
 from ai_generation_panel import generation_busy, refresh_generator_destinations, shutdown_generators
 import ui_kit
 
-APP_VERSION = '0.36.0'
+APP_VERSION = '0.37.0'
 
 from theme import COLORS as C
 
