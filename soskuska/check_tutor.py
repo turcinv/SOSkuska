@@ -16,6 +16,11 @@ from ollama_fixture import FakeOllama
 
 def check(path):
     fixture = FakeOllama(slow_timeout=None)
+    code = "    print('svět / мир 😀')\n"
+    first_chunk = 'Example with Unicode 😀\n```python\n' + code + '``'
+    code_reply = first_chunk + '`\nThe code is above.'
+    stopped_code = '    print("unfinished")'
+    stopped_reply = '```python\n' + stopped_code
     app = Dashboard(path)
     page = app.tutor_page
     errors = []
@@ -147,16 +152,32 @@ def check(path):
         assert fixture.url in page.connection_destination.cget('text')
         assert 'study-model:latest' in page.connection_destination.cget('text')
         assert len(fixture.requests) == requests_before
+        fixture.mode = 'gated_content'
+        fixture.content = code_reply
+        fixture.content_split = len(first_chunk)
         page.send_button.invoke()
         assert page.mochi_state == 'generating'
         assert all(button.cget('state') == 'disabled' for button in page.quick_buttons)
         page.prompt.insert('1.0', 'blocked while generating')
         assert page.prompt.get('1.0', 'end-1c') == ''
         assert page.send_button.cget('state') == 'disabled'
+        wait_for(lambda: page.turns[-1]['answer'] == first_chunk, code_arrived)
+
+    def code_arrived():
+        assert page.task is not None
+        assert page.transcript.get(*page.transcript.tag_ranges('code_text')) == code + '``'
+        assert page.transcript.get(*page.transcript.tag_ranges('code_fence')) == '```python\n'
+        fixture.gate.set()
         wait_for(lambda: page.task is None, complete)
 
     def complete():
         assert page.turns[-1]['status'] == 'completed'
+        assert page.turns[-1]['answer'] == code_reply
+        assert page.transcript.get(*page.transcript.tag_ranges('code_text')) == code
+        fence = page.transcript.tag_ranges('code_fence')
+        assert [page.transcript.get(*fence[i:i + 2]) for i in (0, 2)] == ['```python\n', '```\n']
+        assert page.transcript.tag_cget('code_text', 'wrap') == 'char'
+        fixture.gate.clear()
         assert page.mochi_state == 'success'
         assert 'svět / мир' in page.transcript.get('1.0','end-1c')
         ranges = page.transcript.tag_ranges('assistant_message')
@@ -213,19 +234,22 @@ def check(path):
         app.clear_search()
         assert app.query.get() == 'dashboard search'
         page.prompt.insert('1.0', 'Keep explaining')
-        fixture.mode = 'slow'
+        fixture.mode = 'gated_content'
+        fixture.content = stopped_reply + '\n```'
+        fixture.content_split = len(stopped_reply)
         page.send_button.invoke()
-        wait_for(lambda: page.turns[-1]['answer'] == 'Hello ', partial)
+        wait_for(lambda: page.turns[-1]['answer'] == stopped_reply, partial)
 
     def partial():
         task=page.task
+        assert page.transcript.get(*page.transcript.tag_ranges('code_text')[-2:]) == stopped_code
         transcript=page.transcript.get('1.0','end-1c')
         app.navigate('Settings')
         for mode in ('Light','Dark'):
             app.settings_page.appearance_mode.set(mode);app.settings_page.save_button.invoke()
             assert ctk.get_appearance_mode()==mode and page.task is task
             assert page.transcript.get('1.0','end-1c')==transcript
-        assert page.turns[-1]['answer']=='Hello '
+        assert page.turns[-1]['answer'] == stopped_reply
         app.navigate('Dashboard')
         before = app.scroll._parent_canvas.yview()[0]
         app.after(100, lambda: heartbeat.append(True))
@@ -240,7 +264,9 @@ def check(path):
     def stopped():
         assert page.turns[-1]['status'] == 'stopped'
         assert page.mochi_state == 'waiting'
-        assert page.turns[-1]['answer'] == 'Hello '
+        assert page.turns[-1]['answer'] == stopped_reply
+        last_code = page.transcript.tag_ranges('code_text')[-2:]
+        assert page.transcript.get(*last_code) == stopped_code
         fixture.mode = 'eof'
         fixture.gate.set()
         page.prompt.insert('1.0', 'Broken response')

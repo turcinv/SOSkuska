@@ -12,6 +12,7 @@ class FakeOllama:
         self.models_payload = None
         self.error_detail = 'model unavailable'
         self.content = ''
+        self.content_split = None
         self.requests = []
         self.gate = threading.Event()
         fixture = self
@@ -72,10 +73,12 @@ class FakeOllama:
                     if mode == 'empty':
                         self.wfile.write(b'{"done":true}\n')
                         return
-                    if mode == 'content':
-                        # Structured-output style reply streamed in two chunks.
-                        half = len(fixture.content) // 2
+                    if mode in ('content', 'gated_content'):
+                        # Allow a check to hold the second chunk across Tk polls.
+                        half = fixture.content_split or len(fixture.content) // 2
                         for index, piece in enumerate((fixture.content[:half], fixture.content[half:])):
+                            if index and mode == 'gated_content':
+                                fixture.gate.wait(slow_timeout)
                             self.wfile.write((json.dumps({'message': {'content': piece}, 'done': index == 1}, ensure_ascii=False)+'\n').encode())
                             self.wfile.flush()
                         return

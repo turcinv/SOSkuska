@@ -1,4 +1,7 @@
 """Local artwork and transcript styles for AI Study Studio."""
+import re
+from tkinter import font as tkfont
+
 import customtkinter as ctk
 from PIL import Image, ImageDraw
 from theme import COLORS as C
@@ -71,6 +74,74 @@ def mochi_image(state, *, sparkle=0, size=72):
     return ctk.CTkImage(light_image=image, dark_image=image, size=(size, size))
 
 
+FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
+
+
+def code_line_style(line, opening):
+    """Return a display tag and the next fence state for one complete line."""
+    match = FENCE.fullmatch(line.rstrip('\r'))
+    if match:
+        marker, info = match.groups()
+        if opening is None and (marker[0] == '~' or '`' not in info):
+            return 'code_fence', marker
+        if (opening and marker[0] == opening[0] and len(marker) >= len(opening)
+                and not info.strip(' \t')):
+            return 'code_fence', None
+    return ('code_text' if opening else None), opening
+
+
+class TutorTranscript(ctk.CTkTextbox):
+    """Tag assistant code in place so selection and the underlying text survive."""
+
+    def __init__(self, parent, **kwargs):
+        super().__init__(parent, **kwargs)
+        family = tkfont.nametofont('TkFixedFont', root=self).actual('family')
+        self._code_font = (family, 14)
+        style_transcript(self)
+        self._scale_code_font()
+
+    def _scale_code_font(self):
+        # CTkTextbox forbids fonts on public tags. Set the native Text tags
+        # here and rescale them beside CTk's regular transcript font.
+        font = self._apply_font_scaling(self._code_font)
+        for tag in ('code_fence', 'code_text'):
+            self._textbox.tag_configure(tag, font=font)
+
+    def _set_scaling(self, *args, **kwargs):
+        super()._set_scaling(*args, **kwargs)
+        if hasattr(self, '_code_font'):
+            self._scale_code_font()
+
+    def start_reply(self):
+        self.mark_set('reply_line', 'end-1c')
+        self.mark_gravity('reply_line', 'left')
+        self._reply_offset = 0
+        self._opening_fence = None
+        self._provisional_code = False
+
+    def style_reply(self, answer, *, final=False):
+        """Style new lines and reclassify the tail when a split fence completes."""
+        if self._provisional_code:
+            self.tag_remove('code_text', 'reply_line', 'end-1c')
+            self._provisional_code = False
+        while self._reply_offset < len(answer):
+            end = answer.find('\n', self._reply_offset)
+            if end == -1:
+                if not final:
+                    if self._opening_fence:
+                        self.tag_add('code_text', 'reply_line', 'end-1c')
+                        self._provisional_code = True
+                    return
+                end = len(answer)
+            tag, self._opening_fence = code_line_style(
+                answer[self._reply_offset:end], self._opening_fence)
+            boundary = 'reply_line + 1 lines' if end < len(answer) else 'end-1c'
+            if tag:
+                self.tag_add(tag, 'reply_line', boundary)
+            self.mark_set('reply_line', boundary)
+            self._reply_offset = min(end + 1, len(answer))
+
+
 def style_transcript(widget):
     """Use native Text tags so streamed and saved replies stay selectable."""
     widget.tag_config('user_heading', foreground='#E4D4FE', background='#44365A',
@@ -83,4 +154,8 @@ def style_transcript(widget):
                       lmargin1=16, lmargin2=16, rmargin=24, spacing2=3)
     widget.tag_config('reply_status', foreground='#C5B9D2', lmargin1=16, lmargin2=16,
                       rmargin=24, spacing1=5, spacing3=10)
+    widget.tag_config('code_text', foreground='#E8E2F8', background='#1B1924',
+                      lmargin1=24, lmargin2=24, rmargin=24, spacing2=1, wrap='char')
+    widget.tag_config('code_fence', foreground='#C8B6EA', background='#2F2741',
+                      lmargin1=24, lmargin2=24, rmargin=24, spacing1=4, spacing3=4, wrap='char')
     widget.tag_raise('sel')

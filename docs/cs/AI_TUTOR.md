@@ -28,7 +28,7 @@ V poli **Studijní předmět** vyberte předmět, jehož uložené materiály m�
 
 Otázka připravená z výsledků testu používá zobrazený návrh. Výběr předmětu je vypnutý až do odeslání nebo nahrazení návrhu.
 
-Konverzace se ukládají do místní databáze. Volby spojení lze uložit zvlášť přes [Settings](SETTINGS.md). Limit je 12 dotazů na chat, otázka 4 000 znaků, odpověď 16 000 znaků. Kontext zahrnuje nejvýše šest posledních úplných dvojic, celkem 24 000 znaků; starší obsah model nemusí znát. Text je prostý, bez vykreslování Markdown/LaTeX či připojených materiálů. Nejde o ověřené správné odpovědi ani automatické hodnocení učiva.
+Konverzace se ukládají do místní databáze. Volby spojení lze uložit zvlášť přes [Settings](SETTINGS.md). Limit je 12 dotazů na chat, otázka 4 000 znaků, odpověď 16 000 znaků. Kontext zahrnuje nejvýše šest posledních úplných dvojic, celkem 24 000 znaků; starší obsah model nemusí znát. Bloky kódu mezi značkami v odpovědích AI mají neproporcionální písmo a vlastní pozadí. Dlouhé řádky se při zobrazení zalamují a uložená odpověď zachovává původní text. Ostatní Markdown a LaTeX se zobrazují jako prostý text. Nejde o ověřené správné odpovědi ani automatické hodnocení učiva.
 
 Adresa podporuje HTTP/HTTPS bez vložených přihlašovacích údajů, cesty, query a fragmentu. Certifikáty HTTPS se ověřují, přesměrování a systémové HTTP proxy se nepoužívají. Autentizované servery zatím nejsou podporované. Požadavek chatu čeká na první bajt odpovědi až 120 sekund. Potom spojení může být nečinné nejvýše 30 sekund a celý požadavek má limit 180 sekund. Systémové DNS nebo připojování může oddálit zastavení. Chyba spojení neznamená jistotu, že Ollama není nainstalovaná.
 

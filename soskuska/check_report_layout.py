@@ -73,8 +73,14 @@ def report_layout(app,scale):
     stats.load();assert stats.report['focus_seconds']==1501
 
     saved=app.store.begin_tutor_turn(None,'http://127.0.0.1:11434','study-model:latest','Длинная история '+ 'вопрос '*30,'Russian')
-    answer='Подробный ответ для проверки чтения. '*100
-    app.store.finish_tutor_turn(saved['id'],saved['turn_id'],answer,'completed',expected_revision=saved['revision'])
+    code = '    ' + 'print("Длинная строка")' * 12 + '\n'
+    answer='Подробный ответ для проверки чтения. '*100 + '\n~~~python\n' + code
+    revision = app.store.finish_tutor_turn(saved['id'],saved['turn_id'],answer,'stopped',expected_revision=saved['revision'])
+    followup = app.store.begin_tutor_turn(saved['id'], 'http://127.0.0.1:11434',
+                                         'study-model:latest', 'Follow-up?', 'Russian',
+                                         expected_revision=revision)
+    app.store.finish_tutor_turn(saved['id'], followup['turn_id'], 'Plain continuation.', 'completed',
+                                expected_revision=followup['revision'])
     app.navigate('AI Tutor');page=app.tutor_page;app.update_idletasks()
     assert not page.connection_settings.winfo_manager()
     horizontal([page.connection_toggle, page.connection_destination, page.review_button])
@@ -91,6 +97,9 @@ def report_layout(app,scale):
     assert int(page.conversation.grid_info()['row']) == int(page.setup.grid_info()['row'])
     page.open_button.invoke();app.update_idletasks()
     assert page.conversation_id==saved['id'] and answer in page.transcript.get('1.0','end-1c')
+    assert 'Plain continuation.' in page.transcript.get('1.0','end-1c')
+    assert page.transcript.get(*page.transcript.tag_ranges('code_text')) == code
+    assert page.transcript.tag_cget('code_text', 'font')
     assert page.task is None and page.connected_endpoint is None and page.model.get()=='study-model:latest'
     draft='Следующий вопрос — '+ 'сохранить черновик '*120
     page.prompt.insert('1.0',draft)

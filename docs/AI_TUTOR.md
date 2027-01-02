@@ -28,7 +28,7 @@ Choose **Study subject** to give Mochi context from your saved materials. When y
 
 A question prepared from test results uses the previewed prompt. The subject picker stays disabled until that draft is sent or replaced.
 
-Chats are saved locally and included in backups. Connection choices may be explicitly saved in [Settings](SETTINGS.md), while conversations save separately when you Send. Limits: 12 turns per chat, 4,000 characters per question, 16,000 per answer. Context includes at most six complete pairs / 24,000 characters; the model may not know older content. Output is plain text without Markdown/LaTeX rendering or attached materials. Replies are not verified facts or automatic grading.
+Chats are saved locally and included in backups. Connection choices may be explicitly saved in [Settings](SETTINGS.md), while conversations save separately when you Send. Limits: 12 turns per chat, 4,000 characters per question, 16,000 per answer. Context includes at most six complete pairs / 24,000 characters; the model may not know older content. Fenced code in assistant replies uses a monospaced font and a separate background. Long lines wrap visually, and the saved reply keeps the original text. Other Markdown and LaTeX remain plain text. Replies are not verified facts or automatic grading.
 
 HTTP/HTTPS URLs may not contain credentials, a path, query or fragment. HTTPS certificates are verified; redirects and environment HTTP proxies are not used. Authenticated servers are unsupported. A chat request can wait up to 120 seconds for the first response byte. The socket idle limit after that is 30 seconds and the full request is limited to 180 seconds. System DNS/TCP setup can delay cancellation. Connection failure alone does not prove Ollama is missing.
 

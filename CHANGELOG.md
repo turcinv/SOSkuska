@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Style fenced code in AI Study Studio with a monospaced font, a distinct background, and wrapping for long lines.
+
 - Fold connection settings in AI Study Studio and add a shortcut to review the latest test with mistakes.
 
 - Mochi offers study tips on the Dashboard and timely encouragement during focus sessions.

@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Bloky kódu v odpovědích AI studovny mají neproporcionální písmo, vlastní pozadí a zalamování dlouhých řádků.
+
 - Nastavení připojení v AI studovně je sbalené a chyby z posledního testu s chybami lze otevřít zkratkou.
 
 - Mochi nabízí tipy k učení na hlavní stránce a povzbuzení během soustředění.
