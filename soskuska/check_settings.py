@@ -11,6 +11,7 @@ from unittest.mock import patch
 import customtkinter as ctk
 from app import Dashboard
 from storage import Store, SCHEMA_VERSION
+from tutor import TutorTask
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tests'))
 from ollama_fixture import FakeOllama
 
@@ -114,16 +115,15 @@ def run_check(path,endpoint_url,reopen=False):
         page.save_button.invoke()
         app.navigate('AI Tutor')
         # A busy Tutor blocks AI changes while study-only preferences remain usable.
-        tutor.task = object()
-        set_entry('ollama_model','busy-change')
-        page.save_button.invoke()
-        assert 'Tutor request' in page.status.cget('text')
-        assert app.store.preferences()['ollama_model']=='study-model:latest'
-        set_entry('ollama_model','study-model:latest')
-        set_entry('daily_goal_minutes',91)
-        page.save_button.invoke()
-        assert app.store.preferences()['daily_goal_minutes']==91
-        tutor.task = None
+        with patch.object(tutor, 'task', TutorTask('chat', endpoint_url)):
+            set_entry('ollama_model','busy-change')
+            page.save_button.invoke()
+            assert 'Tutor request' in page.status.cget('text')
+            assert app.store.preferences()['ollama_model']=='study-model:latest'
+            set_entry('ollama_model','study-model:latest')
+            set_entry('daily_goal_minutes',91)
+            page.save_button.invoke()
+            assert app.store.preferences()['daily_goal_minutes']==91
         tutor.controls()
         set_entry('daily_goal_minutes',90)
         page.save_button.invoke()
