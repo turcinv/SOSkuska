@@ -94,7 +94,9 @@ def check(path):
         app.navigate('AI Tutor')
         active = app.store.start_practice(subject, 1, topic=topic)
         page.review_button.invoke()
+        app.update_idletasks()
         assert app.current_page == 'Practice Tests' and app.practice_page.active_id == active
+        assert app.practice_page.run.winfo_ismapped() and not app.practice_page.results.winfo_ismapped()
         app.navigate('AI Tutor')
         page.suggest_button.invoke()
         page.practice_topic_button.invoke()

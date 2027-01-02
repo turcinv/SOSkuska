@@ -58,7 +58,9 @@ def check(app, fixture):
     tutor.endpoint_text.set(fixture.url)
     fixture.mode = 'slow_models'
     tutor.connect_button.invoke()
-    assert tutor.connect_stop.winfo_manager()
+    tutor.connection_toggle.invoke()
+    app.update_idletasks()
+    assert tutor.connection_settings.winfo_ismapped() and tutor.connect_stop.winfo_ismapped()
     tutor.connect_stop.invoke()
     fixture.gate.set()
     wait_for_idle()
