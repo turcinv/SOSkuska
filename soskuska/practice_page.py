@@ -665,13 +665,13 @@ class PracticePage(ctk.CTkFrame):
         self.status.configure(text=tr(self.app, 'Retry started with {v0} questions from your earlier test. The original result stays in history.',
                                       v0=len(self.items)))
 
-    def view_result(self, attempt_id, *, prefer_active=False):
+    def view_result(self, attempt_id, *, prefer_active=False, missed_only=False):
         try:
-            self.render_result(attempt_id, prefer_active=prefer_active)
+            self.render_result(attempt_id, prefer_active=prefer_active, missed_only=missed_only)
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
 
-    def render_result(self, attempt_id, *, prefer_active=False):
+    def render_result(self, attempt_id, *, prefer_active=False, missed_only=False):
         # Complete all reads before replacing the current screen. A retry can then
         # load a committed result without performing another submission.
         attempt = self.app.store.practice_attempt(attempt_id)
@@ -723,10 +723,15 @@ class PracticePage(ctk.CTkFrame):
         self.retry_note = self.app.label(retry_row, tr(self.app, note), 12, "secondary", wraplength=400)
         self.retry_note.grid(row=0, column=1, sticky="ew")
         self.retry_button.configure(state="normal" if missed else "disabled")
+        if missed_only:
+            self.app.label(summary, tr(self.app, 'Showing wrong and unanswered questions only.'),
+                           13, "secondary").grid(row=4, column=0, sticky="ew", padx=18, pady=(0, 16))
         summary.bind('<Configure>', lambda event: [label.configure(
             wraplength=max(200, self.app.scroll.logical_pixels(event.width)-36))
             for label in summary.winfo_children() if isinstance(label, ctk.CTkLabel)], add='+')
         for index, item in enumerate(items):
+            if missed_only and item['selected_option'] == item['correct_option']:
+                continue
             card = self.app.frame(self.results, card=True)
             card.grid(row=index+3, column=0, sticky="ew", pady=(0, 14))
             card.grid_columnconfigure(0, weight=1)

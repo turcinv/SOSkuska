@@ -10,7 +10,7 @@ The goal is an offline exam-prep app with a consistent lavender style, a local A
 
 | Area | Implemented | Remaining ideas |
 | --- | --- | --- |
-| AI Study Studio | Lavender interface, Mochi’s reply states, formatted messages, quick prompts and subject selection. | Collapsible connection controls, a dedicated review-mistakes action and clearer code formatting and a reply-generation animation. |
+| AI Study Studio | Lavender interface, Mochi’s reply states, formatted messages, quick prompts subject selection, collapsible connection controls, and a review-mistakes shortcut. | Improve code formatting and add a reply-generation animation. |
 | Oral Exam | Subject questions, open-ended answers, feedback, progress and an editable flashcard draft. | Rehearse the full flow with the presentation machine’s local model. |
 | AI answer to flashcard | Copy the prompt and reply into an editable flashcard draft, then choose a deck and save it locally. | Let AI draft a focused question and answer from the exchange, consider a subject filter for decks, and evaluate the wording with another local model. |
 | Knowledge Map | Connected subject and topic nodes, practice results marked by color and symbol, topic counts per subject, search, a mistakes filter and shortcuts to questions, results, practice and flashcards. | None recorded. |

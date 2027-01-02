@@ -10,13 +10,13 @@ Mochi ukazuje, kedy študovňa čaká, píše odpoveď alebo uložila dokončen�
 
 AI Tutor oddeľuje ovládanie servera/modelu/jazyka a uloženej histórie do kariet, vedľa seba v širokom okne a pod sebou v kompaktnom. Výber modelu má celý riadok. Vlastník konverzácie, prepis, otázka a Odoslať/Zastaviť zdieľajú ohraničenú plochu na čítanie a písanie. Správa o obnove sa opakuje pri tlačidlách opakovania, zahodenia a prerušenia, aby bolo potvrdenie čitateľné po posune stránky. Navigácia a zmena veľkosti zachovajú koncepty, prvky, výber histórie a bežiace úlohy. Pripojenie je výslovné; otvorenie histórie zostáva offline.
 
-V AI Tutor pripoj vlastný server Ollama cez Connect / refresh, vyber model a jazyk odpovede a zadaj otázku. Odpoveď prichádza priebežne; Stop ju zastaví. Ostatné obrazovky zostávajú použiteľné počas generovania aj bez Ollamy. Chat sa ukladá do miestnej databázy a možno ho otvoriť po reštarte; pozri sprievodcu históriou.
+V AI Tutor rozbaľ **Nastavenia pripojenia** a pripoj vlastný server cez **Pripojiť / obnoviť**, vyber model a jazyk odpovede a zadaj otázku. Odpoveď prichádza priebežne; Stop ju zastaví. Ostatné obrazovky zostávajú použiteľné počas generovania aj bez Ollamy. Chat sa ukladá do miestnej databázy a možno ho otvoriť po reštarte; pozri sprievodcu históriou.
 
 ## Prvé použitie
 
 1. Nainštaluj a spusti Ollamu podľa [oficiálneho návodu](https://docs.ollama.com/quickstart); pre Windows je dostupný [samostatný návod](https://docs.ollama.com/windows), pre Linux [inštalácia a spustenie](https://docs.ollama.com/linux). Vyber miestny model zodpovedajúci pamäti počítača. SOSkúška modely sama nesťahuje ani neinštaluje.
 2. Over v Ollame, že je dostupný aspoň jeden model. Na bežné štúdium mimo AI Tutor Ollamu nepotrebuješ.
-3. Spusti SOSkúška a otvor AI Tutor. Predvolená adresa je `http://127.0.0.1:11434`. Connect / refresh načíta modely; pri prázdnom zozname najprv priprav model v Ollame a obnov spojenie.
+3. Spusti SOSkúška a otvor AI študovňu a rozbaľ **Nastavenia pripojenia**. Predvolená adresa je `http://127.0.0.1:11434`. Connect / refresh načíta modely; pri prázdnom zozname najprv priprav model v Ollame a obnov spojenie.
 4. Vyber model a jazyk: Automatic, English, Czech, Slovak alebo Russian. Automatic požiada model o jazyk poslednej otázky, presnosť závisí od modelu. Zadaj otázku a zvoľ Send.
 5. Stop ponechá prijatý text. Po chybe môžeš skúsiť ďalšiu otázku; neúplné odpovede sa neposielajú ako kontext ďalšieho dotazu. New chat vyžaduje druhé potvrdenie, ak existuje chat. Návrat na obrazovku alebo Send/Connect toto potvrdenie zruší.
 

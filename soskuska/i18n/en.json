@@ -1,4 +1,11 @@
 {
+  "Connection settings": "Connection settings",
+  "Hide connection settings": "Hide connection settings",
+  "Ollama server: {v0} · Model: {v1}": "Ollama server: {v0} · Model: {v1}",
+  "Connect and choose a model in Connection settings.": "Connect and choose a model in Connection settings.",
+  "Could not load practice mistakes. Try again.": "Could not load practice mistakes. Try again.",
+  "No completed tests with mistakes or unanswered questions yet.": "No completed tests with mistakes or unanswered questions yet.",
+  "Showing wrong and unanswered questions only.": "Showing wrong and unanswered questions only.",
   "Mochi suggests saying your answer before you flip each card.": "Mochi suggests saying your answer before you flip each card.",
   "Mochi suggests picking one mistake and explaining the correct answer in your own words.": "Mochi suggests picking one mistake and explaining the correct answer in your own words.",
   "Mochi suggests starting with a short test, then revisiting what you missed.": "Mochi suggests starting with a short test, then revisiting what you missed.",

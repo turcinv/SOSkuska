@@ -47,6 +47,8 @@ class SettingsUiTests(unittest.TestCase):
         page.status = Mock()
         page.feedback = Mock()
         page.clear_button = Mock()
+        page.connection_settings = Mock()
+        page.connection_settings.winfo_manager.return_value = 'grid'
         page.models = []
         page.turns = []
         page.task = None

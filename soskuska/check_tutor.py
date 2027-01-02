@@ -51,6 +51,10 @@ def check(path):
         app.navigate('AI Tutor')
         app.update()
         assert page.winfo_ismapped()
+        assert not page.connection_settings.winfo_manager()
+        page.connection_toggle.invoke()
+        app.update_idletasks()
+        assert page.endpoint.winfo_ismapped() and fixture.requests == []
         right = app.winfo_rootx()+app.winfo_width()
         assert page.connect_button.winfo_rootx()+page.connect_button.winfo_width() <= right
         assert page.language_menu.winfo_rootx()+page.language_menu.winfo_width() <= right
@@ -61,6 +65,11 @@ def check(path):
         assert quick_draft == 'Explain this topic in simple steps: '
         page.quick_buttons[1].invoke()
         assert page.prompt.get('1.0', 'end-1c') == quick_draft
+        page.review_button.invoke()
+        assert app.current_page == 'AI Tutor' and 'No completed tests' in page.review_notice.cget('text')
+        with patch.object(app.store, 'latest_practice_with_mistakes', side_effect=sqlite3.OperationalError('busy')):
+            page.review_button.invoke()
+        assert 'Could not load practice mistakes' in page.review_notice.cget('text')
         page.suggest_button.invoke()
         assert page.suggestion_label.cget('text').startswith('No recent weak topic')
         assert not page.practice_topic_button.winfo_manager()
@@ -84,11 +93,29 @@ def check(path):
         assert app.store.active_practice() is None
         app.navigate('AI Tutor')
         active = app.store.start_practice(subject, 1, topic=topic)
+        page.review_button.invoke()
+        assert app.current_page == 'Practice Tests' and app.practice_page.active_id == active
+        app.navigate('AI Tutor')
         page.suggest_button.invoke()
         page.practice_topic_button.invoke()
         assert app.current_page == 'Practice Tests' and app.practice_page.active_id == active
         assert app.store.active_practice()['id'] == active
         app.store.discard_practice(active)
+        app.navigate('AI Tutor')
+        app.store.create_question(subject, 'Which answer is correct?', ['A', 'B', 'C', 'D'], 0)
+        app.store.create_question(subject, 'Which one will be skipped?', ['A', 'B', 'C', 'D'], 0)
+        mixed = app.store.start_practice(subject, 3)
+        app.store.save_practice_answer(mixed, 0, 0)
+        app.store.save_practice_answer(mixed, 1, 1)
+        items = app.store.practice_items(mixed)
+        app.store.complete_practice(mixed)
+        page.review_button.invoke()
+        practice = app.practice_page
+        assert app.current_page == 'Practice Tests' and practice.result_id == mixed
+        prompts = [widget.cget('text') for card in practice.results.winfo_children()
+                   for widget in card.winfo_children() if isinstance(widget, ctk.CTkLabel)]
+        assert f'1. {items[0]["prompt"]}' not in prompts
+        assert f'2. {items[1]["prompt"]}' in prompts and f'3. {items[2]["prompt"]}' in prompts
         app.navigate('AI Tutor')
         assert page.prompt.get('1.0', 'end-1c') == quick_draft
         assert fixture.requests == [] and app.store.tutor_conversations() == []
@@ -105,12 +132,19 @@ def check(path):
         assert page.status.cget('text') == 'Could not start the request.'
         assert fixture.requests == []
         page.connect_button.invoke()
+        assert page.connect_stop.winfo_manager() and page.connection_toggle.cget('state') == 'disabled'
         wait_for(lambda: page.task is None, connected)
 
     def connected():
         assert page.models == ['study-model:latest']
         assert 'Ready' in page.status.cget('text')
         page.language.set('Russian')
+        requests_before = len(fixture.requests)
+        page.connection_toggle.invoke()
+        assert not page.connection_settings.winfo_manager()
+        assert fixture.url in page.connection_destination.cget('text')
+        assert 'study-model:latest' in page.connection_destination.cget('text')
+        assert len(fixture.requests) == requests_before
         page.send_button.invoke()
         assert page.mochi_state == 'generating'
         assert all(button.cget('state') == 'disabled' for button in page.quick_buttons)

@@ -75,14 +75,21 @@ class TutorPage(ctk.CTkFrame):
         self.suggestion_panel = app.frame(heading)
         self.suggestion_panel.grid(row=4, column=0, sticky='ew', pady=(6, 0))
         self.suggestion_panel.grid_columnconfigure(0, weight=1)
+        study_actions = app.frame(self.suggestion_panel)
+        study_actions.grid(row=0, column=0, sticky='w')
         self.suggest_button = app.button(
-            self.suggestion_panel, tr(app, 'What should I practise?'), self.suggest_practice)
-        self.suggest_button.grid(row=0, column=0, sticky='w')
+            study_actions, tr(app, 'What should I practise?'), self.suggest_practice)
+        self.suggest_button.grid(row=0, column=0, sticky='w', padx=(0, 8))
+        self.review_button = app.button(study_actions, tr(app, 'Review mistakes'), self.review_mistakes)
+        self.review_button.grid(row=0, column=1, sticky='w')
         self.suggestion_label = app.label(self.suggestion_panel, '', 13)
         self.suggestion_label.grid(row=1, column=0, sticky='ew', pady=(8, 0))
         self.practice_topic_button = app.button(
             self.suggestion_panel, tr(app, 'Open practice setup'), self.open_suggested_practice)
         self.practice_topic_button.grid(row=2, column=0, sticky='w', pady=(6, 0))
+        self.review_notice = app.label(self.suggestion_panel, '', 13, 'secondary')
+        self.review_notice.grid(row=3, column=0, sticky='ew', pady=(8, 0))
+        self.review_notice.grid_remove()
         wrap_labels(self.suggestion_panel, app, inset=0)
         self.clear_practice_suggestion()
         self.chat_info = tr(app, 'Chats are saved locally and included in backups. Send shares the chat and any selected subject excerpts with Ollama. Check important facts in AI replies.')
@@ -94,19 +101,27 @@ class TutorPage(ctk.CTkFrame):
         self.setup.grid(row=1,column=0,sticky='ew')
         connection=app.frame(self.setup,card=True)
         connection.grid_columnconfigure(0,weight=1)
-        app.label(connection,tr(app,'Ollama server URL'),12,'secondary').grid(row=0,column=0,sticky='ew',padx=18,pady=(16,4))
+        self.connection_toggle = app.button(
+            connection, tr(app, 'Connection settings'), self.toggle_connection_settings)
+        self.connection_toggle.grid(row=0, column=0, sticky='w', padx=18, pady=(14, 8))
+        self.connection_destination = app.label(connection, '', 12, 'secondary')
+        self.connection_destination.grid(row=1, column=0, sticky='ew', padx=18, pady=(0, 14))
+        self.connection_settings = settings = app.frame(connection)
+        settings.grid(row=2, column=0, sticky='ew', padx=18, pady=(0, 16))
+        settings.grid_columnconfigure(0, weight=1)
+        app.label(settings,tr(app,'Ollama server URL'),12,'secondary').grid(row=0,column=0,sticky='ew',pady=(0,4))
         self.endpoint_text = ctk.StringVar(master=self, value=app.preferences['ollama_endpoint'])
-        self.endpoint=ui_kit.entry(app,connection,textvariable=self.endpoint_text)
-        self.endpoint.grid(row=1,column=0,sticky='ew',padx=18)
-        connect_actions = app.frame(connection)
-        connect_actions.grid(row=2, column=0, sticky='w', padx=18, pady=(8,12))
+        self.endpoint=ui_kit.entry(app,settings,textvariable=self.endpoint_text)
+        self.endpoint.grid(row=1,column=0,sticky='ew')
+        connect_actions = app.frame(settings)
+        connect_actions.grid(row=2, column=0, sticky='w', pady=(8,12))
         self.connect_button=app.button(connect_actions,tr(app,'Connect / refresh'),self.connect,width=155)
         self.connect_button.grid(row=0,column=0)
         self.connect_stop = app.button(connect_actions, tr(app, 'Stop'), self.stop, width=70)
         self.connect_stop.grid(row=0, column=1, padx=(8, 0))
         self.connect_stop.grid_remove()
-        options=app.frame(connection)
-        options.grid(row=3,column=0,sticky='ew',padx=18,pady=(0,16))
+        options=app.frame(settings)
+        options.grid(row=3,column=0,sticky='ew')
         options.grid_columnconfigure(0,weight=1)
         self.preferred_model=app.preferences['ollama_model']
         self.model=ctk.StringVar(value=self.preferred_model or 'Connect to load models')
@@ -118,6 +133,7 @@ class TutorPage(ctk.CTkFrame):
         app.label(options,tr(app,'Answer language'),12,'secondary').grid(row=2,column=0,sticky='w',pady=(12,0))
         self.language_menu.grid(row=3,column=0,sticky='w')
         wrap_labels(connection, app)
+        settings.grid_remove()
 
         history=app.frame(self.setup,card=True)
         history.grid_columnconfigure(0,weight=1)
@@ -199,8 +215,8 @@ class TutorPage(ctk.CTkFrame):
         self.feedback.grid(row=9,column=0,sticky="ew",padx=18,pady=(0,16))
         wrap_labels(conversation,app)
         self.bind('<Configure>', self.resize, add='+')
-        self.endpoint_trace = self.endpoint_text.trace_add('write', self.update_exam_destination)
-        self.model_trace = self.model.trace_add('write', self.update_exam_destination)
+        self.endpoint_trace = self.endpoint_text.trace_add('write', self.update_destination)
+        self.model_trace = self.model.trace_add('write', self.update_destination)
         self.controls()
         self.poll_job = self.after(50, self.poll)
 
@@ -222,6 +238,7 @@ class TutorPage(ctk.CTkFrame):
         if self.closed or self.oral_active or self.app.current_page != 'AI Tutor':
             return
         self.clear_practice_suggestion()
+        self.review_notice.grid_remove()
         try:
             suggestion = self.app.store.weakest_practice_topic()
         except sqlite3.Error:
@@ -246,6 +263,27 @@ class TutorPage(ctk.CTkFrame):
         practice = self.app.practice_page
         if self.app.current_page == 'Practice Tests' and practice.load_ok:
             practice.prepare_for(suggestion['subject_id'], topic_id=suggestion['topic_id'])
+
+    def review_mistakes(self):
+        if (self.closed or self.oral_active or self.app.current_page != 'AI Tutor'
+                or self.app.data_restoring):
+            return
+        self.clear_practice_suggestion()
+        try:
+            attempt_id = self.app.store.latest_practice_with_mistakes()
+        except sqlite3.Error:
+            message = 'Could not load practice mistakes. Try again.'
+        else:
+            if attempt_id is not None:
+                self.review_notice.grid_remove()
+                self.app.navigate('Practice Tests')
+                practice = self.app.practice_page
+                if self.app.current_page == 'Practice Tests' and practice.load_ok:
+                    practice.view_result(attempt_id, prefer_active=True, missed_only=True)
+                return
+            message = 'No completed tests with mistakes or unanswered questions yet.'
+        self.review_notice.configure(text=tr(self.app, message))
+        self.review_notice.grid()
 
     def quick_draft(self, template):
         if self.closed or self.task is not None or self.unsaved_reply:
@@ -312,7 +350,22 @@ class TutorPage(ctk.CTkFrame):
         self.layout_workspace(self.winfo_width())
         self.controls()
 
-    def update_exam_destination(self, *_):
+    def toggle_connection_settings(self):
+        if self.task is not None and self.task.kind == 'models':
+            return
+        if self.connection_settings.winfo_manager():
+            self.connection_settings.grid_remove()
+            label = 'Connection settings'
+        else:
+            self.connection_settings.grid()
+            label = 'Hide connection settings'
+        self.connection_toggle.configure(text=tr(self.app, label))
+
+    def update_destination(self, *_):
+        endpoint, model = self.exam_destination()
+        text = (tr(self.app, 'Ollama server: {v0} · Model: {v1}', v0=endpoint, v1=model)
+                if endpoint is not None else tr(self.app, 'Connect and choose a model in Connection settings.'))
+        self.connection_destination.configure(text=text)
         if self.oral_active:
             self.oral_exam.update_destination()
 
@@ -369,6 +422,7 @@ class TutorPage(ctk.CTkFrame):
     def load(self):
         self.pending_clear = False  # Navigation preserves chat; cancels clear confirmation.
         self.clear_practice_suggestion()
+        self.review_notice.grid_remove()
         self.clear_button.configure(text=tr(self.app, 'New chat'))
         self.cancel_delete()
         self.cancel_recovery()
@@ -434,7 +488,10 @@ class TutorPage(ctk.CTkFrame):
         self.exam_toggle.configure(state='disabled' if busy or self.unsaved_reply else 'normal')
         if self.oral_active:
             self.oral_exam.controls()
-        if self.oral_active and busy and self.task.kind == 'models':
+        connecting = busy and self.task.kind == 'models'
+        self.connection_toggle.configure(state='disabled' if connecting else 'normal')
+        self.update_destination()
+        if connecting:
             self.connect_stop.grid()
             self.connect_stop.configure(state='disabled' if self.task.control.cancelled.is_set() else 'normal')
         else:
@@ -522,6 +579,8 @@ class TutorPage(ctk.CTkFrame):
         except RuntimeError:
             self.set_status(tr(self.app, 'Could not start the request.'))
             return
+        if not self.connection_settings.winfo_manager():
+            self.toggle_connection_settings()
         self.task = task
         self.request_endpoint = endpoint
         self.set_status(tr(self.app, 'Connecting to Ollama and loading models…'))

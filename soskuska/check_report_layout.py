@@ -76,6 +76,9 @@ def report_layout(app,scale):
     answer='Подробный ответ для проверки чтения. '*100
     app.store.finish_tutor_turn(saved['id'],saved['turn_id'],answer,'completed',expected_revision=saved['revision'])
     app.navigate('AI Tutor');page=app.tutor_page;app.update_idletasks()
+    assert not page.connection_settings.winfo_manager()
+    horizontal([page.connection_toggle, page.connection_destination, page.review_button])
+    page.connection_toggle.invoke()
     horizontal([page.endpoint,page.connect_button,page.model_menu,page.language_menu,page.history_menu,page.open_button,page.history_refresh_button,page.delete_button,page.history_previous,page.history_next,*page.quick_buttons])
     assert page.task is None and page.connected_endpoint is None
     font = page.model_menu.cget('font')

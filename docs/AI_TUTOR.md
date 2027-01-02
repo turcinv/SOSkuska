@@ -10,13 +10,13 @@ Mochi shows when the studio is waiting, writing a reply or has saved a completed
 
 AI Tutor groups server/model/language controls and saved-history controls into separate cards, side by side on wide screens and stacked in compact windows. The model selector has a full-width row. Conversation ownership, transcript, prompt and Send/Stop controls share a bordered reading/editing surface. Recovery feedback is repeated beside the retry/discard/interruption controls so confirmations remain readable after scrolling. Navigation and resizing keep drafts, widgets, history selection and active jobs. Connection remains explicit; opening history stays offline.
 
-Connect your Ollama server through **Connect / refresh**, choose a model and answer language, type a question and select **Send**. Replies arrive progressively; **Stop** cancels generation. Other screens remain usable during generation and without Ollama. Chat is saved in the local database and can be reopened after restart; see the saved-history guide.
+Open **Connection settings** and choose **Connect / refresh** to connect your Ollama server, choose a model and answer language, type a question and select **Send**. Replies arrive progressively; **Stop** cancels generation. Other screens remain usable during generation and without Ollama. Chat is saved in the local database and can be reopened after restart; see the saved-history guide.
 
 ## First use
 
 1. Install and run Ollama using its [official quickstart](https://docs.ollama.com/quickstart), [Windows guide](https://docs.ollama.com/windows) or [Linux guide](https://docs.ollama.com/linux). Choose a model that fits your computer's memory. SOSkúška does not download or install models.
 2. Check in Ollama that at least one model is available. Normal study outside AI Tutor does not require Ollama.
-3. Open AI Tutor. The default URL is `http://127.0.0.1:11434`. Connect / refresh loads models; if none appear, prepare a model in Ollama and refresh.
+3. Open AI Study Studio and expand **Connection settings**. The default URL is `http://127.0.0.1:11434`. Connect / refresh loads models; if none appear, prepare a model in Ollama and refresh.
 4. Choose Automatic, English, Czech, Slovak or Russian. Automatic asks the model to follow the latest question's language; detection quality depends on the model.
 5. Stop retains received text. After an error, another question may be sent; failed/stopped replies are excluded from future context. New chat needs a second confirmation when chat exists. Navigation or Send/Connect cancels that confirmation.
 
