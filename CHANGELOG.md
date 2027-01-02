@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Fold connection settings in AI Study Studio and add a shortcut to review the latest test with mistakes.
+
 - Mochi offers study tips on the Dashboard and timely encouragement during focus sessions.
 
 - Mochi celebrates a perfect practice test or encourages you to retry missed questions.

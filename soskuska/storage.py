@@ -708,6 +708,16 @@ class Store(FocusStoreMixin):
         ids = self.db.execute("SELECT id FROM practice_attempts WHERE status='completed' ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         return [self.practice_attempt(row[0]) for row in ids]
 
+    def latest_practice_with_mistakes(self):
+        """Find the most recently completed test with a wrong or unanswered item."""
+        row = self.db.execute("""SELECT a.id FROM practice_attempts a
+            WHERE a.status='completed' AND EXISTS (
+                SELECT 1 FROM practice_items WHERE attempt_id=a.id
+                AND (selected_option IS NULL OR selected_option<>correct_option)
+            )
+            ORDER BY study_utc_key(a.completed_at) DESC, a.id DESC LIMIT 1""").fetchone()
+        return row[0] if row is not None else None
+
     def practice_history_page(self, *, subject_name=None, date_from='', date_to='', page=0, page_size=20):
         """Read one consistent, bounded page using historical names and local completion dates."""
         if type(page) is not int or page < 0 or type(page_size) is not int or not 1 <= page_size <= 100:

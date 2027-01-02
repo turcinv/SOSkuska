@@ -4,6 +4,8 @@
 
 ## Nevydáno
 
+- Nastavení připojení v AI studovně je sbalené a chyby z posledního testu s chybami lze otevřít zkratkou.
+
 - Mochi nabízí tipy k učení na hlavní stránce a povzbuzení během soustředění.
 
 - Mochi oslaví bezchybný test nebo vás povzbudí k procvičení otázek, které se nepodařily.

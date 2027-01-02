@@ -1,4 +1,11 @@
 {
+  "Connection settings": "Nastavení připojení",
+  "Hide connection settings": "Skrýt nastavení připojení",
+  "Ollama server: {v0} · Model: {v1}": "Server Ollama: {v0} · Model: {v1}",
+  "Connect and choose a model in Connection settings.": "Připojte se a vyberte model v nastavení připojení.",
+  "Could not load practice mistakes. Try again.": "Chyby z testů se nepodařilo načíst. Zkuste to znovu.",
+  "No completed tests with mistakes or unanswered questions yet.": "Zatím nejsou žádné dokončené testy s chybami nebo vynechanými otázkami.",
+  "Showing wrong and unanswered questions only.": "Zobrazeny jsou jen otázky s chybnou nebo chybějící odpovědí.",
   "Mochi suggests saying your answer before you flip each card.": "Mochi navrhuje říct odpověď nahlas, než kartičku otočíte.",
   "Mochi suggests picking one mistake and explaining the correct answer in your own words.": "Mochi navrhuje vybrat jednu chybu a správnou odpověď vysvětlit vlastními slovy.",
   "Mochi suggests starting with a short test, then revisiting what you missed.": "Mochi doporučuje začít krátkým testem a potom se vrátit k chybám a vynechaným otázkám.",

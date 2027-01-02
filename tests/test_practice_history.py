@@ -69,6 +69,24 @@ class PracticeHistoryTests(unittest.TestCase):
         latest=self.completed('2026-11-10T10:00:00.000001+00:00')
         self.assertEqual([r['id'] for r in self.store.practice_history_page()['rows']],[latest,later,earlier])
 
+    def test_latest_practice_with_mistakes_uses_saved_items_and_utc_order(self):
+        self.assertIsNone(self.store.latest_practice_with_mistakes())
+        blank = self.store.start_practice(self.sid, 1)
+        self.store.complete_practice(blank)
+        self.assertEqual(self.store.latest_practice_with_mistakes(), blank)
+        wrong = self.store.start_practice(self.sid, 1)
+        self.store.save_practice_answer(wrong, 0, 0)
+        self.store.complete_practice(wrong)
+        self.completed('2026-11-12T10:00:00+00:00')
+        with self.store.db:
+            self.store.db.executemany('UPDATE practice_attempts SET completed_at=? WHERE id=?', (
+                ('2026-11-10T12:00:00+03:00', wrong), ('2026-11-10T10:00:00+00:00', blank)))
+        self.assertEqual(self.store.latest_practice_with_mistakes(), blank)
+        active = self.store.start_practice(self.sid, 1)
+        self.store.discard_practice(active)
+        self.store.delete_subject(self.sid)
+        self.assertEqual(self.store.latest_practice_with_mistakes(), blank)
+
     def test_empty_and_no_match_are_single_empty_page(self):
         report=self.store.practice_history_page(page=100)
         self.assertEqual((report['rows'],report['total'],report['page'],report['pages']),([],0,0,1))
