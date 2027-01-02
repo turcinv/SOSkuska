@@ -15,12 +15,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'soskuska'))
 from ollama_client import CancellableSocket, ControlledHTTPSConnection, Cancelled, OllamaClient, OllamaError, RequestControl, endpoint_url
 from tutor import TutorTask, chat_messages
 from tutor_subject import REFERENCE_BUDGET, subject_reference
+from tutor_visuals import code_line_style
 from storage import Store
 from ollama_fixture import FakeOllama
 from localization import Translator
 
 
 class TutorRulesTests(unittest.TestCase):
+    def test_code_fences_use_the_same_marker_and_at_least_the_opening_length(self):
+        self.assertEqual(code_line_style('  ````python', None), ('code_fence', '````'))
+        for line in ('```', '~~~~', '```` trailing text', '    ````'):
+            with self.subTest(line=line):
+                self.assertEqual(code_line_style(line, '````'), ('code_text', '````'))
+        self.assertEqual(code_line_style('````` \t\r', '````'), ('code_fence', None))
+        self.assertEqual(code_line_style('~~~sql', None), ('code_fence', '~~~'))
+
+    def test_inline_backticks_and_invalid_openers_stay_plain(self):
+        for line in ('Use `print` here.', '    ```python', '```bad`info', '``'):
+            with self.subTest(line=line):
+                self.assertEqual(code_line_style(line, None), (None, None))
+
     def test_endpoint_validation_and_normalization(self):
         self.assertEqual(endpoint_url(' http://LOCALHOST:11434/ '), 'http://localhost:11434')
         self.assertEqual(endpoint_url('http://[::1]:11434'), 'http://[::1]:11434')

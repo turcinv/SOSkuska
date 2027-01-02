@@ -10,7 +10,7 @@ Cílem je offline aplikace pro přípravu na zkoušky s jednotným levandulovým
 
 | Oblast | Hotovo | Zbývající nápady |
 | --- | --- | --- |
-| AI studovna | Levandulové rozhraní, stavy odpovědi Mochi, formátované zprávy, rychlé akce výběr předmětu, sbalitelné nastavení připojení a zkratka k rozboru chyb. | Zlepšit formátování kódu a přidat animaci při psaní odpovědi. |
+| AI studovna | Levandulové rozhraní, stavy odpovědi Mochi, formátované zprávy, rychlé akce, výběr předmětu, sbalitelné nastavení připojení, zkratka k rozboru chyb a formátované bloky kódu. | Přidat animaci při psaní odpovědi. |
 | Ústní zkouška | Otázky z předmětu, odpovědi vlastními slovy, rozbor, průběh a upravitelný návrh kartičky. | Vyzkoušet celý postup s místním modelem na počítači pro prezentaci. |
 | Kartička z odpovědi AI | Zkopírovat dotaz a odpověď do upravitelného návrhu, vybrat balíček a uložit kartičku lokálně. | Nechat AI z konverzace navrhnout konkrétní otázku s odpovědí, zvážit filtr balíčků podle předmětu a ověřit formulaci s dalším místním modelem. |
 | Mapa znalostí | Propojené uzly předmětů a témat, výsledky procvičování rozlišené barvou a značkou, počty témat u předmětů, vyhledávání, filtr chyb a zkratky k otázkám, výsledkům, procvičování a kartičkám. | Zatím žádné. |

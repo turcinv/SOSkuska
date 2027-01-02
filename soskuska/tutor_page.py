@@ -12,7 +12,7 @@ from tutor import LANGUAGES, TutorTask, chat_messages, validated_prompt
 from tutor_subject import subject_reference
 from panel_layout import wrap_labels
 from theme import COLORS as C
-from tutor_visuals import CHAT, CHAT_TEXT, HERO, HERO_BORDER, MOCHI_LABELS, mochi_image, style_transcript
+from tutor_visuals import CHAT, CHAT_TEXT, HERO, HERO_BORDER, MOCHI_LABELS, TutorTranscript, mochi_image
 import ui_kit
 
 
@@ -164,13 +164,12 @@ class TutorPage(ctk.CTkFrame):
         conversation.grid_columnconfigure(0,weight=1)
         self.owner=app.label(conversation,tr(app,'New chat — saved locally when you Send.'),13,'secondary')
         self.owner.grid(row=0,column=0,sticky='ew',padx=18,pady=(16,8))
-        self.transcript = ctk.CTkTextbox(
+        self.transcript = TutorTranscript(
             conversation, height=300, font=app.font(15), wrap='word', state='disabled',
             fg_color=CHAT, text_color=CHAT_TEXT, border_width=1, border_color='#655777',
             scrollbar_button_color='#74628D', scrollbar_button_hover_color='#9C83BD',
             corner_radius=12,
         )
-        style_transcript(self.transcript)
         self.transcript.grid(row=1,column=0,sticky='ew',padx=18,pady=(0,12))
         scope = app.frame(conversation)
         scope.grid(row=3, column=0, sticky='ew', padx=18, pady=(0, 10))
@@ -543,8 +542,10 @@ class TutorPage(ctk.CTkFrame):
             (question + '\n', 'user_message'),
             (tr(self.app, 'Mochi · {v0}', v0=model) + '\n', 'assistant_heading'),
         )
+        self.transcript.start_reply()
 
-    def show_reply_status(self, notice):
+    def show_reply_status(self, notice, *, answer=''):
+        self.transcript.style_reply(answer, final=True)
         self.append(('\n', 'assistant_message'),
                     (tr(self.app, '\n[{v0}]\n', v0=notice), 'reply_status'))
 
@@ -733,6 +734,7 @@ class TutorPage(ctk.CTkFrame):
         try:
             task = self.task
             if task is not None:
+                reply_changed = False
                 for _ in range(200):
                     try:
                         kind, value = task.events.get_nowait()
@@ -744,6 +746,7 @@ class TutorPage(ctk.CTkFrame):
                         else:
                             self.turns[-1]['answer'] += value
                             self.append((value, 'assistant_message'))
+                            reply_changed = True
                     else:
                         stopped = kind == 'stopped' or (kind == 'done' and task.control.cancelled.is_set())
                         if task.kind == 'oral':
@@ -775,7 +778,7 @@ class TutorPage(ctk.CTkFrame):
                             state = 'stopped' if stopped else ('completed' if kind == 'done' else 'failed')
                             self.turns[-1]['status'] = state
                             notice = 'Reply complete.' if state == 'completed' else ('Stopped. Partial text is kept.' if stopped else value)
-                            self.show_reply_status(tr(self.app, notice))
+                            self.show_reply_status(tr(self.app, notice), answer=self.turns[-1]['answer'])
                             self.set_status(tr(self.app, notice))
                             self.unsaved_reply=True
                             saved = self.persist_reply()
@@ -784,6 +787,8 @@ class TutorPage(ctk.CTkFrame):
                         self.controls()
                         if task.kind=="chat":self.refresh_history()
                         break
+                if reply_changed and self.task is task:
+                    self.transcript.style_reply(self.turns[-1]['answer'])
         finally:
             if not self.closed:
                 self.poll_job = self.after(50, self.poll)
@@ -852,7 +857,7 @@ class TutorPage(ctk.CTkFrame):
         for turn in self.turns:
             self.show_turn(turn['prompt'], saved['model'])
             self.append((turn['answer'], 'assistant_message'))
-            self.show_reply_status(tr(self.app, turn['status']))
+            self.show_reply_status(tr(self.app, turn['status']), answer=turn['answer'])
         self.set_mochi('waiting')
         self.set_status(tr(self.app, 'Saved chat opened offline. Connect to its server/model to continue. An unfinished reply may belong to another window; Mark interrupted only if you intend to abandon it.'))
         self.controls()

@@ -10,7 +10,7 @@ Cieľom je offline aplikácia na prípravu na skúšky s jednotným levanduľov�
 
 | Oblasť | Hotovo | Zostávajúce nápady |
 | --- | --- | --- |
-| AI študovňa | Levanduľové rozhranie, stavy odpovede Mochi, formátované správy, rýchle akcie výber predmetu, zbaliteľné nastavenia pripojenia a skratka na rozbor chýb. | Zlepšiť formátovanie kódu a pridať animáciu pri písaní odpovede. |
+| AI študovňa | Levanduľové rozhranie, stavy odpovede Mochi, formátované správy, rýchle akcie, výber predmetu, zbaliteľné nastavenia pripojenia, skratka na rozbor chýb a formátované bloky kódu. | Pridať animáciu pri písaní odpovede. |
 | Ústna skúška | Otázky z predmetu, odpovede vlastnými slovami, rozbor, priebeh a upraviteľný návrh kartičky. | Vyskúšať celý postup s lokálnym modelom na počítači na prezentáciu. |
 | Kartička z odpovede AI | Skopírovať otázku a odpoveď do upraviteľného návrhu, vybrať balíček a uložiť kartičku lokálne. | Nechať AI z konverzácie navrhnúť konkrétnu otázku s odpoveďou, zvážiť filter balíčkov podľa predmetu a overiť formuláciu s ďalším lokálnym modelom. |
 | Mapa znalostí | Prepojené uzly predmetov a tém, výsledky precvičovania odlíšené farbou a značkou, počty tém pri predmetoch, vyhľadávanie, filter chýb a odkazy na otázky, výsledky, precvičovanie a kartičky. | Zatiaľ žiadne. |
