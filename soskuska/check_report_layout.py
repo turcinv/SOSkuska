@@ -74,8 +74,8 @@ def report_layout(app,scale):
 
     saved=app.store.begin_tutor_turn(None,'http://127.0.0.1:11434','study-model:latest','Длинная история '+ 'вопрос '*30,'Russian')
     code = '    ' + 'print("Длинная строка")' * 12 + '\n'
-    answer='Подробный ответ для проверки чтения. '*100 + '\n~~~python\n' + code + '~~~'
-    revision = app.store.finish_tutor_turn(saved['id'],saved['turn_id'],answer,'completed',expected_revision=saved['revision'])
+    answer='Подробный ответ для проверки чтения. '*100 + '\n~~~python\n' + code
+    revision = app.store.finish_tutor_turn(saved['id'],saved['turn_id'],answer,'stopped',expected_revision=saved['revision'])
     followup = app.store.begin_tutor_turn(saved['id'], 'http://127.0.0.1:11434',
                                          'study-model:latest', 'Follow-up?', 'Russian',
                                          expected_revision=revision)
